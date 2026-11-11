@@ -1,0 +1,42 @@
+{
+ "_readme": [
+  "Websites opened INSIDE StudySphere (in-app browser tab). Nothing is downloaded or copied into the app.",
+  "Placeholders you can use in a url: {class_num} (e.g. 10), {class_roman} (X), {subject}.",
+  "'classes' limits a link to those classes; leave it out to show the link for every class.",
+  "Only add third-party sites (Vedantu, LearnCBSE, etc.) if their owner has given you permission.",
+  "Year-specific pages (sample papers) change every session: update the year in the url each July."
+ ],
+ "textbook_solutions": {
+  "note": "Solutions open on the official website inside the app.",
+  "links": [
+   {
+    "title": "NCERT Exemplar Problems & Answers",
+    "description": "Official NCERT practice books with answers",
+    "url": "https://ncert.nic.in/exemplar-problems.php",
+    "classes": [6, 7, 8, 9, 10, 11, 12]
+   },
+   {
+    "title": "DIKSHA – Textbook explanations",
+    "description": "Govt. of India: solved examples & videos",
+    "url": "https://diksha.gov.in/explore"
+   }
+  ]
+ },
+ "previous_papers": {
+  "boards": ["CBSE"],
+  "classes": [10, 12],
+  "note": "CBSE holds board exams only for Class 10 and Class 12.",
+  "links": [
+   {
+    "title": "Board Question Papers – last 10 years",
+    "description": "Official CBSE archive, year-wise",
+    "url": "https://www.cbse.gov.in/cbsenew/question-paper.html"
+   },
+   {
+    "title": "Sample Paper & Marking Scheme 2026-27",
+    "description": "Official papers with answers",
+    "url": "https://cbseacademic.nic.in/SQP_CLASS{class_roman}_2026-27.html"
+   }
+  ]
+ }
+}

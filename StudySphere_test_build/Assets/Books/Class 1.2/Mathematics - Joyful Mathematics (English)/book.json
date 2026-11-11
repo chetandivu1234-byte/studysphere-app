@@ -1,0 +1,106 @@
+{
+ "class": "Class 1",
+ "subject": "Mathematics",
+ "title": "Joyful Mathematics (English)",
+ "ncert_code": "aejm1",
+ "chapters": [
+  {
+   "file": "00 - Front Matter.pdf",
+   "title": "Front Matter",
+   "pages": 14,
+   "size_mb": 7.5,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm1ps.pdf"
+  },
+  {
+   "file": "01 - Finding the Furry Cat! (Pre-number Concepts).pdf",
+   "title": "Finding the Furry Cat! (Pre-number Concepts)",
+   "pages": 9,
+   "size_mb": 3.7,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm101.pdf"
+  },
+  {
+   "file": "02 - What is Long What is Round (Shapes).pdf",
+   "title": "What is Long? What is Round? (Shapes)",
+   "pages": 8,
+   "size_mb": 2.8,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm102.pdf"
+  },
+  {
+   "file": "03 - Mango Treat (Numbers 1 to 9).pdf",
+   "title": "Mango Treat (Numbers 1 to 9)",
+   "pages": 15,
+   "size_mb": 23.4,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm103.pdf"
+  },
+  {
+   "file": "04 - Making 10 (Numbers 10 to 20).pdf",
+   "title": "Making 10 (Numbers 10 to 20)",
+   "pages": 15,
+   "size_mb": 12.3,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm104.pdf"
+  },
+  {
+   "file": "05 - How Many (Addition and Subtraction of Single Digit Numbers).pdf",
+   "title": "How Many? (Addition and Subtraction of Single Digit Numbers)",
+   "pages": 16,
+   "size_mb": 16.3,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm105.pdf"
+  },
+  {
+   "file": "06 - Vegetable Farm (Addition and Subtraction up to 20).pdf",
+   "title": "Vegetable Farm (Addition and Subtraction up to 20)",
+   "pages": 8,
+   "size_mb": 10.9,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm106.pdf"
+  },
+  {
+   "file": "07 - Lina's Family (Measurement).pdf",
+   "title": "Lina’s Family (Measurement)",
+   "pages": 12,
+   "size_mb": 11.9,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm107.pdf"
+  },
+  {
+   "file": "08 - Fun with Numbers (Numbers 21 to 99).pdf",
+   "title": "Fun with Numbers (Numbers 21 to 99)",
+   "pages": 14,
+   "size_mb": 3.5,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm108.pdf"
+  },
+  {
+   "file": "09 - Utsav (Patterns).pdf",
+   "title": "Utsav (Patterns)",
+   "pages": 7,
+   "size_mb": 2.7,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm109.pdf"
+  },
+  {
+   "file": "10 - How do I Spend my Day (Time).pdf",
+   "title": "How do I Spend my Day? (Time)",
+   "pages": 6,
+   "size_mb": 2.7,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm110.pdf"
+  },
+  {
+   "file": "11 - How Many Times (Multiplication).pdf",
+   "title": "How Many Times? (Multiplication)",
+   "pages": 4,
+   "size_mb": 1.5,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm111.pdf"
+  },
+  {
+   "file": "12 - How Much Can We Spend (Money).pdf",
+   "title": "How Much Can We Spend? (Money)",
+   "pages": 5,
+   "size_mb": 1.8,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm112.pdf"
+  },
+  {
+   "file": "13 - So Many Toys (Data Handling).pdf",
+   "title": "So Many Toys (Data Handling)",
+   "pages": 11,
+   "size_mb": 2.9,
+   "source": "https://ncert.nic.in/textbook/pdf/aejm113.pdf"
+  }
+ ]
+}

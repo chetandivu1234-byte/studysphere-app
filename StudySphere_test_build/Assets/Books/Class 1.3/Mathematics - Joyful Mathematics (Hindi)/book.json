@@ -1,0 +1,106 @@
+{
+ "class": "Class 1",
+ "subject": "Mathematics",
+ "title": "Joyful Mathematics (Hindi)",
+ "ncert_code": "ahjm1",
+ "chapters": [
+  {
+   "file": "00 - Front Matter.pdf",
+   "title": "Front Matter",
+   "pages": 14,
+   "size_mb": 1.5,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm1ps.pdf"
+  },
+  {
+   "file": "01 - मेरी प्यारी बिल्ली ढूँढ़ो (संख्या पूर्व अवधारणाएँ).pdf",
+   "title": "मेरी प्यारी बिल्ली ढूँढ़ो (संख्या पूर्व अवधारणाएँ)",
+   "pages": 9,
+   "size_mb": 3.3,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm101.pdf"
+  },
+  {
+   "file": "02 - क्या है लंबा क्या है गोल (आकृतियाँ).pdf",
+   "title": "क्या है लंबा? क्या है गोल? (आकृतियाँ)",
+   "pages": 8,
+   "size_mb": 2.3,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm102.pdf"
+  },
+  {
+   "file": "03 - स्वादिष्ट आम (1 से 9 तक की संख्याएँ).pdf",
+   "title": "स्वादिष्ट आम (1 से 9 तक की संख्याएँ)",
+   "pages": 15,
+   "size_mb": 4.1,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm103.pdf"
+  },
+  {
+   "file": "04 - 10 बनाएँ (10 से 20 तक की संख्याएँ).pdf",
+   "title": "10 बनाएँ (10 से 20 तक की संख्याएँ)",
+   "pages": 15,
+   "size_mb": 3.1,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm104.pdf"
+  },
+  {
+   "file": "05 - कितने (एक अंक वाली संख्याओं का जोड़ और घटाव).pdf",
+   "title": "कितने? (एक अंक वाली संख्याओं का जोड़ और घटाव)",
+   "pages": 16,
+   "size_mb": 3.6,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm105.pdf"
+  },
+  {
+   "file": "06 - सब्ज़ियों की खेती (20 तक के जोड़ और घटाव).pdf",
+   "title": "सब्ज़ियों की खेती (20 तक के जोड़ और घटाव)",
+   "pages": 8,
+   "size_mb": 1.9,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm106.pdf"
+  },
+  {
+   "file": "07 - लीना का परिवार (मापन).pdf",
+   "title": "लीना का परिवार (मापन)",
+   "pages": 12,
+   "size_mb": 2.5,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm107.pdf"
+  },
+  {
+   "file": "08 - संख्याओं के साथ खेल (21 से 99 तक की संख्याएँ).pdf",
+   "title": "संख्याओं के साथ खेल (21 से 99 तक की संख्याएँ)",
+   "pages": 14,
+   "size_mb": 2.1,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm108.pdf"
+  },
+  {
+   "file": "09 - उत्सव (पैटर्न).pdf",
+   "title": "उत्सव (पैटर्न)",
+   "pages": 7,
+   "size_mb": 1.8,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm109.pdf"
+  },
+  {
+   "file": "10 - मेरी दिनचर्या (समय).pdf",
+   "title": "मेरी दिनचर्या (समय)",
+   "pages": 6,
+   "size_mb": 1.3,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm110.pdf"
+  },
+  {
+   "file": "11 - कितनी बार (गुणा).pdf",
+   "title": "कितनी बार? (गुणा)",
+   "pages": 4,
+   "size_mb": 0.8,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm111.pdf"
+  },
+  {
+   "file": "12 - हम कितना खर्च कर सकते हैं (रुपये और पैसे).pdf",
+   "title": "हम कितना खर्च कर सकते हैं? (रुपये और पैसे)",
+   "pages": 5,
+   "size_mb": 1.1,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm112.pdf"
+  },
+  {
+   "file": "13 - खिलौने ही खिलौने (आँकड़ों के साथ कार्य).pdf",
+   "title": "खिलौने ही खिलौने (आँकड़ों के साथ कार्य)",
+   "pages": 11,
+   "size_mb": 1.9,
+   "source": "https://ncert.nic.in/textbook/pdf/ahjm113.pdf"
+  }
+ ]
+}

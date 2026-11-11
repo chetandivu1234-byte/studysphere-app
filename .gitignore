@@ -1,0 +1,15 @@
+# Full copy with ~14 GB of books (same app.py as the test build)
+StudySphere_full/
+
+# Packaged upload for the Colab build
+*.zip
+
+# Build output and caches
+.buildozer/
+bin/
+venv/
+__pycache__/
+*.pyc
+*.apk
+*.aab
+build.log

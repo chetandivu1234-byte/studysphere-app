@@ -1,0 +1,148 @@
+{
+ "class": "Class 1",
+ "subject": "Hindi",
+ "title": "Sarangi",
+ "ncert_code": "ahsr1",
+ "chapters": [
+  {
+   "file": "00 - Front Matter.pdf",
+   "title": "Front Matter",
+   "pages": 22,
+   "size_mb": 6.0,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr1ps.pdf"
+  },
+  {
+   "file": "01 - मीना का परिवार.pdf",
+   "title": "मीना का परिवार",
+   "pages": 7,
+   "size_mb": 5.5,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr101.pdf"
+  },
+  {
+   "file": "02 - दादा-दादी.pdf",
+   "title": "दादा-दादी",
+   "pages": 3,
+   "size_mb": 3.1,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr102.pdf"
+  },
+  {
+   "file": "03 - रीना का दिन.pdf",
+   "title": "रीना का दिन",
+   "pages": 5,
+   "size_mb": 5.2,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr103.pdf"
+  },
+  {
+   "file": "04 - रानी भी.pdf",
+   "title": "रानी भी",
+   "pages": 9,
+   "size_mb": 5.9,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr104.pdf"
+  },
+  {
+   "file": "05 - मिठाई.pdf",
+   "title": "मिठाई",
+   "pages": 9,
+   "size_mb": 7.9,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr105.pdf"
+  },
+  {
+   "file": "06 - तीन साथी.pdf",
+   "title": "तीन साथी",
+   "pages": 9,
+   "size_mb": 5.8,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr106.pdf"
+  },
+  {
+   "file": "07 - वाह, मेरे घोड़े!.pdf",
+   "title": "वाह, मेरे घोड़े!",
+   "pages": 3,
+   "size_mb": 1.9,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr107.pdf"
+  },
+  {
+   "file": "08 - खतरे में साँप.pdf",
+   "title": "खतरे में साँप",
+   "pages": 8,
+   "size_mb": 3.5,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr108.pdf"
+  },
+  {
+   "file": "09 - आलू की सड़क.pdf",
+   "title": "आलू की सड़क",
+   "pages": 6,
+   "size_mb": 3.8,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr109.pdf"
+  },
+  {
+   "file": "10 - झूलम-झूली.pdf",
+   "title": "झूलम-झूली",
+   "pages": 7,
+   "size_mb": 3.5,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr110.pdf"
+  },
+  {
+   "file": "11 - भुट्टे.pdf",
+   "title": "भुट्टे",
+   "pages": 3,
+   "size_mb": 3.4,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr111.pdf"
+  },
+  {
+   "file": "12 - फूली रोटी.pdf",
+   "title": "फूली रोटी",
+   "pages": 8,
+   "size_mb": 4.7,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr112.pdf"
+  },
+  {
+   "file": "13 - मेला.pdf",
+   "title": "मेला",
+   "pages": 7,
+   "size_mb": 3.2,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr113.pdf"
+  },
+  {
+   "file": "14 - बरखा और मेघा.pdf",
+   "title": "बरखा और मेघा",
+   "pages": 2,
+   "size_mb": 3.0,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr114.pdf"
+  },
+  {
+   "file": "15 - होली.pdf",
+   "title": "होली",
+   "pages": 4,
+   "size_mb": 4.1,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr115.pdf"
+  },
+  {
+   "file": "16 - जन्मदिवस पर पेड़ लगाओ.pdf",
+   "title": "जन्मदिवस पर पेड़ लगाओ",
+   "pages": 3,
+   "size_mb": 2.7,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr116.pdf"
+  },
+  {
+   "file": "17 - हवा.pdf",
+   "title": "हवा",
+   "pages": 4,
+   "size_mb": 2.5,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr117.pdf"
+  },
+  {
+   "file": "18 - कितनी प्यारी है ये दुनिया.pdf",
+   "title": "कितनी प्यारी है ये दुनिया",
+   "pages": 5,
+   "size_mb": 3.9,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr118.pdf"
+  },
+  {
+   "file": "19 - चाँद का बच्चा.pdf",
+   "title": "चाँद का बच्चा",
+   "pages": 12,
+   "size_mb": 5.8,
+   "source": "https://ncert.nic.in/textbook/pdf/ahsr119.pdf"
+  }
+ ]
+}

@@ -1,0 +1,78 @@
+{
+ "class": "Class 1",
+ "subject": "English",
+ "title": "Mridang",
+ "ncert_code": "aemr1",
+ "chapters": [
+  {
+   "file": "00 - Front Matter.pdf",
+   "title": "Front Matter",
+   "pages": 14,
+   "size_mb": 6.0,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr1ps.pdf"
+  },
+  {
+   "file": "01 - Two Little Hands.pdf",
+   "title": "Two Little Hands",
+   "pages": 14,
+   "size_mb": 2.8,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr101.pdf"
+  },
+  {
+   "file": "02 - Greetings.pdf",
+   "title": "Greetings",
+   "pages": 32,
+   "size_mb": 9.5,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr102.pdf"
+  },
+  {
+   "file": "03 - Picture Time.pdf",
+   "title": "Picture Time",
+   "pages": 7,
+   "size_mb": 2.5,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr103.pdf"
+  },
+  {
+   "file": "04 - The Cap-seller and the Monkeys.pdf",
+   "title": "The Cap-seller and the Monkeys",
+   "pages": 21,
+   "size_mb": 4.9,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr104.pdf"
+  },
+  {
+   "file": "05 - A Farm.pdf",
+   "title": "A Farm",
+   "pages": 9,
+   "size_mb": 3.1,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr105.pdf"
+  },
+  {
+   "file": "06 - Fun with Pictures.pdf",
+   "title": "Fun with Pictures",
+   "pages": 14,
+   "size_mb": 3.2,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr106.pdf"
+  },
+  {
+   "file": "07 - The Food we Eat.pdf",
+   "title": "The Food we Eat",
+   "pages": 8,
+   "size_mb": 1.4,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr107.pdf"
+  },
+  {
+   "file": "08 - The Four Seasons.pdf",
+   "title": "The Four Seasons",
+   "pages": 9,
+   "size_mb": 2.3,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr108.pdf"
+  },
+  {
+   "file": "09 - Anandi's Rainbow.pdf",
+   "title": "Anandi’s Rainbow",
+   "pages": 8,
+   "size_mb": 1.3,
+   "source": "https://ncert.nic.in/textbook/pdf/aemr109.pdf"
+  }
+ ]
+}
