@@ -1,0 +1,283 @@
+"""Class 3 Santoor (English): notes for the Quick Summary and Question Bank sheets.
+
+Grounded in the official NCERT Santoor chapter PDFs (cesa101-cesa112) that were
+downloaded and read. The Quick Summary opens with a short "what this chapter
+teaches" line, then the key points and words. The Question Bank uses pick /
+blanks / ask (questions with answers). Written in own words.
+"""
+from sheet_extra import sheets
+
+DATA = {
+    1: dict(  # Colours
+        teach="This chapter has the poem 'Colours', about two children who share their crayons so that "
+              "together they have a full pack of every colour. The child also learns action words "
+              "(doing words) and how two small words join to make one new word.",
+        points=[("\U0001F58D️", "The poem 'Colours' is about two children who share their crayons."),
+                ("\U0001F91D", "By sharing, together they have a full pack of all the colours."),
+                ("\U0001F3C3", "An action word tells what someone does, like run, eat or jump."),
+                ("\U0001F9E9", "Two small words can join to make one new word, like rain + bow = rainbow.")],
+        words=[("\U0001F534", "red"), ("\U0001F7E1", "yellow"), ("\U0001F535", "blue"), ("\U0001F7E2", "green"),
+               ("\U0001F7E3", "purple"), ("\U0001F7E4", "brown"), ("\U0001F3C3", "action"), ("\U0001F91D", "share")],
+        remember="When friends share, everyone has more than they had alone.",
+        pick=[("There are two / three children in the poem.", "two"),
+              ("By sharing crayons they get a full / empty pack.", "full"),
+              ("'Jump' is an action word / naming word.", "action word"),
+              ("rain + bow makes rainbow / raincoat.", "rainbow")],
+        blanks=[("\U0001F58D️", "There are %s children in the poem 'Colours'.", "two"),
+                ("\U0001F91D", "If we share our crayons we have a %s pack.", "full"),
+                ("\U0001F3C3", "A word that tells what we do is an %s word.", "action"),
+                ("\U0001F9E9", "news + paper makes the word %s.", "newspaper")],
+        ask=[("Why did the children want to share their crayons?", "So that together they had <b>all the colours</b> — a full pack."),
+             ("Give one action word.", "<b>Run</b> (also jump, eat, dance)."),
+             ("Join rain and bow into one word.", "<b>Rainbow</b>.")]),
+    2: dict(  # Badal and Moti
+        teach="This chapter tells how Badal finds a shivering puppy, names him Moti, and they become best "
+              "friends. When Badal falls into a deep pit, Moti finds him by his scent and barks for help. "
+              "The child also learns past-tense 'ed' words and the full stop and question mark.",
+        points=[("\U0001F436", "Badal found a shivering puppy and named him Moti."),
+                ("\U0001F573️", "Badal fell into a deep pit on a rainy day."),
+                ("\U0001F443", "Moti caught Badal's scent, barked, and help came."),
+                ("✍️", "Adding 'ed' to an action word shows it already happened.")],
+        words=[("\U0001F436", "puppy"), ("\U0001F43E", "scent"), ("\U0001F573️", "pit"), ("\U0001F91D", "friend"),
+               ("✍️", "walked"), ("❓", "question"), (".", "full stop"), ("\U0001F54A️", "dove")],
+        remember="A telling sentence ends with a full stop; a question ends with a question mark.",
+        pick=[("Badal named the puppy Moti / Motu.", "Moti"),
+              ("Moti found Badal by his scent / photo.", "scent"),
+              ("walk + ed makes walked / walking.", "walked"),
+              ("A question ends with a ? / full stop.", "?")],
+        blanks=[("\U0001F436", "Badal found a shivering puppy and named him %s.", "Moti"),
+                ("\U0001F443", "Moti found Badal by catching his %s.", "scent"),
+                ("✍️", "play + ed makes the word %s.", "played"),
+                ("❓", "A telling sentence ends with a full %s.", "stop")],
+        ask=[("How did Moti help find Badal?", "He caught Badal's <b>scent</b>, went to the pit and <b>barked</b> for help."),
+             ("What is the past tense of 'ask'?", "<b>Asked</b>."),
+             ("Which mark ends a question?", "A <b>question mark</b> (?).")]),
+    3: dict(  # Best Friends
+        teach="This chapter is a story about four shapes — Circle, Square, Triangle and Rectangle — who "
+              "fight over who is best, until a wise star tells them that together they can make beautiful "
+              "pictures. The child also learns to use 'a' before a consonant sound and 'an' before a vowel sound.",
+        points=[("\U0001F53A", "Circle, Square, Triangle and Rectangle each said it was the best."),
+                ("⭐", "A wise star told them to stop fighting and work together."),
+                ("\U0001F3A8", "Together the shapes can make beautiful pictures and patterns."),
+                ("\U0001F520", "We use 'a' before a consonant sound and 'an' before a vowel sound.")],
+        words=[("⭕", "circle"), ("■", "square"), ("\U0001F53A", "triangle"), ("▭", "rectangle"),
+               ("⭐", "star"), ("\U0001F91D", "friends"), ("\U0001F170️", "a"), ("\U0001F18E", "an")],
+        remember="A square has 4 equal sides; a triangle has 3 sides.",
+        pick=[("The four friends were shapes / animals.", "shapes"),
+              ("A wise star / moon ended their fight.", "star"),
+              ("A triangle has three / two sides.", "three"),
+              ("Before apple we use a / an.", "an")],
+        blanks=[("\U0001F53A", "A triangle has %s sides.", "three"),
+                ("■", "All four sides of a square are %s in size.", "equal"),
+                ("⭐", "A wise %s helped the shapes stop fighting.", "star"),
+                ("\U0001F18E", "We use 'an' before a word that begins with a %s sound.", "vowel")],
+        ask=[("Why were the four shapes fighting?", "Each one said it was the <b>best</b>."),
+             ("What did the star teach them?", "Together they can make <b>beautiful pictures</b> and patterns."),
+             ("'a' or 'an' before egg?", "<b>an</b> egg.")]),
+    4: dict(  # Out in the Garden
+        teach="This chapter has the poem 'Out in the Garden', about a child who plays in the garden each "
+              "fine day — bouncing, throwing and catching a ball, and tugging, pulling and flying a kite. "
+              "The child also learns to join two words with 'and'.",
+        points=[("⛹️", "In the garden the children bounce, throw and catch a ball."),
+                ("\U0001FA81", "They tug, pull and fly a kite on each fine day."),
+                ("\U0001F517", "The word 'and' joins two words, like run and skip."),
+                ("\U0001F9D2", "Playing outside with friends is great fun.")],
+        words=[("⚽", "ball"), ("\U0001FA81", "kite"), ("\U0001F3C3", "run"), ("\U0001F9D8", "jump"),
+               ("\U0001F6DD", "slide"), ("\U0001F517", "and"), ("\U0001F33F", "garden"), ("\U0001F60A", "play")],
+        remember="Bounce, throw, catch, fly, run, skip – all are action words.",
+        pick=[("The child plays in the garden / market.", "garden"),
+              ("With the ball the child bounces, throws and catches / eats it.", "catches"),
+              ("With the kite the child tugs, pulls and flies / drinks it.", "flies"),
+              ("'and' joins / cuts two words.", "joins")],
+        blanks=[("\U0001F33F", "The child plays out in the %s each fine day.", "garden"),
+                ("⚽", "With the ball the child bounces, throws and %s it.", "catches"),
+                ("\U0001FA81", "With the kite the child tugs, pulls and %s it.", "flies"),
+                ("\U0001F517", "run %s skip — 'and' joins the two words.", "and")],
+        ask=[("What does the child do with the ball?", "<b>Bounce, throw and catch</b> it."),
+             ("Where do the children play?", "Out in the <b>garden</b>."),
+             ("Join with 'and': sing, dance.", "<b>Sing and dance</b>.")]),
+    5: dict(  # Talking Toys
+        teach="This chapter is a story set in a toy shop where the toys hope to be chosen. A little boy "
+              "asks for a Vande Bharat toy train. The child also learns describing words (adjectives) that "
+              "tell more about a naming word, and how to add 's' or 'es' to make plurals.",
+        points=[("\U0001F9F8", "In the toy shop the toys hope to be chosen and bought."),
+                ("\U0001F686", "A little boy asks for the Vande Bharat toy train."),
+                ("\U0001F3A8", "A describing word, like 'soft' or 'blue', tells more about a naming word."),
+                ("➕", "We add 's' or 'es' to a word to mean more than one.")],
+        words=[("\U0001F9F8", "toy"), ("\U0001F686", "train"), ("\U0001FA86", "doll"), ("\U0001F418", "elephant"),
+               ("\U0001F3A8", "colour"), ("➕", "plural"), ("\U0001F6D2", "shop"), ("\U0001F381", "buy")],
+        remember="Most words add 's'; words ending in x, s, ch, sh or o often add 'es'.",
+        pick=[("The little boy wanted a Vande Bharat train / plane.", "train"),
+              ("'soft' is a describing / naming word.", "describing"),
+              ("The plural of cat is cats / cates.", "cats"),
+              ("The plural of box is boxes / boxs.", "boxes")],
+        blanks=[("\U0001F9F8", "In the toy shop the toys wait to be %s.", "bought"),
+                ("\U0001F686", "The little boy asked for a Vande Bharat toy %s.", "train"),
+                ("➕", "The plural of doll is %s.", "dolls"),
+                ("➕", "The plural of bus is %s.", "buses")],
+        ask=[("What toy did the little boy want?", "A <b>Vande Bharat toy train</b>."),
+             ("What is a describing word?", "A word that tells more about a naming word, like <b>soft</b> or <b>blue</b>."),
+             ("Make 'mango' plural.", "<b>Mangoes</b>.")]),
+    6: dict(  # Paper Boats
+        teach="This chapter is a story about Meena, who sails paper boats in a stream. A naughty boy "
+              "overturns them, but instead of staying angry Meena teaches him to fold boats, and they "
+              "become friends. The child also learns 'he' and 'she' and the position words on, in and under.",
+        points=[("⛵", "Meena played with paper boats in the stream."),
+                ("\U0001F620", "A boy was overturning her boats, which made Meena angry."),
+                ("\U0001F91D", "Meena taught the boy to fold boats, and they became friends."),
+                ("\U0001F4E6", "Position words – on, in, under – tell where a thing is.")],
+        words=[("⛵", "boat"), ("\U0001F30A", "stream"), ("\U0001F4C4", "paper"), ("\U0001F91D", "friend"),
+               ("⬆️", "on"), ("⬇️", "under"), ("\U0001F648", "he"), ("\U0001F649", "she")],
+        remember="Use 'he' for a boy and 'she' for a girl.",
+        pick=[("Meena played with paper boats / kites.", "paper boats"),
+              ("Meena was angry because the boy overturned / bought her boats.", "overturned"),
+              ("We use she / he for a girl.", "she"),
+              ("The ball is in / under the box.", "in")],
+        blanks=[("⛵", "Meena sailed paper %s in the stream.", "boats"),
+                ("\U0001F91D", "Meena taught the boy to %s a boat.", "fold"),
+                ("\U0001F648", "We use '%s' for a boy.", "he"),
+                ("\U0001F4E6", "The bat is %s the bed.", "under")],
+        ask=[("Why was Meena angry?", "A boy was <b>overturning</b> her paper boats."),
+             ("How did Meena help the boy?", "She <b>taught him to fold</b> paper boats."),
+             ("'he' or 'she' for a girl?", "<b>She</b>.")]),
+    7: dict(  # The Big Laddoo
+        teach="This chapter has a fun rhyme that imagines everything huge — one big laddoo, one big child "
+              "and one big sea — and the big child throws the big laddoo into the big sea with a "
+              "splish-splash. The child also sorts round things we can and cannot eat, learns male and "
+              "female animal names, and finds which things float and which sink.",
+        points=[("\U0001F36C", "The poem imagines one giant laddoo, child and sea."),
+                ("\U0001F30A", "The big child throws the big laddoo into the big sea – splish-splash!"),
+                ("⭕", "Some round things we can eat, like a laddoo; some, like a ball, we cannot."),
+                ("\U0001F4A7", "Light things float on water; heavy things sink.")],
+        words=[("\U0001F36C", "laddoo"), ("\U0001F30A", "sea"), ("⭕", "round"), ("\U0001F34A", "orange"),
+               ("\U0001F4A7", "float"), ("\U0001FAA8", "sink"), ("\U0001F413", "cock"), ("\U0001F414", "hen")],
+        remember="A cock's female is a hen; a lion's is a lioness; a bull's is a cow.",
+        pick=[("The big child threw the big laddoo into the big sea / sky.", "big sea"),
+              ("A laddoo is a round thing we can / cannot eat.", "can"),
+              ("The female of a cock is a hen / cow.", "hen"),
+              ("A stone floats / sinks in water.", "sinks")],
+        blanks=[("\U0001F36C", "If all the laddoos were one, it would be a %s laddoo.", "big"),
+                ("\U0001F30A", "The big child threw the big laddoo into the big %s.", "sea"),
+                ("\U0001F981", "The female of a lion is a %s.", "lioness"),
+                ("\U0001F4A7", "A light leaf will %s on water.", "float")],
+        ask=[("Where did the big child throw the big laddoo?", "Into the <b>big sea</b> — splish-splash!"),
+             ("Name the female of a peacock.", "A <b>peahen</b>."),
+             ("Does a feather float or sink?", "It <b>floats</b>.")]),
+    8: dict(  # Thank God!
+        teach="This chapter is a Jataka tale about a farmer who chooses to carry light grapes, not heavy "
+              "watermelons, to gift the king. When the king playfully throws grapes, the farmer says "
+              "'Thank God!' he had not brought the heavy watermelons. The child also learns opposite "
+              "words and the use of 'is' and 'are'.",
+        points=[("\U0001F347", "A farmer grew fruits and chose light grapes to gift the king."),
+                ("\U0001F934", "The king playfully threw grapes at the farmer."),
+                ("\U0001F64F", "The farmer said 'Thank God!' he had not brought heavy watermelons."),
+                ("\U0001F504", "Opposite words have opposite meanings, like heavy and light.")],
+        words=[("\U0001F347", "grapes"), ("\U0001F349", "watermelon"), ("\U0001F934", "king"), ("\U0001F9D1‍\U0001F33E", "farmer"),
+               ("⚖️", "heavy"), ("\U0001FAB6", "light"), ("\U0001F504", "opposite"), ("\U0001F9E9", "is/are")],
+        remember="Use 'is' with one thing and 'are' with more than one.",
+        pick=[("The farmer carried grapes / watermelons to the king.", "grapes"),
+              ("He chose grapes because watermelons were too heavy / small.", "heavy"),
+              ("The opposite of heavy is light / long.", "light"),
+              ("The toys ___ on the shelf: is / are.", "are")],
+        blanks=[("\U0001F347", "The farmer took light %s, not heavy watermelons.", "grapes"),
+                ("\U0001F504", "The opposite of thick is %s.", "thin"),
+                ("\U0001F9E9", "The car %s on the road.", "is"),
+                ("\U0001F9E9", "These mangoes %s sweet.", "are")],
+        ask=[("Why did the farmer carry grapes and not watermelons?", "Watermelons were too <b>heavy</b> for the long journey."),
+             ("Why did the farmer say 'Thank God!'?", "He was glad he had not brought the <b>heavy watermelons</b>."),
+             ("'is' or 'are': The table ___ made of wood.", "<b>is</b>.")]),
+    9: dict(  # Madhu's Wish
+        teach="This chapter is a story by Sudha Murty about Madhu, who loves food and wishes from a magic "
+              "tree for only food and no water. When he gets hiccups he longs for water but cannot have it, "
+              "and learns that water is the most important of all. The child also sorts food, describes "
+              "people, and joins sentences with 'and' and 'but'.",
+        points=[("\U0001F961", "Madhu loved food and wished for only food from a magic tree."),
+                ("\U0001F64A", "When he got hiccups he wanted water, but had wished for no water."),
+                ("\U0001F4A7", "Madhu learns that water is the most important of all."),
+                ("\U0001F517", "'and' joins ideas that go together; 'but' shows a difference.")],
+        words=[("\U0001F961", "food"), ("\U0001F333", "tree"), ("\U0001F4A7", "water"), ("\U0001F64A", "hiccups"),
+               ("\U0001F36C", "sweet"), ("\U0001F35F", "snack"), ("\U0001F517", "and"), ("↔️", "but")],
+        remember="No other drink can replace water – water is precious.",
+        pick=[("Madhu wished for only food / toys.", "food"),
+              ("A banana is a fruit / sweet.", "fruit"),
+              ("Someone who does not share is selfish / brave.", "selfish"),
+              ("'but' shows a difference / sameness.", "difference")],
+        blanks=[("\U0001F961", "Madhu wished for only food and no %s.", "water"),
+                ("\U0001F4A7", "Madhu learns that %s is the most important of all.", "water"),
+                ("\U0001F36C", "A laddoo goes in the %s basket.", "sweets"),
+                ("\U0001F517", "I like milk %s I don't like tea.", "but")],
+        ask=[("What did Madhu learn in the end?", "That <b>water</b> is the most important of all."),
+             ("Is a vada a fruit, a sweet or a salty snack?", "A <b>salty snack</b>."),
+             ("Join with 'and': I eat an apple. I eat an orange.", "I eat an apple <b>and</b> an orange.")]),
+    10: dict(  # Night
+        teach="This chapter has a poem about the Sun — by night it sinks behind a distant hill and the "
+              "world grows dark, and in the morning the Sun shines again. The child learns that living "
+              "things like plants and children need the Sun, which things are found in the sky, and how "
+              "'Sun' joins with a word to make a new word.",
+        points=[("\U0001F31E", "At night the Sun sinks behind a distant hill and the world grows dark."),
+                ("\U0001F33B", "Living things like plants and children need the Sun."),
+                ("☁️", "In the sky we see the Sun, Moon, stars, clouds and a rainbow."),
+                ("\U0001F520", "Joining 'Sun' with a word makes a new word, like sunlight.")],
+        words=[("\U0001F31E", "sun"), ("\U0001F315", "moon"), ("⭐", "star"), ("☁️", "cloud"),
+               ("\U0001F308", "rainbow"), ("\U0001F324️", "sunlight"), ("\U0001F33B", "sunflower"), ("\U0001F576️", "sunglasses")],
+        remember="The Sun gives light and warmth that living things need to grow.",
+        pick=[("At night the Sun sinks behind a hill / river.", "hill"),
+              ("A sunflower / toy needs the Sun.", "sunflower"),
+              ("A rainbow is found in the sky / box.", "sky"),
+              ("Sun + flower makes sunflower / sunshine.", "sunflower")],
+        blanks=[("\U0001F31E", "At night the Sun sinks behind a distant %s.", "hill"),
+                ("\U0001F33B", "Living things like plants and children need the %s.", "Sun"),
+                ("\U0001F308", "We can see the Sun, Moon, stars and a %s in the sky.", "rainbow"),
+                ("\U0001F520", "Sun + light makes the word %s.", "sunlight")],
+        ask=[("Where does the Sun go at night?", "It <b>sinks behind a distant hill</b>."),
+             ("Name one thing that needs the Sun.", "A <b>plant</b> (also a sunflower, children)."),
+             ("Make a new word with Sun + set.", "<b>Sunset</b>.")]),
+    11: dict(  # Chanda Mama Counts the Stars
+        teach="This chapter is a story in which Chanda Mama (the Moon) tries to count the stars but there "
+              "are too many and he keeps falling asleep. The Sun tells him the stars are as many as the "
+              "lovely children. The child also learns 'here' and 'there', and that some things can be "
+              "counted while some are too many.",
+        points=[("\U0001F315", "The Moon looks different on different nights."),
+                ("⭐", "Chanda Mama tried to count the stars but they were too many."),
+                ("\U0001F31E", "The Sun said the stars are as many as the lovely children."),
+                ("\U0001F4CD", "'here' tells of things near us; 'there' of things far from us.")],
+        words=[("\U0001F315", "moon"), ("⭐", "star"), ("\U0001F31E", "sun"), ("\U0001F522", "count"),
+               ("\U0001F4CD", "here"), ("\U0001F449", "there"), ("\U0001F9D2", "children"), ("\U0001F634", "sleep")],
+        remember="Small groups can be counted; very large groups, like stars, cannot.",
+        pick=[("Chanda Mama tried to count the stars / clouds.", "stars"),
+              ("The Sun / wind helped Chanda Mama.", "Sun"),
+              ("'here' means near / far.", "near"),
+              ("The flowers in a garden are easy / too many to count.", "too many")],
+        blanks=[("⭐", "Chanda Mama tried to count the %s.", "stars"),
+                ("\U0001F9D2", "The stars are as many as the lovely %s.", "children"),
+                ("\U0001F4CD", "'%s' tells of a thing that is near us.", "here"),
+                ("\U0001F33C", "The flowers in a garden are too many to be %s.", "counted")],
+        ask=[("What did the Sun tell Chanda Mama?", "The stars are as many as the <b>lovely children</b>."),
+             ("'here' or 'there' for something far away?", "<b>There</b>."),
+             ("Name something too many to count.", "<b>Stars</b> (also the hairs on your head).")]),
+    12: dict(  # Chandrayaan
+        teach="This chapter is a story in which curious Rani learns from a scientist, Nandini Aunty, that "
+              "a rocket is used to reach the Moon. 'Chandra' means Moon and 'Yaan' means vehicle, and "
+              "India's Chandrayaan-3 landed on the Moon on 23 August 2023. The child also learns 'a' and "
+              "'an', the blends sk/sw/sp/st, and the days of the week.",
+        points=[("\U0001F680", "Curious Rani asks how India reached the Moon."),
+                ("\U0001F469‍\U0001F52C", "A scientist, Nandini Aunty, explains that a rocket is used."),
+                ("\U0001F319", "'Chandra' means Moon and 'Yaan' means vehicle."),
+                ("\U0001F4C5", "Chandrayaan-3 landed on the Moon on 23 August 2023.")],
+        words=[("\U0001F680", "rocket"), ("\U0001F319", "moon"), ("\U0001F469‍\U0001F52C", "scientist"), ("\U0001F914", "curious"),
+               ("\U0001F6F0️", "Chandrayaan"), ("\U0001F170️", "a"), ("\U0001F18E", "an"), ("\U0001F4C5", "days")],
+        remember="Chandrayaan means 'Moon vehicle'; India launched it on 14 July 2023.",
+        pick=[("A rocket / car is used to reach the Moon.", "rocket"),
+              ("'Chandra' means Moon / star.", "Moon"),
+              ("Chandrayaan-3 landed on the Moon in 2023 / 2013.", "2023"),
+              ("Sunday is the first / last day of the week.", "first")],
+        blanks=[("\U0001F680", "A %s is used to reach the Moon.", "rocket"),
+                ("\U0001F319", "'Chandra' means Moon and 'Yaan' means %s.", "vehicle"),
+                ("\U0001F4C5", "Chandrayaan-3 landed on the Moon on 23 August %s.", "2023"),
+                ("\U0001F6DD", "There are %s in the park (an sw-blend word).", "swings")],
+        ask=[("What does the word 'Chandrayaan' mean?", "<b>Moon vehicle</b> (Chandra = Moon, Yaan = vehicle)."),
+             ("Which vehicle is used to reach the Moon?", "A <b>rocket</b>."),
+             ("Which day is the first day of the week?", "<b>Sunday</b>.")]),
+}
+
+SUMMARY, QBANK = sheets("class3_english", DATA, "en")

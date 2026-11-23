@@ -1,0 +1,191 @@
+# -*- coding: utf-8 -*-
+"""Class 7 Social Science — "Exploring Society: India and Beyond" (English,
+Part 2): notes for the Quick Summary and Question Bank sheets.
+
+Grounded in the official NCERT chapter PDFs (gees201-gees208, Reprint 2026-27).
+The Quick Summary opens with a short "what this chapter teaches" explanation,
+then the key points and words. The Question Bank uses pick / blanks / ask
+(questions with answers).
+"""
+from sheet_extra import sheets
+
+DATA = {
+    1: dict(  # The Story of Indian Farming
+        teach="This chapter flies over Indian farming — its ancient roots, the three cropping seasons (kharif, "
+              "rabi and zaid) and the monsoon, the six major soil types, irrigation old and new, the Green "
+              "Revolution, and the move towards sustainable farming.",
+        points=[("\U0001F33E", "Farming is one of India's oldest occupations and the backbone of its economy."),
+                ("\U0001F327️", "India has three cropping seasons — kharif, rabi and zaid — tied to the monsoon."),
+                ("\U0001F3DE️", "Six major soil types decide which crops grow where."),
+                ("\U0001F331", "Sustainable farming blends modern technology with traditional wisdom.")],
+        words=[("\U0001F33E", "agriculture"), ("\U0001F327️", "kharif"), ("❄️", "rabi"), ("☀️", "zaid"),
+               ("\U0001F3DE️", "alluvial soil"), ("\U0001F4A7", "irrigation"), ("\U0001F69C", "Green Revolution"), ("\U0001F331", "organic farming")],
+        remember="India's three cropping seasons — kharif, rabi and zaid — follow the rhythm of the monsoon.",
+        pick=[("The word agriculture comes from Latin / Greek.", "Latin"),
+              ("Kharif crops are grown in the monsoon / winter.", "monsoon"),
+              ("Alluvial soil is deposited by rivers / volcanoes.", "rivers"),
+              ("Sikkim was India's first fully organic / industrial state.", "organic")],
+        blanks=[("\U0001F327️", "The %s monsoon brings the kharif rains from June to September.", "southwest"),
+                ("\U0001F69C", "The Green Revolution made India self-sufficient in food %s.", "grains"),
+                ("\U0001F3DE️", "The soils of India are classed into %s major types.", "six"),
+                ("\U0001F4A7", "Drip and sprinkler are %s methods of irrigation.", "modern")],
+        ask=[("Name India's three cropping seasons.", "<b>Kharif, rabi and zaid.</b>"),
+             ("Why is alluvial soil so fertile?", "Rivers deposit <b>nutrient-rich silt</b> carried down from the mountains."),
+             ("What was the Green Revolution?", "A 1960s–70s drive using <b>high-yielding seeds, irrigation and fertilisers</b> that made India self-sufficient in food.")]),
+    2: dict(  # India and Her Neighbours
+        teach="This chapter maps India's neighbours — China, Pakistan, Bangladesh, Nepal, Bhutan, Myanmar and "
+              "Afghanistan by land, and Sri Lanka, the Maldives, Thailand, Malaysia, Singapore, Indonesia, Iran "
+              "and Oman across the sea — and the deep ties of culture, trade and faith that bind them.",
+        points=[("\U0001F5FA️", "A neighbour may share a land border or, as a maritime neighbour, a sea."),
+                ("\U0001F3D4️", "India's land neighbours stretch from Pakistan and China to Myanmar."),
+                ("\U0001F30A", "Across the sea lie Sri Lanka, the Maldives and the countries of Southeast Asia."),
+                ("\U0001F91D", "Buddhism, trade and shared culture bind India to her neighbours.")],
+        words=[("\U0001F5FA️", "neighbour"), ("\U0001F30A", "maritime"), ("\U0001F549️", "Buddhism"), ("\U0001F91D", "SAARC"),
+               ("\U0001F3D4️", "Himalayas"), ("\U0001F6D5", "pilgrimage"), ("⚓", "Palk Strait"), ("\U0001F30F", "Indian Ocean")],
+        remember="India's neighbours are joined to her by geography and by centuries of shared culture, trade and faith.",
+        pick=[("Sri Lanka lies across the Palk / Bering Strait.", "Palk"),
+              ("Bhutan is nicknamed the Thunder / Golden Dragon.", "Thunder"),
+              ("Buddhism spread from India to China / Egypt.", "China"),
+              ("SAARC was formed in 1985 / 1947.", "1985")],
+        blanks=[("\U0001F6D5", "The visa-free %s Corridor lets Indian pilgrims visit Guru Nānak's shrine in Pakistan.", "Kartarpur"),
+                ("\U0001F42F", "India and Bangladesh together protect the %s mangrove forest.", "Sundarban"),
+                ("\U0001F30F", "The world's largest Buddhist monument, the %s Stūpa, is in Indonesia.", "Borobudur"),
+                ("⚓", "Oman, the 'Land of %s', traded the metal with the Harappans.", "Copper")],
+        ask=[("Who is a maritime neighbour? Give two examples.", "A country joined by a <b>shared sea</b> — such as <b>Sri Lanka and the Maldives</b>."),
+             ("How has Buddhism linked India with her neighbours?", "It spread from India to <b>China, Sri Lanka, Bhutan, Thailand and Indonesia</b>."),
+             ("What is SAARC?", "The <b>South Asian Association for Regional Cooperation</b> (1985), of eight South Asian nations.")]),
+    3: dict(  # Empires and Kingdoms: 6th to 10th Centuries
+        teach="This chapter surveys India from about 600 to 1200 CE — Harṣhavardhana of Kannauj, the pilgrim "
+              "Xuanzang, the Tripartite Struggle of the Pālas, Gurjara-Pratīhāras and Rāṣhṭrakūṭas, the southern "
+              "Chālukyas, Pallavas, Pāṇḍyas and Cholas, the Bhakti movement, and the Hūṇa and Arab invasions.",
+        points=[("\U0001F451", "Harṣhavardhana ruled from Kannauj and welcomed the pilgrim Xuanzang."),
+                ("\U0001F3DB️", "The Pālas, Gurjara-Pratīhāras and Rāṣhṭrakūṭas fought over Kannauj."),
+                ("\U0001F6D5", "Southern dynasties built great temples at Ellora, Māmallapuram and Thanjavur."),
+                ("\U0001F64F", "The Bhakti movement of devotion spread across India from the south.")],
+        words=[("\U0001F451", "Harṣha"), ("\U0001F9ED", "Xuanzang"), ("\U0001F3DB️", "Pālas"), ("\U0001F5FF", "Ellora"),
+               ("\U0001F6D5", "Pallavas"), ("\U0001F64F", "Bhakti"), ("\U0001F522", "Brahmagupta"), ("⚔️", "Hūṇas")],
+        remember="Between 600 and 1200 CE many regional kingdoms rose and fell, yet art, learning and the Bhakti movement flourished.",
+        pick=[("Harṣhavardhana ruled from Kannauj / Tanjāvūr.", "Kannauj"),
+              ("Xuanzang was a Chinese / Greek pilgrim.", "Chinese"),
+              ("The Kailaśhanātha rock-cut temple is at Ellora / Madurai.", "Ellora"),
+              ("Brahmagupta gave the rules for using zero / steam.", "zero")],
+        blanks=[("\U0001F3DB️", "The Pālas, Gurjara-Pratīhāras and Rāṣhṭrakūṭas fought the %s Struggle over Kannauj.", "Tripartite"),
+                ("\U0001F64F", "The 12 Ālvārs were devotees of the god %s.", "Viṣhṇu"),
+                ("\U0001F522", "The Arabs learned India's decimal system and the number %s.", "zero"),
+                ("⚔️", "Muhammad bin Qasim conquered the region of %s.", "Sindh")],
+        ask=[("Who was Harṣhavardhana?", "A powerful 7th-century king of <b>Kannauj</b>, also a poet and patron of scholars."),
+             ("Which three powers fought the Tripartite Struggle?", "The <b>Pālas, the Gurjara-Pratīhāras and the Rāṣhṭrakūṭas</b>."),
+             ("What was the Bhakti movement?", "A spread of <b>personal devotion</b>, begun by the Ālvārs and Nāyanārs of the south.")]),
+    4: dict(  # Turning Tides: 11th and 12th Centuries
+        teach="This chapter covers the turning point of the 11th and 12th centuries — Mahmūd of Ghazni's raids, "
+              "the scholars al-Bīrūnī and Bhāskarāchārya, the eastern and southern kingdoms (Senas, Gangas, "
+              "Kākatīyas, Hoysalas and the seafaring Cholas), the scholar-king Bhoja, and the Ghūrid conquest.",
+        points=[("⚔️", "Mahmūd of Ghazni raided India 17 times, plundering temples but not settling."),
+                ("\U0001F6A2", "The Cholas built a powerful navy and defeated the Śhrīvijaya empire."),
+                ("\U0001F522", "Bhāskarāchārya wrote the Līlāvatī, a famous book of mathematics."),
+                ("\U0001F3F0", "Muhammad Ghūrī sought conquest, and his generals founded the Delhi Sultanate.")],
+        words=[("⚔️", "Mahmūd"), ("\U0001F4DC", "al-Bīrūnī"), ("\U0001F522", "Līlāvatī"), ("\U0001F6A2", "Cholas"),
+               ("\U0001F6D5", "Hoysalas"), ("\U0001F451", "Bhoja"), ("\U0001F3F0", "Muhammad Ghūrī"), ("\U0001F4FF", "Basava")],
+        remember="The 11th–12th centuries were a turning point — Turkic invasions began foreign rule in the north, yet trade, art and learning went on.",
+        pick=[("Mahmūd of Ghazni destroyed the temple at Somnath / Konark.", "Somnath"),
+              ("Bhāskarāchārya wrote the Līlāvatī / Arthaśhāstra.", "Līlāvatī"),
+              ("The Cholas were famous for a powerful army / navy.", "navy"),
+              ("Pṛithvīrāja III was defeated at the Second Battle of Tarain / Panipat.", "Tarain")],
+        blanks=[("\U0001F3F0", "Muhammad Ghūrī's general Qutb-ud-din Aibak founded the Delhi %s.", "Sultanate"),
+                ("\U0001F6D5", "Rājarāja Chola built the Bṛihadīśhvara temple at %s.", "Thanjavur"),
+                ("\U0001F5FF", "The Hoysala temples at Belur and %s are UNESCO sites.", "Halebidu"),
+                ("\U0001F4FF", "Basaveśhvara founded the %s movement, which rejected caste.", "Lingāyat")],
+        ask=[("How was Muhammad Ghūrī different from Mahmūd of Ghazni?", "Mahmūd only <b>raided and withdrew</b>; Ghūrī sought <b>territorial conquest</b>."),
+             ("What was Rājendra Chola's great sea victory?", "A naval expedition that defeated the <b>Śhrīvijaya empire</b> across the Bay of Bengal."),
+             ("What did Bakhtiyār Khiljī destroy?", "The great monasteries of <b>Nālandā and Vikramaśhilā</b>.")]),
+    5: dict(  # India, a Home to Many
+        teach="This chapter tells of the communities who made India home — Jews, Syriac Christians, Parsis, Arab "
+              "merchants, Siddis, Armenians, Baha'is, Polish orphans and Tibetan refugees — and the Indian idea "
+              "of vasudhaiva kutumbakam, the whole world as one family.",
+        points=[("\U0001F54D", "Jews like the Bene Israel found safety on India's western coast."),
+                ("\U0001F525", "The Parsis fled Persia and blended into India like sugar in milk."),
+                ("\U0001F30D", "The Siddis of African origin brought their own dance and drumming."),
+                ("\U0001F91D", "India welcomed all, living the idea of vasudhaiva kutumbakam.")],
+        words=[("\U0001F54D", "Jews"), ("✝️", "Syriac Christians"), ("\U0001F525", "Parsis"), ("\U0001F30D", "Siddis"),
+               ("⛪", "Armenians"), ("\U0001FAB7", "Baha'i"), ("\U0001F3D4️", "Tibetans"), ("\U0001F91D", "kutumbakam")],
+        remember="India has long been a haven for the persecuted, living the idea that 'the whole world is family'.",
+        pick=[("The Bene Israel are a Jewish / Parsi community.", "Jewish"),
+              ("The Parsis follow Zoroastrianism / Buddhism.", "Zoroastrianism"),
+              ("The Siddis are of African / Arab origin.", "African"),
+              ("The 14th Dalai Lama reached India in 1959 / 1947.", "1959")],
+        blanks=[("\U0001F525", "The Parsis worship one God, %s Mazdā.", "Ahurā"),
+                ("\U0001F54C", "Arab merchants helped build India's oldest mosque, the Cheraman Juma %s.", "Masjid"),
+                ("\U0001F451", "The 'Good Maharaja' of Nawanagar sheltered about a thousand %s orphans.", "Polish"),
+                ("\U0001F91D", "The idea vasudhaiva %s means 'the whole world is family'.", "kutumbakam")],
+        ask=[("Why did the Parsis come to India?", "To escape <b>religious persecution in Persia</b> after the 7th-century Islamic conquest."),
+             ("What does the milk-and-sugar legend mean?", "A promise to <b>blend in and sweeten the kingdom</b> without crowding it out."),
+             ("What Indian value lets it welcome many peoples?", "<b>Vasudhaiva kutumbakam</b> — the whole world is one family.")]),
+    6: dict(  # The State, the Government, and You
+        teach="This chapter explains the difference between a state and a government, between a democracy and a "
+              "republic, the three organs (legislature, executive and judiciary) and three tiers of government, "
+              "and the many ways a citizen can make the government work for the people.",
+        points=[("\U0001F3DB️", "A state has four parts: people, land, government and sovereignty."),
+                ("\U0001F5F3️", "A democracy is 'rule by the people'; a republic has an elected head of state."),
+                ("⚖️", "Government works through three organs: legislature, executive and judiciary."),
+                ("\U0001F4E3", "Citizens engage through voting, RTI, the media and civil society.")],
+        words=[("\U0001F3DB️", "state"), ("\U0001F5F3️", "democracy"), ("\U0001F451", "republic"), ("⚖️", "judiciary"),
+               ("\U0001F46E", "police"), ("\U0001F4DC", "Constitution"), ("\U0001F4E3", "RTI"), ("\U0001F3D8️", "local government")],
+        remember="India is a democratic republic where elected representatives govern within the limits set by the Constitution.",
+        pick=[("'Democracy' means rule by the people / king.", "people"),
+              ("In a republic the head of state is elected / hereditary.", "elected"),
+              ("The judiciary guards the Constitution / currency.", "Constitution"),
+              ("Civil servants are chosen through examinations / elections.", "examinations")],
+        blanks=[("\U0001F3DB️", "A state's full power over its own affairs is called %s.", "sovereignty"),
+                ("\U0001F5F3️", "The UK is a democracy but not a %s, as it has a monarch.", "republic"),
+                ("\U0001F454", "Civil servants chosen by exams form the %s executive.", "permanent"),
+                ("\U0001F3D8️", "Panchayats and municipalities are the %s tier of government.", "third")],
+        ask=[("What are the four parts of a state?", "<b>People, land, government and sovereignty.</b>"),
+             ("How is a republic different from a democracy?", "A republic has an <b>elected head of state</b>, not a hereditary king or queen."),
+             ("Name the three organs of government.", "The <b>legislature, the executive and the judiciary</b>.")]),
+    7: dict(  # Infrastructure: Engine of India's Development
+        teach="This chapter explores India's physical infrastructure — roads, railways, metros, airports, ports "
+              "and communication networks — how it has grown, how it improves life and powers the economy, and "
+              "why caring for it is everyone's duty.",
+        points=[("\U0001F6E3️", "India has the world's second-largest road network."),
+                ("\U0001F686", "Indian Railways is the fourth-largest railway system in the world."),
+                ("\U0001F4E1", "Communication networks connect people through towers, cables and satellites."),
+                ("\U0001F91D", "Caring for public infrastructure is a shared responsibility.")],
+        words=[("\U0001F6E3️", "roads"), ("\U0001F686", "railways"), ("\U0001F687", "metro"), ("✈️", "airports"),
+               ("⚓", "ports"), ("\U0001F4E1", "communication"), ("\U0001F309", "bridges"), ("\U0001F4A1", "J.C. Bose")],
+        remember="Quality infrastructure is the backbone of the economy — and every citizen must help preserve it.",
+        pick=[("India has the world's second-largest road / rail network.", "road"),
+              ("Railways came to India in 1853 / 1947.", "1853"),
+              ("NH44 ends at Kanyakumari / Kolkata.", "Kanyakumari"),
+              ("J.C. Bose pioneered wireless / telephone transmission.", "wireless")],
+        blanks=[("\U0001F6E3️", "The Golden Quadrilateral links Delhi, Mumbai, Chennai and %s.", "Kolkata"),
+                ("\U0001F309", "Meghalaya's living root bridges are grown from tree %s.", "roots"),
+                ("\U0001F686", "India is moving its trains to run on %s instead of diesel.", "electricity"),
+                ("⚓", "India has a coastline of about 11,100 km with 12 major %s.", "ports")],
+        ask=[("What is physical infrastructure?", "The built network of <b>transport, utilities, communication and energy</b> systems."),
+             ("How does infrastructure create jobs?", "Directly for workers, and indirectly through <b>trade, catering, transport and tourism</b>."),
+             ("Who was J.C. Bose?", "An Indian scientist who pioneered <b>wireless transmission</b> using microwaves.")]),
+    8: dict(  # Banks and the Magic of Finance
+        teach="This chapter explains financial infrastructure — banks and the accounts they offer, how interest "
+              "and compounding grow savings, loans and the role of the RBI, payment systems like UPI, the stock "
+              "market, and staying safe from fraud.",
+        points=[("\U0001F3E6", "Banks hold our deposits and lend money as loans."),
+                ("\U0001F4C8", "Compounding makes savings grow faster over time."),
+                ("\U0001F4F1", "UPI has made digital payments fast, secure and popular."),
+                ("\U0001F6E1️", "Users must guard against OTP and online fraud.")],
+        words=[("\U0001F3E6", "bank"), ("\U0001F4B0", "deposit"), ("\U0001F4C8", "interest"), ("\U0001F3DB️", "RBI"),
+               ("\U0001F4F1", "UPI"), ("\U0001F4B3", "debit card"), ("\U0001F4CA", "stock market"), ("\U0001F6E1️", "fraud")],
+        remember="Financial infrastructure moves money safely and helps savings, credit and investment power the nation's growth.",
+        pick=[("A fixed deposit earns more / less interest than a savings account.", "more"),
+              ("The RBI is India's central / rural bank.", "central"),
+              ("UPI was launched in India in 2016 / 2010.", "2016"),
+              ("A share is part-ownership in a company / bank.", "company")],
+        blanks=[("\U0001F3E6", "Only the %s can issue currency in India.", "RBI"),
+                ("\U0001F4C8", "Earning interest on past interest is called %s.", "compounding"),
+                ("\U0001F4F1", "%s was the first country to adopt India's UPI, in 2022.", "Nepal"),
+                ("\U0001F4CA", "Shares are bought and sold at a stock %s.", "exchange")],
+        ask=[("What do banks mainly do?", "They <b>hold deposits</b> and <b>lend money as loans</b>."),
+             ("What is compounding?", "Earning <b>interest on your past interest</b> as well as on the original amount."),
+             ("Why is UPI called India's gift to the world?", "It is a <b>fast, secure digital payment system</b> now adopted by many countries.")]),
+}
+
+SUMMARY, QBANK = sheets("class7_sst2", DATA, "en")

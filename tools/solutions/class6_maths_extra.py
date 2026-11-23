@@ -1,0 +1,236 @@
+"""Class 6 Maths "Ganita Prakash" (English): notes for the Quick Summary and
+Question Bank sheets.
+
+Grounded in the official NCERT chapter PDFs (fegp101-fegp110, Reprint 2026-27)
+and their appended answer keys. The Quick Summary opens with a short "what this
+chapter teaches" explanation, then the key points and words. The Question Bank
+uses pick / blanks / ask (questions with answers).
+"""
+from sheet_extra import sheets
+
+R = "₹"  # rupee sign
+
+DATA = {
+    1: dict(  # Patterns in Mathematics
+        teach="This chapter shows that mathematics is the search for patterns and the reasons behind "
+              "them. The child meets number sequences like square, triangular and cube numbers, sees "
+              "how they relate, and links them to patterns in shapes.",
+        points=[("🔢", "Number sequences include counting, odd, even, square, triangular and cube numbers."),
+                ("➕", "Adding the odd numbers 1, 3, 5, ... gives the square numbers."),
+                ("🔺", "Triangular, square and cube numbers are drawn as triangles, squares and cubes of dots."),
+                ("🔷", "Shape sequences, like regular polygons, match number sequences.")],
+        words=[("🔢", "sequence"), ("🔺", "triangular"), ("⬛", "square"), ("🧊", "cube"),
+               ("➕", "pattern"), ("🔷", "polygon"), ("1️⃣", "odd"), ("🔟", "counting")],
+        remember="Adding up the odd numbers 1, 3, 5, 7, ... always gives a square number.",
+        pick=[("Triangular numbers are 1, 3, 6, 10 / 1, 4, 9, 16.", "1, 3, 6, 10"),
+              ("Adding odd numbers gives square / cube numbers.", "square"),
+              ("A regular hexagon has 6 / 5 sides.", "6"),
+              ("The next square number after 25 is 36 / 30.", "36")],
+        blanks=[("🔺", "The next triangular number after 15 is %s.", "21"),
+                ("⬛", "The sum of the first 10 odd numbers is %s.", "100"),
+                ("🧊", "Adding hexagonal numbers 1, 1+7, 1+7+19, ... gives the %s numbers.", "cube"),
+                ("🔷", "The regular polygons have 3, 4, 5, %s, ... sides.", "6")],
+        ask=[("Which numbers do you get by adding the odd numbers 1, 3, 5, 7, ...?", "The <b>square numbers</b> 1, 4, 9, 16, ..."),
+             ("What is the next number after 1, 3, 6, 10, 15?", "<b>21</b> (a triangular number)."),
+             ("How many sides does a regular pentagon have?", "<b>5</b>.")]),
+    2: dict(  # Lines and Angles
+        teach="This chapter builds the basic ideas of geometry: points, line segments, lines, rays "
+              "and angles. The child learns that an angle is an amount of turn, measures angles in "
+              "degrees with a protractor, and names acute, right, obtuse, straight and reflex angles.",
+        points=[("📍", "A point marks a location; a ray starts at a point and goes on forever one way."),
+                ("🔄", "An angle is the amount of turn between two rays about a vertex."),
+                ("📐", "A full turn is 360°, a straight angle 180° and a right angle 90°."),
+                ("🔺", "Angles are acute (<90°), right (90°), obtuse, straight or reflex (>180°).")],
+        words=[("📍", "point"), ("📏", "line"), ("➡️", "ray"), ("🔄", "angle"),
+               ("📐", "degree"), ("🔺", "acute"), ("🔻", "obtuse"), ("🧭", "vertex")],
+        remember="A full turn is 360°, which is split into equal 1° parts to measure any angle.",
+        pick=[("A right angle measures 90° / 180°.", "90°"),
+              ("An angle less than 90° is acute / obtuse.", "acute"),
+              ("A straight angle measures 180° / 90°.", "180°"),
+              ("A reflex angle is more than 180° / 90°.", "180°")],
+        blanks=[("📐", "A full turn measures %s degrees.", "360"),
+                ("🔺", "An angle between 90° and 180° is called %s.", "obtuse"),
+                ("⏰", "At 3 o'clock the clock hands make a %s angle.", "right"),
+                ("🧭", "When naming an angle, the vertex is the %s letter.", "middle")],
+        ask=[("How many degrees are there in a right angle?", "<b>90°</b>."),
+             ("What is the angle between the hands of a clock at 1 o'clock?", "<b>30°</b> (360° ÷ 12)."),
+             ("What do we call an angle greater than 180° but less than 360°?", "A <b>reflex</b> angle.")]),
+    3: dict(  # Number Play
+        teach="This chapter plays with numbers to find patterns and strategies. The child explores "
+              "supercells, palindromes, the Kaprekar constant and the Collatz rule, and practises "
+              "estimation and simple number games.",
+        points=[("🔢", "A supercell holds a number greater than all its neighbouring cells."),
+                ("🔁", "A palindrome reads the same forwards and backwards, like 12,421."),
+                ("🪄", "Kaprekar's steps always lead a 4-digit number to 6,174."),
+                ("🎯", "Estimation gives a useful 'about' answer when an exact count is not needed.")],
+        words=[("🔢", "supercell"), ("🔁", "palindrome"), ("🪄", "Kaprekar"), ("🎯", "estimate"),
+               ("🎲", "strategy"), ("🔟", "digit"), ("➗", "Collatz"), ("📊", "pattern")],
+        remember="Kaprekar's routine on any 4-digit number (with different digits) always reaches 6,174.",
+        pick=[("The Kaprekar constant is 6174 / 1974.", "6174"),
+              ("A palindrome reads the same both ways / only forwards.", "the same both ways"),
+              ("There are 90 / 99 two-digit numbers.", "90"),
+              ("The digit 7 appears 20 / 17 times from 1 to 100.", "20")],
+        blanks=[("🪄", "The 4-digit Kaprekar constant is %s.", "6,174"),
+                ("🔁", "The smallest 5-digit palindrome is %s.", "10,001"),
+                ("🔢", "There are %s three-digit numbers.", "900"),
+                ("➗", "The Collatz rule halves an even number and, for an odd number, does 3× it plus %s.", "1")],
+        ask=[("What number does Kaprekar's routine always reach for 4-digit numbers?", "<b>6,174</b>."),
+             ("How many times does the digit 7 appear from 1 to 100?", "<b>20</b> times."),
+             ("What is the largest 5-digit palindrome?", "<b>99,999</b>.")]),
+    4: dict(  # Data Handling and Presentation
+        teach="This chapter is about collecting, organising and presenting data. The child uses tally "
+              "marks and frequency tables, reads and draws pictographs and bar graphs, and learns to "
+              "choose a sensible scale so a graph is clear and honest.",
+        points=[("🗂️", "Data is organised with tally marks and frequencies in a table."),
+                ("🖼️", "In a pictograph each picture stands for a number, shown by a key."),
+                ("📊", "In a bar graph the height of each bar shows its frequency."),
+                ("📏", "A good scale makes a graph fit the page and read clearly.")],
+        words=[("🗂️", "data"), ("➕", "tally"), ("📊", "bar graph"), ("🖼️", "pictograph"),
+               ("📏", "scale"), ("🔢", "frequency"), ("🔑", "key"), ("📋", "table")],
+        remember="Always state the scale or key, and start a bar graph's markings from zero.",
+        pick=[("In a pictograph each picture stands for a number / a letter.", "a number"),
+              ("In a bar graph the height / colour shows the amount.", "height"),
+              ("A bar graph's scale should start from zero / any number.", "zero"),
+              ("Tally marks are grouped in fives / fours.", "fives")],
+        blanks=[("🖼️", "If one symbol stands for 100 kites, then 300 kites need %s symbols.", "3"),
+                ("📊", "Bars in a bar graph all have the same %s.", "width"),
+                ("🔢", "If one scooter means 3, then 4 scooters mean %s.", "12"),
+                ("📏", "A key or %s tells what each symbol or unit length stands for.", "scale")],
+        ask=[("What does each picture in a pictograph stand for?", "A number fixed by the <b>key</b> (it can be 1 or more)."),
+             ("Why must a bar graph's scale start at zero?", "So the bar heights show the true sizes without misleading."),
+             ("How do you read the value of a bar?", "Line the top of the bar across to the number scale.")]),
+    5: dict(  # Prime Time
+        teach="This chapter explores factors, multiples and prime numbers. The child finds common "
+              "multiples and common factors, identifies primes and composites, writes prime "
+              "factorisations and uses them to test for co-primes and divisibility.",
+        points=[("✖️", "A prime number has exactly two factors: 1 and itself."),
+                ("🧱", "Every number above 1 breaks into primes in only one way (prime factorisation)."),
+                ("🤝", "Two numbers are co-prime when their only common factor is 1."),
+                ("🔍", "Last digits tell divisibility by 2, 5 and 10; last two digits for 4; last three for 8.")],
+        words=[("✖️", "prime"), ("🧩", "composite"), ("🧱", "factor"), ("🔁", "multiple"),
+               ("🤝", "co-prime"), ("🔍", "divisible"), ("1️⃣", "factorise"), ("🎯", "common")],
+        remember="The only even prime number is 2; 1 is neither prime nor composite.",
+        pick=[("A prime number has two / three factors.", "two"),
+              ("The only even prime number is 2 / 4.", "2"),
+              ("The number 1 is prime / neither prime nor composite.", "neither prime nor composite"),
+              ("105 is the product of 3 / 2 distinct primes.", "3")],
+        blanks=[("✖️", "The prime factorisation of 105 is 3 × 5 × %s.", "7"),
+                ("🤝", "Two numbers with no common factor except 1 are called %s.", "co-prime"),
+                ("🔍", "A number is divisible by 5 if it ends in 0 or %s.", "5"),
+                ("🔁", "The first common multiple of 3 and 5 is %s.", "15")],
+        ask=[("Which is the only even prime number?", "<b>2</b>."),
+             ("Write the prime factorisation of 1000.", "<b>2 × 2 × 2 × 5 × 5 × 5</b>."),
+             ("Are 15 and 37 co-prime?", "<b>Yes</b> - their only common factor is 1.")]),
+    6: dict(  # Perimeter and Area
+        teach="This chapter measures the boundary and the surface of shapes. The child finds the "
+              "perimeter of rectangles, squares and triangles, and the area of rectangles and squares, "
+              "and sees that shapes can share an area yet have different perimeters.",
+        points=[("📏", "Perimeter is the total distance once around a shape's boundary."),
+                ("🟨", "Area is the amount of surface a shape covers, measured in square units."),
+                ("🔲", "Perimeter of a rectangle = 2 × (length + breadth); of a square = 4 × side."),
+                ("🧩", "Two shapes can have the same area but different perimeters.")],
+        words=[("📏", "perimeter"), ("🟨", "area"), ("📐", "length"), ("📐", "breadth"),
+               ("⬛", "square"), ("▭", "rectangle"), ("🧮", "unit"), ("🔲", "boundary")],
+        remember="Area of a rectangle is length × breadth; perimeter is 2 × (length + breadth).",
+        pick=[("Perimeter of a square is 4 × side / side × side.", "4 × side"),
+              ("Area of a rectangle is length × breadth / length + breadth.", "length × breadth"),
+              ("Perimeter is the distance around / across a shape.", "around"),
+              ("Area is measured in square units / units.", "square units")],
+        blanks=[("📏", "The perimeter of a square of side 5 cm is %s cm.", "20"),
+                ("🟨", "The area of a 25 m by 12 m garden is %s square m.", "300"),
+                ("🔲", "A 36 cm string bent into a square gives sides of %s cm.", "9"),
+                ("🧩", "Nine unit squares in a row have a perimeter of %s units.", "20")],
+        ask=[("What is the perimeter of a rectangle 150 m by 120 m?", "<b>540 m</b> (2 × 270)."),
+             ("A square carpet of side 3 m is laid on a 5 m by 4 m floor. What area is left?", "<b>11 sq m</b>."),
+             ("Can two shapes have the same area but different perimeters?", "<b>Yes</b>.")]),
+    7: dict(  # Fractions
+        teach="This chapter develops fractions as equal shares. The child reads fractional units, "
+              "marks fractions on a number line, writes mixed numbers, makes equivalent fractions and "
+              "lowest terms, and compares, adds and subtracts fractions.",
+        points=[("🍕", "Sharing one whole into equal parts gives a fractional unit like 1/4."),
+                ("🟰", "Equivalent fractions name the same amount, like 1/2 = 2/4 = 3/6."),
+                ("🍞", "A fraction is greater than one when its top is bigger than its bottom."),
+                ("➕", "To add or subtract, first give the fractions the same denominator.")],
+        words=[("🍕", "fraction"), ("🟰", "equivalent"), ("⬆️", "numerator"), ("⬇️", "denominator"),
+               ("🍞", "mixed"), ("⚖️", "compare"), ("🧩", "lowest terms"), ("➕", "add")],
+        remember="Equivalent fractions keep the same value; multiply or divide top and bottom by the same number.",
+        pick=[("1/2 is equal to 3/6 / 2/3.", "3/6"),
+              ("7/2 is greater / less than one whole.", "greater"),
+              ("In lowest terms 17/51 is 1/3 / 1/2.", "1/3"),
+              ("With the same denominator, the bigger numerator is larger / smaller.", "larger")],
+        blanks=[("🟰", "2/3 written with denominator 6 is %s.", "4/6"),
+                ("🍞", "9/2 as a mixed number is %s.", "4 1/2"),
+                ("➕", "3/4 + 1/3 = %s.", "13/12"),
+                ("➖", "5/6 - 4/9 = %s.", "7/18")],
+        ask=[("Which is greater, 8/3 or 5/2?", "<b>8/3</b> (16/6 > 15/6)."),
+             ("Write 525/112 in lowest terms.", "<b>75/16</b>."),
+             ("Which three different unit fractions add up to 1?", "<b>1/2 + 1/3 + 1/6</b>.")]),
+    8: dict(  # Playing with Constructions
+        teach="This chapter uses a ruler and compass to draw accurate figures. The child learns to "
+              "draw circles, construct squares and rectangles, explore their diagonals, and locate "
+              "points that are a fixed distance from given points.",
+        points=[("🧭", "Every point of a circle is the same distance (the radius) from its centre."),
+                ("⬜", "A rectangle has opposite sides equal and all angles 90°; a square has all sides equal too."),
+                ("📐", "A compass arc marks points at a fixed distance, which helps locate a corner."),
+                ("✂️", "The two diagonals of a rectangle are equal in length.")],
+        words=[("🧭", "compass"), ("⚪", "circle"), ("📍", "centre"), ("📏", "radius"),
+               ("⬜", "square"), ("▭", "rectangle"), ("✂️", "diagonal"), ("📐", "construct")],
+        remember="A compass draws every point at one fixed distance, so it finds corners without trial and error.",
+        pick=[("All points of a circle are the same distance from its centre / edge.", "centre"),
+              ("A rectangle has all angles 90° / all sides equal.", "all angles 90°"),
+              ("The diagonals of a rectangle are equal / unequal.", "equal"),
+              ("A rhombus has all sides equal but is / is not always a square.", "is not")],
+        blanks=[("📏", "The distance from a circle's centre to the circle is the %s.", "radius"),
+                ("⬜", "A square has all sides equal and all angles equal to %s degrees.", "90"),
+                ("✂️", "A diagonal splits a rectangle's opposite angles equally only when it is a %s.", "square"),
+                ("🧭", "To mark a point a fixed distance away, we draw an arc with a %s.", "compass")],
+        ask=[("What shape is formed by all points 4 cm from a point P?", "A <b>circle</b> of radius 4 cm, centred at P."),
+             ("What are the two properties of a rectangle?", "Opposite sides equal and <b>all angles 90°</b>."),
+             ("Is there a 4-sided figure with all sides equal that is not a square?", "<b>Yes</b> - a rhombus.")]),
+    9: dict(  # Symmetry
+        teach="This chapter is about symmetry. The child learns reflection symmetry, where a line of "
+              "symmetry folds a figure into matching halves, and rotational symmetry, where a turn "
+              "about a centre leaves the figure looking the same.",
+        points=[("🪞", "A line of symmetry folds a figure into two exactly overlapping halves."),
+                ("🔄", "A figure has rotational symmetry if a turn under 360° leaves it unchanged."),
+                ("🔷", "A regular polygon has as many lines of symmetry as it has sides."),
+                ("⭕", "A circle has every angle as an angle of symmetry and every diameter as a line of symmetry.")],
+        words=[("🪞", "reflection"), ("🔄", "rotation"), ("📏", "line"), ("🎡", "windmill"),
+               ("🔷", "polygon"), ("⭕", "circle"), ("📐", "angle"), ("🎯", "centre")],
+        remember="A regular polygon has as many lines of symmetry (and angles of symmetry) as its number of sides.",
+        pick=[("A square has 4 / 2 lines of symmetry.", "4"),
+              ("A non-square rectangle has 2 / 4 lines of symmetry.", "2"),
+              ("A windmill's smallest angle of symmetry is 90° / 45°.", "90°"),
+              ("A smallest angle of symmetry must divide / multiply 360.", "divide")],
+        blanks=[("🪞", "A square has %s lines of symmetry.", "4"),
+                ("🔄", "A figure with 3 equal arms turns onto itself at 120°, 240° and %s.", "360°"),
+                ("🔷", "A regular hexagon has %s lines of symmetry.", "6"),
+                ("⭕", "The Ashoka Chakra has %s lines of symmetry.", "24")],
+        ask=[("How many lines of symmetry does a square have?", "<b>4</b>."),
+             ("Can 45° be the smallest angle of symmetry of a figure?", "<b>Yes</b> - 360 is a multiple of 45."),
+             ("What are the angles of symmetry of a figure whose smallest is 60°?", "<b>120°, 180°, 240°, 300°, 360°</b>.")]),
+    10: dict(  # The Other Side of Zero
+        teach="This chapter introduces integers - the positive and negative whole numbers and zero. "
+              "Using floors of a building, a number line and tokens, the child adds, subtracts and "
+              "compares integers, and meets them in bank balances, heights and temperatures.",
+        points=[("🏢", "Floors above the ground are positive, below are negative, and the ground is 0."),
+                ("↔️", "Integers are ... -3, -2, -1, 0, 1, 2, 3, ...; negatives lie left of 0 on the line."),
+                ("🟢", "A positive and a negative token make a zero pair that cancels out."),
+                ("🔁", "Subtracting a negative number is the same as adding the positive number.")],
+        words=[("🏢", "integer"), ("➕", "positive"), ("➖", "negative"), ("0️⃣", "zero"),
+               ("↔️", "number line"), ("🟢", "token"), ("🏦", "balance"), ("🌡️", "temperature")],
+        remember="Subtracting a negative number is the same as adding the matching positive number.",
+        pick=[("On the number line, negatives are to the left / right of 0.", "left"),
+              ("Zero is positive / neither positive nor negative.", "neither positive nor negative"),
+              ("-5 is less / greater than -3.", "less"),
+              ("7 - (-7) equals 14 / 0.", "14")],
+        blanks=[("➖", "The inverse of +4 is %s.", "-4"),
+                ("➕", "(+4) + (-3) = %s.", "+1"),
+                ("↔️", "-10 + 20 = %s.", "10"),
+                ("🔁", "7 - (-7) = %s.", "14")],
+        ask=[("Which is smaller, -5 or -3?", "<b>-5</b> (it is further left on the number line)."),
+             ("What is the additive inverse of -543?", "<b>543</b> (they add to 0)."),
+             ("What is +4 - (-6)?", "<b>+10</b> - subtracting a negative is adding the positive.")]),
+}
+
+SUMMARY, QBANK = sheets("class6_maths", DATA, "en")
