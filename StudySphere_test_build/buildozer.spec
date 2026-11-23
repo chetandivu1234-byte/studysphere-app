@@ -13,23 +13,33 @@ title = StudySphere
 package.name = studysphere
 package.domain = org.studysphere
 source.dir = .
-source.include_exts = py,png,jpg,jpeg,json,ini,pdf,ttf
+# No pdf: the books are downloaded on demand (see Assets/library_catalog.json).
+# Add pdf back to bundle the PDFs that are in Assets/Books inside the app.
+source.include_exts = py,png,jpg,jpeg,json,ini,ttf,pem
 source.exclude_dirs = bin,.buildozer,__pycache__,user_data
-version = 1.0
-requirements = python3,kivy==2.3.0,pillow,pyjnius,android
-p4a.entrypoint = app.py
+source.exclude_patterns = p4a_hook.py
+# Lets Hindi (long, non-English) file names survive packaging; see p4a_hook.py
+p4a.hook = p4a_hook.py
+version = 2.6
+requirements = python3,kivy==2.3.1,pillow,pyjnius,android,certifi,charset_normalizer==2.1.1
 orientation = portrait
 fullscreen = 0
 icon.filename = %(source.dir)s/Assets/App_Branding/app_icon.png
-presplash.filename = %(source.dir)s/Assets/App_Branding/app_icon.png
+icon.adaptive_foreground.filename = %(source.dir)s/Assets/App_Branding/adaptive_fg.png
+icon.adaptive_background.filename = %(source.dir)s/Assets/App_Branding/adaptive_bg.png
+presplash.filename = %(source.dir)s/Assets/App_Branding/splash_bg.png
 android.permissions = INTERNET
-android.api = 35
+# Keep app-private reader data out of Android device/cloud backups.
+android.allow_backup = false
+# The app upgrades legacy web links to HTTPS before loading or downloading.
+android.extra_manifest_application_arguments = %(source.dir)s/android_manifest_security.xml
+android.api = 36
 android.minapi = 24
 android.archs = arm64-v8a
 android.release_artifact = aab
 android.accept_sdk_license = True
-# Websites shown inside the app (WebView); some CBSE pages/links still use http
-android.extra_manifest_application_arguments = %(source.dir)s/android_manifest_extra.xml
+# Java helper: limits the in-app browser to the official sites (java_src/)
+android.add_src = java_src
 
 [buildozer]
 log_level = 2

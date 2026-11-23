@@ -13,3 +13,11 @@ __pycache__/
 *.apk
 *.aab
 build.log
+
+# Compressed copy of the full library, made for online hosting
+books_online/
+
+# Play upload key - never commit
+signing/
+*.jks
+*.aab
