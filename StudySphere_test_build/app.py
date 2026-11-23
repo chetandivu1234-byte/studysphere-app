@@ -37,8 +37,8 @@ _PAL = {
     "CARD_BG": (1.0, 1.0, 1.0, 1),
     "TEXT_PRIMARY": (0.059, 0.063, 0.082, 1),
     "TEXT_MUTED": (0.42, 0.44, 0.52, 1),
-    "ACCENT_TEAL": (0.0, 0.769, 0.800, 1),
-    "ACCENT_PURPLE": (0.490, 0.165, 0.910, 1),
+    "ACCENT_TEAL": (0.078, 0.722, 0.651, 1),
+    "ACCENT_PURPLE": (0.486, 0.227, 0.929, 1),
     "BORDER_COLOR": (0.86, 0.87, 0.92, 1),
     "BUTTON_BG": (0.933, 0.941, 0.988, 1),
 }
@@ -337,6 +337,7 @@ def save_bookmark(entry):
             item.get("class_num") == entry["class_num"]
             and item.get("subject") == entry["subject"]
             and item.get("title") == entry["title"]
+            and item.get("chapter_title") == entry.get("chapter_title")
         )
     ]
     bookmarks.insert(0, entry)
@@ -714,8 +715,8 @@ except Exception:  # pragma: no cover - ui_theme always ships with the app
     HSVColorPicker = None
 
 # Canva colours (the sheets stay white in both app themes, like Canva)
-PURPLE = (0.490, 0.165, 0.910, 1)
-PURPLE_SOFT = (0.925, 0.890, 0.990, 1)
+PURPLE = (0.486, 0.227, 0.929, 1)
+PURPLE_SOFT = (0.929, 0.914, 0.996, 1)
 INK = (0.08, 0.08, 0.10, 1)
 MUTED = (0.42, 0.44, 0.52, 1)
 BORDER = (0.86, 0.87, 0.91, 1)
@@ -734,7 +735,7 @@ def _outline_args(widget, radii):
     return (widget.x, widget.y, widget.width, widget.height, *radii)
 
 
-def paint(widget, fill=None, border=None, radius=12, border_width=1.0):
+def paint(widget, fill=None, border=None, radius=dp(12), border_width=dp(1.0)):
     """Give ``widget`` a rounded background and outline that follow its size.
 
     Returns ``{"fill": Color, "border": Color}`` so colours can change later.
@@ -783,9 +784,9 @@ def draw_text_with_effect(texture, x, y, effect, color):
     alpha = color[3] if len(color) > 3 else 1
     if effect == "drop":
         Color(0, 0, 0, 0.45)
-        Rectangle(texture=texture, pos=(x + 3, y - 3), size=size)
+        Rectangle(texture=texture, pos=(x + dp(3), y - dp(3)), size=size)
     elif effect == "echo":
-        for step, strength in ((8, 0.25), (4, 0.5)):
+        for step, strength in ((dp(8), 0.25), (dp(4), 0.5)):
             Color(red, green, blue, strength)
             Rectangle(texture=texture, pos=(x + step, y - step), size=size)
     elif effect == "outline":
@@ -794,9 +795,9 @@ def draw_text_with_effect(texture, x, y, effect, color):
             (-2, 0), (2, 0), (0, -2), (0, 2),
             (-1.5, -1.5), (1.5, -1.5), (-1.5, 1.5), (1.5, 1.5),
         ):
-            Rectangle(texture=texture, pos=(x + dx, y + dy), size=size)
+            Rectangle(texture=texture, pos=(x + dp(dx), y + dp(dy)), size=size)
     elif effect == "glow":
-        for radius, strength in ((6, 0.08), (4, 0.14), (2, 0.24)):
+        for radius, strength in ((dp(6), 0.08), (dp(4), 0.14), (dp(2), 0.24)):
             Color(red, green, blue, strength)
             for step in range(8):
                 angle = step * math.pi / 4
@@ -806,7 +807,7 @@ def draw_text_with_effect(texture, x, y, effect, color):
                 )
     elif effect == "background":
         Color(*((0.08, 0.08, 0.10, 1) if _luminance(color) > 0.6 else (1, 0.93, 0.60, 1)))
-        RoundedRectangle(pos=(x - 8, y - 4), size=(width + 16, height + 8), radius=[8])
+        RoundedRectangle(pos=(x - dp(8), y - dp(4)), size=(width + dp(16), height + dp(8)), radius=[dp(8)])
     Color(red, green, blue, alpha)
 
 
@@ -884,26 +885,26 @@ class GlyphIcon(Widget):
     # s is the icon edge length
     def _draw_check(self, x, y, s):
         Line(points=[x - .28 * s, y - .02 * s, x - .08 * s, y - .22 * s, x + .30 * s, y + .22 * s],
-             width=2, cap="round", joint="round")
+             width=dp(2), cap="round", joint="round")
 
     def _draw_close(self, x, y, s):
-        Line(points=[x - .2 * s, y - .2 * s, x + .2 * s, y + .2 * s], width=1.8, cap="round")
-        Line(points=[x - .2 * s, y + .2 * s, x + .2 * s, y - .2 * s], width=1.8, cap="round")
+        Line(points=[x - .2 * s, y - .2 * s, x + .2 * s, y + .2 * s], width=dp(1.8), cap="round")
+        Line(points=[x - .2 * s, y + .2 * s, x + .2 * s, y - .2 * s], width=dp(1.8), cap="round")
 
     def _draw_chevron(self, x, y, s):
         Line(points=[x - .08 * s, y + .2 * s, x + .12 * s, y, x - .08 * s, y - .2 * s],
-             width=1.6, cap="round", joint="round")
+             width=dp(1.6), cap="round", joint="round")
 
     def _draw_plus(self, x, y, s):
-        Line(points=[x - .2 * s, y, x + .2 * s, y], width=1.8, cap="round")
-        Line(points=[x, y - .2 * s, x, y + .2 * s], width=1.8, cap="round")
+        Line(points=[x - .2 * s, y, x + .2 * s, y], width=dp(1.8), cap="round")
+        Line(points=[x, y - .2 * s, x, y + .2 * s], width=dp(1.8), cap="round")
 
     def _draw_minus(self, x, y, s):
-        Line(points=[x - .2 * s, y, x + .2 * s, y], width=1.8, cap="round")
+        Line(points=[x - .2 * s, y, x + .2 * s, y], width=dp(1.8), cap="round")
 
     def _draw_search(self, x, y, s):
-        Line(circle=(x - .06 * s, y + .06 * s, .22 * s), width=1.8)
-        Line(points=[x + .10 * s, y - .10 * s, x + .30 * s, y - .30 * s], width=1.8, cap="round")
+        Line(circle=(x - .06 * s, y + .06 * s, .22 * s), width=dp(1.8))
+        Line(points=[x + .10 * s, y - .10 * s, x + .30 * s, y - .30 * s], width=dp(1.8), cap="round")
 
     def _draw_more(self, x, y, s):
         radius = .07 * s
@@ -911,71 +912,71 @@ class GlyphIcon(Widget):
             Ellipse(pos=(x + offset * s - radius, y - radius), size=(2 * radius, 2 * radius))
 
     def _draw_trash(self, x, y, s):
-        Line(rounded_rectangle=(x - .18 * s, y - .30 * s, .36 * s, .42 * s, 3), width=1.6)
-        Line(points=[x - .27 * s, y + .20 * s, x + .27 * s, y + .20 * s], width=1.6, cap="round")
+        Line(rounded_rectangle=(x - .18 * s, y - .30 * s, .36 * s, .42 * s, dp(3)), width=dp(1.6))
+        Line(points=[x - .27 * s, y + .20 * s, x + .27 * s, y + .20 * s], width=dp(1.6), cap="round")
         Line(points=[x - .08 * s, y + .20 * s, x - .08 * s, y + .29 * s,
-                     x + .08 * s, y + .29 * s, x + .08 * s, y + .20 * s], width=1.5)
+                     x + .08 * s, y + .29 * s, x + .08 * s, y + .20 * s], width=dp(1.5))
 
     def _draw_copy(self, x, y, s):
-        Line(rounded_rectangle=(x - .06 * s, y - .06 * s, .32 * s, .34 * s, 3), width=1.6)
-        Line(rounded_rectangle=(x - .26 * s, y - .28 * s, .32 * s, .34 * s, 3), width=1.6)
+        Line(rounded_rectangle=(x - .06 * s, y - .06 * s, .32 * s, .34 * s, dp(3)), width=dp(1.6))
+        Line(rounded_rectangle=(x - .26 * s, y - .28 * s, .32 * s, .34 * s, dp(3)), width=dp(1.6))
 
     def _draw_duplicate(self, x, y, s):
         self._draw_copy(x, y, s)
-        Line(points=[x - .10 * s, y - .11 * s, x - .10 * s, y - .01 * s], width=1.5, cap="round")
-        Line(points=[x - .15 * s, y - .06 * s, x - .05 * s, y - .06 * s], width=1.5, cap="round")
+        Line(points=[x - .10 * s, y - .11 * s, x - .10 * s, y - .01 * s], width=dp(1.5), cap="round")
+        Line(points=[x - .15 * s, y - .06 * s, x - .05 * s, y - .06 * s], width=dp(1.5), cap="round")
 
     def _draw_comment(self, x, y, s):
-        Line(rounded_rectangle=(x - .28 * s, y - .16 * s, .56 * s, .42 * s, 5), width=1.6)
+        Line(rounded_rectangle=(x - .28 * s, y - .16 * s, .56 * s, .42 * s, dp(5)), width=dp(1.6))
         Line(points=[x - .14 * s, y - .16 * s, x - .22 * s, y - .30 * s, x - .02 * s, y - .16 * s],
-             width=1.6, joint="round")
-        Line(points=[x - .08 * s, y + .05 * s, x + .08 * s, y + .05 * s], width=1.5, cap="round")
-        Line(points=[x, y - .03 * s, x, y + .13 * s], width=1.5, cap="round")
+             width=dp(1.6), joint="round")
+        Line(points=[x - .08 * s, y + .05 * s, x + .08 * s, y + .05 * s], width=dp(1.5), cap="round")
+        Line(points=[x, y - .03 * s, x, y + .13 * s], width=dp(1.5), cap="round")
 
     def _draw_keyboard(self, x, y, s):
-        Line(rounded_rectangle=(x - .36 * s, y - .20 * s, .72 * s, .40 * s, 4), width=1.5)
+        Line(rounded_rectangle=(x - .36 * s, y - .20 * s, .72 * s, .40 * s, dp(4)), width=dp(1.5))
         radius = .028 * s
         for column in range(5):
             dot_x = x - .24 * s + column * .12 * s
             Ellipse(pos=(dot_x - radius, y + .08 * s - radius), size=(2 * radius, 2 * radius))
-        Line(points=[x - .16 * s, y - .09 * s, x + .16 * s, y - .09 * s], width=1.5, cap="round")
+        Line(points=[x - .16 * s, y - .09 * s, x + .16 * s, y - .09 * s], width=dp(1.5), cap="round")
 
     def _draw_effects(self, x, y, s):
         Color(self.icon_color[0], self.icon_color[1], self.icon_color[2], .30)
-        RoundedRectangle(pos=(x - .10 * s, y - .32 * s), size=(.38 * s, .38 * s), radius=[4])
+        RoundedRectangle(pos=(x - .10 * s, y - .32 * s), size=(.38 * s, .38 * s), radius=[dp(4)])
         Color(*self.icon_color)
-        Line(rounded_rectangle=(x - .28 * s, y - .16 * s, .38 * s, .38 * s, 4), width=1.6)
+        Line(rounded_rectangle=(x - .28 * s, y - .16 * s, .38 * s, .38 * s, dp(4)), width=dp(1.6))
 
     def _draw_layers(self, x, y, s):
         Line(points=[x, y + .26 * s, x + .32 * s, y + .10 * s, x, y - .06 * s,
                      x - .32 * s, y + .10 * s, x, y + .26 * s],
-             width=1.5, joint="round")
+             width=dp(1.5), joint="round")
         Line(points=[x - .32 * s, y - .04 * s, x, y - .20 * s, x + .32 * s, y - .04 * s],
-             width=1.5, joint="round")
+             width=dp(1.5), joint="round")
         Line(points=[x - .32 * s, y - .16 * s, x, y - .32 * s, x + .32 * s, y - .16 * s],
-             width=1.5, joint="round")
+             width=dp(1.5), joint="round")
 
     def _draw_position(self, x, y, s):
         for column in (-.27, .03):
             for row in (-.27, .03):
-                Line(rounded_rectangle=(x + column * s, y + row * s, .24 * s, .24 * s, 3), width=1.5)
+                Line(rounded_rectangle=(x + column * s, y + row * s, .24 * s, .24 * s, dp(3)), width=dp(1.5))
 
     def _draw_advanced(self, x, y, s):
-        Line(points=[x - .30 * s, y + .26 * s, x + .10 * s, y + .26 * s], width=1.8, cap="round")
-        Line(points=[x - .10 * s, y + .26 * s, x - .10 * s, y - .26 * s], width=1.8, cap="round")
-        Line(points=[x + .28 * s, y - .24 * s, x + .28 * s, y + .24 * s], width=1.4)
-        Line(points=[x + .21 * s, y + .16 * s, x + .28 * s, y + .25 * s, x + .35 * s, y + .16 * s], width=1.4)
-        Line(points=[x + .21 * s, y - .16 * s, x + .28 * s, y - .25 * s, x + .35 * s, y - .16 * s], width=1.4)
+        Line(points=[x - .30 * s, y + .26 * s, x + .10 * s, y + .26 * s], width=dp(1.8), cap="round")
+        Line(points=[x - .10 * s, y + .26 * s, x - .10 * s, y - .26 * s], width=dp(1.8), cap="round")
+        Line(points=[x + .28 * s, y - .24 * s, x + .28 * s, y + .24 * s], width=dp(1.4))
+        Line(points=[x + .21 * s, y + .16 * s, x + .28 * s, y + .25 * s, x + .35 * s, y + .16 * s], width=dp(1.4))
+        Line(points=[x + .21 * s, y - .16 * s, x + .28 * s, y - .25 * s, x + .35 * s, y - .16 * s], width=dp(1.4))
 
     def _draw_brush(self, x, y, s):
-        Line(rounded_rectangle=(x - .30 * s, y + .05 * s, .50 * s, .22 * s, 3), width=1.5)
+        Line(rounded_rectangle=(x - .30 * s, y + .05 * s, .50 * s, .22 * s, dp(3)), width=dp(1.5))
         Line(points=[x + .20 * s, y + .16 * s, x + .30 * s, y + .16 * s, x + .30 * s, y - .04 * s,
-                     x, y - .04 * s, x, y - .16 * s], width=1.5, joint="round")
-        Line(rounded_rectangle=(x - .06 * s, y - .32 * s, .12 * s, .16 * s, 2), width=1.5)
+                     x, y - .04 * s, x, y - .16 * s], width=dp(1.5), joint="round")
+        Line(rounded_rectangle=(x - .06 * s, y - .32 * s, .12 * s, .16 * s, dp(2)), width=dp(1.5))
 
     def _draw_paste(self, x, y, s):
-        Line(rounded_rectangle=(x - .24 * s, y - .28 * s, .48 * s, .54 * s, 4), width=1.6)
-        Line(rounded_rectangle=(x - .10 * s, y + .19 * s, .20 * s, .13 * s, 2), width=1.5)
+        Line(rounded_rectangle=(x - .24 * s, y - .28 * s, .48 * s, .54 * s, dp(4)), width=dp(1.6))
+        Line(rounded_rectangle=(x - .10 * s, y + .19 * s, .20 * s, .13 * s, dp(2)), width=dp(1.5))
 
     def _draw_drag(self, x, y, s):
         radius = .045 * s
@@ -1005,20 +1006,20 @@ class GlyphIcon(Widget):
                 x1 = x + .25 * s - width * s
             else:
                 x1 = x - width * s / 2
-            Line(points=[x1, line_y, x1 + width * s, line_y], width=1.6, cap="round")
+            Line(points=[x1, line_y, x1 + width * s, line_y], width=dp(1.6), cap="round")
 
     def _draw_list_bullet(self, x, y, s):
         radius = .035 * s
         for index in range(3):
             line_y = y + (.18 - index * .18) * s
             Ellipse(pos=(x - .28 * s - radius, line_y - radius), size=(2 * radius, 2 * radius))
-            Line(points=[x - .15 * s, line_y, x + .28 * s, line_y], width=1.6, cap="round")
+            Line(points=[x - .15 * s, line_y, x + .28 * s, line_y], width=dp(1.6), cap="round")
 
     def _draw_list_number(self, x, y, s):
         for index in range(3):
             line_y = y + (.18 - index * .18) * s
-            Line(points=[x - .30 * s, line_y, x - .20 * s, line_y], width=1.6, cap="round")
-            Line(points=[x - .10 * s, line_y, x + .28 * s, line_y], width=1.6, cap="round")
+            Line(points=[x - .30 * s, line_y, x - .20 * s, line_y], width=dp(1.6), cap="round")
+            Line(points=[x - .10 * s, line_y, x + .28 * s, line_y], width=dp(1.6), cap="round")
 
 
 class IconTap(ButtonBehavior, GlyphIcon):
@@ -1056,19 +1057,19 @@ class ColorDot(ButtonBehavior, Widget):
 
     def _draw(self, *_args):
         self.canvas.clear()
-        diameter = max(8.0, min(self.width, self.height) - 8)
+        diameter = max(dp(8), min(self.width, self.height) - dp(8))
         center_x, center_y = self.center
         half = diameter / 2
         with self.canvas:
             if self.selected:
                 Color(*PURPLE)
-                Ellipse(pos=(center_x - half - 3, center_y - half - 3), size=(diameter + 6, diameter + 6))
+                Ellipse(pos=(center_x - half - dp(3), center_y - half - dp(3)), size=(diameter + dp(6), diameter + dp(6)))
                 Color(1, 1, 1, 1)
-                Ellipse(pos=(center_x - half - 1.5, center_y - half - 1.5), size=(diameter + 3, diameter + 3))
+                Ellipse(pos=(center_x - half - dp(1.5), center_y - half - dp(1.5)), size=(diameter + dp(3), diameter + dp(3)))
             Color(*self.rgba)
             Ellipse(pos=(center_x - half, center_y - half), size=(diameter, diameter))
             Color(*BORDER)
-            Line(circle=(center_x, center_y, half), width=1)
+            Line(circle=(center_x, center_y, half), width=dp(1))
 
 
 class RainbowDot(ButtonBehavior, Widget):
@@ -1086,7 +1087,7 @@ class RainbowDot(ButtonBehavior, Widget):
 
     def _draw(self, *_args):
         self.canvas.clear()
-        diameter = max(8.0, min(self.width, self.height) - 8)
+        diameter = max(dp(8), min(self.width, self.height) - dp(8))
         center_x, center_y = self.center
         half = diameter / 2
         with self.canvas:
@@ -1099,8 +1100,8 @@ class RainbowDot(ButtonBehavior, Widget):
             Ellipse(pos=(center_x - inner / 2, center_y - inner / 2), size=(inner, inner))
             Color(*INK)
             reach = inner * 0.26
-            Line(points=[center_x - reach, center_y, center_x + reach, center_y], width=1.6, cap="round")
-            Line(points=[center_x, center_y - reach, center_x, center_y + reach], width=1.6, cap="round")
+            Line(points=[center_x - reach, center_y, center_x + reach, center_y], width=dp(1.6), cap="round")
+            Line(points=[center_x, center_y - reach, center_x, center_y + reach], width=dp(1.6), cap="round")
 
 
 class ChipButton(ButtonBehavior, Label):
@@ -1111,7 +1112,7 @@ class ChipButton(ButtonBehavior, Label):
         super().__init__(text=text, font_size="16sp", halign="center", valign="middle",
                          color=INK, **kw)
         self.bind(size=lambda inst, value: setattr(inst, "text_size", value))
-        self._style = paint(self, fill=SURFACE, border=BORDER, radius=10)
+        self._style = paint(self, fill=SURFACE, border=BORDER, radius=dp(10))
         self.active = False
         self.set_active(active)
 
@@ -1125,9 +1126,9 @@ class ChipButton(ButtonBehavior, Label):
 class PillButton(ButtonBehavior, Label):
     """Rounded button: purple (filled) or white with an outline."""
 
-    def __init__(self, text, filled=True, radius=10, **kw):
+    def __init__(self, text, filled=True, radius=dp(10), **kw):
         kw.setdefault("size_hint_y", None)
-        kw.setdefault("height", 46)
+        kw.setdefault("height", dp(46))
         super().__init__(
             text=text, bold=True, font_size="15sp",
             color=(1, 1, 1, 1) if filled else INK,
@@ -1143,15 +1144,15 @@ class SearchField(BoxLayout):
 
     def __init__(self, hint, on_text, **kw):
         kw.setdefault("size_hint_y", None)
-        kw.setdefault("height", 44)
-        super().__init__(orientation="horizontal", padding=(12, 0, 8, 0), spacing=8, **kw)
-        paint(self, fill=SURFACE, border=BORDER, radius=12)
-        self.add_widget(GlyphIcon(kind="search", color=MUTED, size_hint=(None, 1), width=22))
+        kw.setdefault("height", dp(44))
+        super().__init__(orientation="horizontal", padding=(dp(12), 0, dp(8), 0), spacing=dp(8), **kw)
+        paint(self, fill=SURFACE, border=BORDER, radius=dp(12))
+        self.add_widget(GlyphIcon(kind="search", color=MUTED, size_hint=(None, 1), width=dp(22)))
         self.input = TextInput(
             hint_text=hint, multiline=False, font_size="14sp",
             background_normal="", background_active="", background_color=CLEAR,
             foreground_color=INK, hint_text_color=MUTED, cursor_color=PURPLE,
-            padding=[0, 12, 0, 12],
+            padding=[0, dp(12), 0, dp(12)],
         )
         self.input.bind(text=lambda _input, value: on_text(value))
         self.add_widget(self.input)
@@ -1162,11 +1163,11 @@ class Stepper(BoxLayout):
 
     def __init__(self, text, on_minus, on_plus, **kw):
         kw.setdefault("size_hint", (None, None))
-        kw.setdefault("size", (126, 42))
+        kw.setdefault("size", (dp(126), dp(42)))
         super().__init__(orientation="horizontal", **kw)
-        paint(self, fill=SURFACE, border=BORDER, radius=10)
-        minus = IconTap(kind="minus", size_hint=(None, 1), width=38)
-        plus = IconTap(kind="plus", size_hint=(None, 1), width=38)
+        paint(self, fill=SURFACE, border=BORDER, radius=dp(10))
+        minus = IconTap(kind="minus", size_hint=(None, 1), width=dp(38))
+        plus = IconTap(kind="plus", size_hint=(None, 1), width=dp(38))
         self.value = make_label(text, 15, INK, bold=True, halign="center")
         minus.bind(on_release=lambda *_: on_minus())
         plus.bind(on_release=lambda *_: on_plus())
@@ -1183,8 +1184,8 @@ class LiveSlider(Slider):
     def __init__(self, on_begin=None, on_end=None, **kw):
         kw.setdefault("value_track", True)
         kw.setdefault("value_track_color", PURPLE)
-        kw.setdefault("value_track_width", 3)
-        kw.setdefault("cursor_size", (24, 24))
+        kw.setdefault("value_track_width", dp(3))
+        kw.setdefault("cursor_size", (dp(24), dp(24)))
         super().__init__(**kw)
         self._on_begin = on_begin
         self._on_end = on_end
@@ -1209,7 +1210,7 @@ class Segment(ButtonBehavior, BoxLayout):
 
     def __init__(self, icon=None, text="", **kw):
         super().__init__(orientation="vertical", **kw)
-        self._style = paint(self, fill=CLEAR, border=None, radius=10)
+        self._style = paint(self, fill=CLEAR, border=None, radius=dp(10))
         if icon:
             self.add_widget(GlyphIcon(kind=icon, color=INK))
         else:
@@ -1225,9 +1226,9 @@ class Segmented(BoxLayout):
 
     def __init__(self, options, selected, on_pick, **kw):
         kw.setdefault("size_hint_y", None)
-        kw.setdefault("height", 46)
-        super().__init__(orientation="horizontal", padding=3, spacing=2, **kw)
-        paint(self, fill=FIELD_BG, radius=12)
+        kw.setdefault("height", dp(46))
+        super().__init__(orientation="horizontal", padding=dp(3), spacing=dp(2), **kw)
+        paint(self, fill=FIELD_BG, radius=dp(12))
         self._segments = {}
         for key, icon, text in options:
             segment = Segment(icon=icon, text=text)
@@ -1261,11 +1262,11 @@ class EffectPreview(Widget):
             return
         with self.canvas:
             Color(*SURFACE)
-            RoundedRectangle(pos=self.pos, size=self.size, radius=[12])
+            RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(12)])
             Color(*(PURPLE if self.selected else BORDER))
-            Line(rounded_rectangle=(self.x, self.y, self.width, self.height, 12),
-                 width=1.8 if self.selected else 1)
-            label = CoreLabel(text="Ag", font_size=30, bold=True)
+            Line(rounded_rectangle=(self.x, self.y, self.width, self.height, dp(12)),
+                 width=dp(1.8) if self.selected else dp(1))
+            label = CoreLabel(text="Ag", font_size=dp(30), bold=True)
             label.refresh()
             texture = label.texture
             if texture is None:
@@ -1280,13 +1281,13 @@ class ColorGlyph(BoxLayout):
     """The "A" with a colour bar underneath used by Colour buttons."""
 
     def __init__(self, **kw):
-        super().__init__(orientation="vertical", padding=(0, 2, 0, 2), spacing=2, **kw)
+        super().__init__(orientation="vertical", padding=(0, dp(2), 0, dp(2)), spacing=dp(2), **kw)
         self.add_widget(make_label("A", 20, INK, bold=True, halign="center"))
-        self.bar = Widget(size_hint=(None, None), size=(22, 4))
-        holder = AnchorLayout(anchor_x="center", size_hint_y=None, height=5)
+        self.bar = Widget(size_hint=(None, None), size=(dp(22), dp(4)))
+        holder = AnchorLayout(anchor_x="center", size_hint_y=None, height=dp(5))
         with self.bar.canvas:
             self._bar_color = Color(*INK)
-            self._bar_rect = RoundedRectangle(pos=self.bar.pos, size=self.bar.size, radius=[2])
+            self._bar_rect = RoundedRectangle(pos=self.bar.pos, size=self.bar.size, radius=[dp(2)])
         self.bar.bind(pos=self._sync_bar, size=self._sync_bar)
         holder.add_widget(self.bar)
         self.add_widget(holder)
@@ -1306,19 +1307,19 @@ class ColorGlyph(BoxLayout):
 class CanvaSheet(BoxLayout):
     """White bottom sheet: grabber, centred title (+ optional subtitle), tick."""
 
-    HEADER_HEIGHT = 52
+    HEADER_HEIGHT = dp(52)
 
-    def __init__(self, title="", height=360, close_icon="check", subtitle="",
+    def __init__(self, title="", height=dp(360), close_icon="check", subtitle="",
                  header=True, on_close=None, **kw):
         super().__init__(orientation="vertical", size_hint=(1, None), height=height, **kw)
         self.on_close = on_close
         self._has_header = header
         self._grab_start = None
-        paint(self, fill=SURFACE, border=BORDER, radius=[22, 22, 0, 0])
+        paint(self, fill=SURFACE, border=BORDER, radius=[dp(22), dp(22), 0, 0])
 
-        grabber_row = AnchorLayout(anchor_x="center", anchor_y="center", size_hint_y=None, height=16)
-        grabber = Widget(size_hint=(None, None), size=(40, 4))
-        paint(grabber, fill=(0.80, 0.80, 0.84, 1), radius=2)
+        grabber_row = AnchorLayout(anchor_x="center", anchor_y="center", size_hint_y=None, height=dp(16))
+        grabber = Widget(size_hint=(None, None), size=(dp(40), dp(4)))
+        paint(grabber, fill=(0.80, 0.80, 0.84, 1), radius=dp(2))
         grabber_row.add_widget(grabber)
         self.add_widget(grabber_row)
 
@@ -1326,24 +1327,24 @@ class CanvaSheet(BoxLayout):
         self._subtitle = None
         if header:
             bar = BoxLayout(orientation="horizontal", size_hint_y=None,
-                            height=self.HEADER_HEIGHT - 16, padding=(16, 0, 10, 0))
-            bar.add_widget(Widget(size_hint=(None, 1), width=36))
+                            height=self.HEADER_HEIGHT - dp(16), padding=(dp(16), 0, dp(10), 0))
+            bar.add_widget(Widget(size_hint=(None, 1), width=dp(36)))
             column = BoxLayout(orientation="vertical")
             self._title = make_label(title, 16, INK, bold=True, halign="center")
             self._subtitle = make_label(subtitle, 12, MUTED, halign="center",
-                                        height=16 if subtitle else 0)
+                                        height=dp(16) if subtitle else 0)
             column.add_widget(self._title)
             column.add_widget(self._subtitle)
             bar.add_widget(column)
-            self.close_button = IconTap(kind=close_icon, size_hint=(None, 1), width=36)
+            self.close_button = IconTap(kind=close_icon, size_hint=(None, 1), width=dp(36))
             self.close_button.bind(on_release=lambda *_: self._close())
             bar.add_widget(self.close_button)
             self.add_widget(bar)
 
-        scroll = ScrollView(do_scroll_x=False, bar_width=3, size_hint=(1, 1))
+        scroll = ScrollView(do_scroll_x=False, bar_width=dp(3), size_hint=(1, 1))
         self.content = BoxLayout(
-            orientation="vertical", size_hint_y=None, spacing=10,
-            padding=(16, 4, 16, 18),
+            orientation="vertical", size_hint_y=None, spacing=dp(10),
+            padding=(dp(16), dp(4), dp(16), dp(18)),
         )
         self.content.bind(minimum_height=self.content.setter("height"))
         scroll.add_widget(self.content)
@@ -1355,7 +1356,7 @@ class CanvaSheet(BoxLayout):
     def set_subtitle(self, text):
         if self._subtitle is not None:
             self._subtitle.text = text
-            self._subtitle.height = 16 if text else 0
+            self._subtitle.height = dp(16) if text else 0
 
     def _close(self):
         if self.on_close:
@@ -1365,8 +1366,8 @@ class CanvaSheet(BoxLayout):
     def on_touch_down(self, touch):
         if not self.collide_point(*touch.pos):
             return False
-        band = self.HEADER_HEIGHT if self._has_header else 22
-        if touch.y > self.top - band and touch.x < self.right - 56:
+        band = self.HEADER_HEIGHT if self._has_header else dp(22)
+        if touch.y > self.top - band and touch.x < self.right - dp(56):
             self._grab_start = touch.y
             touch.grab(self)
             return True
@@ -1375,7 +1376,7 @@ class CanvaSheet(BoxLayout):
 
     def on_touch_move(self, touch):
         if touch.grab_current is self:
-            if self._grab_start is not None and self._grab_start - touch.y > 60:
+            if self._grab_start is not None and self._grab_start - touch.y > dp(60):
                 self._grab_start = None
                 touch.ungrab(self)
                 self._close()
@@ -1394,15 +1395,15 @@ class DockCell(ButtonBehavior, BoxLayout):
     """One icon + caption in the bottom dock."""
 
     def __init__(self, key, caption, icon, **kw):
-        super().__init__(orientation="vertical", size_hint=(None, 1), width=66,
-                         padding=(0, 6, 0, 3), spacing=1, **kw)
+        super().__init__(orientation="vertical", size_hint=(None, 1), width=dp(66),
+                         padding=(0, dp(6), 0, dp(3)), spacing=dp(1), **kw)
         self.key = key
         holder = AnchorLayout(anchor_x="center", anchor_y="center")
         icon.size_hint = (None, None)
-        icon.size = (32, 30)
+        icon.size = (dp(32), dp(30))
         holder.add_widget(icon)
         self.add_widget(holder)
-        self.add_widget(make_label(caption, 11, INK, halign="center", height=16))
+        self.add_widget(make_label(caption, 11, INK, halign="center", height=dp(16)))
 
 
 def _text_glyph(text, size=19, **kw):
@@ -1412,9 +1413,9 @@ def _text_glyph(text, size=19, **kw):
 class BottomHost(BoxLayout):
     """Transparent strip that holds a floating bar at the bottom of the screen."""
 
-    def __init__(self, child, height=76, **kw):
+    def __init__(self, child, height=dp(76), **kw):
         super().__init__(orientation="vertical", size_hint=(1, None), height=height,
-                         padding=(8, 6, 8, 6), **kw)
+                         padding=(dp(8), dp(6), dp(8), dp(6)), **kw)
         self.add_widget(child)
 
 
@@ -1433,8 +1434,8 @@ class TextDock(BoxLayout):
 
     def __init__(self, on_item, on_done, **kw):
         super().__init__(orientation="horizontal", size_hint=(1, 1),
-                         padding=(6, 2, 8, 2), spacing=6, **kw)
-        paint(self, fill=SURFACE, border=BORDER, radius=18)
+                         padding=(dp(6), dp(2), dp(8), dp(2)), spacing=dp(6), **kw)
+        paint(self, fill=SURFACE, border=BORDER, radius=dp(18))
         self.color_glyph = ColorGlyph()
         scroll = ScrollView(do_scroll_x=True, do_scroll_y=False, bar_width=0)
         row = BoxLayout(orientation="horizontal", size_hint_x=None)
@@ -1447,10 +1448,10 @@ class TextDock(BoxLayout):
             row.add_widget(cell)
         scroll.add_widget(row)
         self.add_widget(scroll)
-        done = IconTap(kind="check", size_hint=(None, None), size=(42, 42))
-        paint(done, fill=FIELD_BG, radius=21)
+        done = IconTap(kind="check", size_hint=(None, None), size=(dp(42), dp(42)))
+        paint(done, fill=FIELD_BG, radius=dp(21))
         done.bind(on_release=lambda *_: on_done())
-        holder = AnchorLayout(size_hint=(None, 1), width=44)
+        holder = AnchorLayout(size_hint=(None, 1), width=dp(44))
         holder.add_widget(done)
         self.add_widget(holder)
 
@@ -1482,9 +1483,9 @@ class TypingBar(BoxLayout):
 
     def __init__(self, on_color, on_font, on_size, on_toggle, on_done, **kw):
         super().__init__(orientation="horizontal", size_hint=(1, 1),
-                         padding=(8, 4, 8, 4), spacing=6, **kw)
-        paint(self, fill=SURFACE, border=BORDER, radius=18)
-        color_tap = Tap(orientation="vertical", size_hint=(None, 1), width=44)
+                         padding=(dp(8), dp(4), dp(8), dp(4)), spacing=dp(6), **kw)
+        paint(self, fill=SURFACE, border=BORDER, radius=dp(18))
+        color_tap = Tap(orientation="vertical", size_hint=(None, 1), width=dp(44))
         self.color_glyph = ColorGlyph()
         color_tap.add_widget(self.color_glyph)
         color_tap.bind(on_release=lambda *_: on_color())
@@ -1497,7 +1498,7 @@ class TypingBar(BoxLayout):
         font_tap.bind(on_release=lambda *_: on_font())
         self.add_widget(font_tap)
 
-        size_tap = Tap(orientation="horizontal", size_hint=(None, 1), width=62)
+        size_tap = Tap(orientation="horizontal", size_hint=(None, 1), width=dp(62))
         self.size_label = make_label("18 pt", 14, INK, halign="center")
         size_tap.add_widget(self.size_label)
         size_tap.bind(on_release=lambda *_: on_size())
@@ -1509,15 +1510,15 @@ class TypingBar(BoxLayout):
             ("italic", "I", {"italic": True}),
             ("underline", "[u]U[/u]", {}),
         ):
-            chip = ChipButton(caption, size_hint=(None, 1), width=38, **flags)
+            chip = ChipButton(caption, size_hint=(None, 1), width=dp(38), **flags)
             chip.bind(on_release=lambda _chip, value=key: on_toggle(value))
             self.chips[key] = chip
             self.add_widget(chip)
 
-        done = IconTap(kind="check", size_hint=(None, None), size=(38, 38))
-        paint(done, fill=FIELD_BG, radius=19)
+        done = IconTap(kind="check", size_hint=(None, None), size=(dp(38), dp(38)))
+        paint(done, fill=FIELD_BG, radius=dp(19))
         done.bind(on_release=lambda *_: on_done())
-        holder = AnchorLayout(size_hint=(None, 1), width=40)
+        holder = AnchorLayout(size_hint=(None, 1), width=dp(40))
         holder.add_widget(done)
         self.add_widget(holder)
 
@@ -1641,9 +1642,9 @@ class TextToolController:
         self.reader._update_selected_text(changes)
 
     def _sheet_height(self, size):
-        full = max(320.0, float(self.reader.height or Window.height or 700))
+        full = max(dp(320), float(self.reader.height or Window.height or 700))
         pixels = size * full if size <= 1 else size
-        return max(170.0, min(pixels, 0.66 * full))
+        return max(dp(170), min(pixels, 0.66 * full))
 
     def _new_sheet(self, title, size, icon="check", subtitle=""):
         return CanvaSheet(title=title, height=self._sheet_height(size),
@@ -1667,7 +1668,7 @@ class TextToolController:
 
         sheet = CanvaSheet(height=self._sheet_height(0.68), header=False,
                            on_close=self.close_menu)
-        body = BoxLayout(orientation="vertical", size_hint_y=None, spacing=10)
+        body = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(10))
         body.bind(minimum_height=body.setter("height"))
         sheet.add(SearchField("Search fonts and combinations",
                               on_text=lambda query: self._fill_menu_body(body, query)))
@@ -1692,32 +1693,32 @@ class TextToolController:
         if query:
             matches = [name for name in self.fonts if query in name.lower()]
             if not matches:
-                body.add_widget(make_label("No fonts found", 14, MUTED, height=44))
+                body.add_widget(make_label("No fonts found", 14, MUTED, height=dp(44)))
             for name in matches:
-                row = Card(orientation="horizontal", size_hint_y=None, height=48,
-                           padding=(14, 0, 14, 0))
-                paint(row, fill=SURFACE, border=BORDER, radius=10)
+                row = Card(orientation="horizontal", size_hint_y=None, height=dp(48),
+                           padding=(dp(14), 0, dp(14), 0))
+                paint(row, fill=SURFACE, border=BORDER, radius=dp(10))
                 row.add_widget(make_label(name, 17, INK, font_name=self.resolve_font(name)))
                 row.bind(on_release=lambda _row, font=name: self.add_text_box(font_family=font))
                 body.add_widget(row)
             return
-        body.add_widget(make_label("Default text styles", 14, INK, bold=True, height=26))
+        body.add_widget(make_label("Default text styles", 14, INK, bold=True, height=dp(26)))
         for caption, text, style in DEFAULT_TEXT_STYLES:
             card = Card(orientation="vertical", size_hint_y=None,
-                        height=60 if style.get("font_size", 16) > 24 else 48,
-                        padding=(14, 0, 14, 0))
-            paint(card, fill=SURFACE, border=BORDER, radius=10)
+                        height=dp(60) if style.get("font_size", 16) > 24 else dp(48),
+                        padding=(dp(14), 0, dp(14), 0))
+            paint(card, fill=SURFACE, border=BORDER, radius=dp(10))
             preview = min(26, style.get("font_size", 16) * 0.85)
             card.add_widget(make_label(caption, preview, INK, bold=style.get("bold", False)))
             card.bind(on_release=lambda _card, value=text, values=style:
                       self.add_text_box(text=value, **values))
             body.add_widget(card)
-        body.add_widget(make_label("Dynamic text", 14, INK, bold=True, height=30))
-        page_card = Card(orientation="horizontal", size_hint_y=None, height=66,
-                         padding=(10, 8, 14, 8), spacing=12)
-        paint(page_card, fill=SURFACE, border=BORDER, radius=10)
-        tile = BoxLayout(size_hint=(None, 1), width=50)
-        paint(tile, fill=(0.55, 0.20, 0.32, 1), radius=8)
+        body.add_widget(make_label("Dynamic text", 14, INK, bold=True, height=dp(30)))
+        page_card = Card(orientation="horizontal", size_hint_y=None, height=dp(66),
+                         padding=(dp(10), dp(8), dp(14), dp(8)), spacing=dp(12))
+        paint(page_card, fill=SURFACE, border=BORDER, radius=dp(10))
+        tile = BoxLayout(size_hint=(None, 1), width=dp(50))
+        paint(tile, fill=(0.55, 0.20, 0.32, 1), radius=dp(8))
         tile.add_widget(make_label("1", 18, (1, 1, 1, 1), bold=True, halign="center"))
         page_card.add_widget(tile)
         page_card.add_widget(make_label("Page numbers", 15, INK))
@@ -1793,7 +1794,7 @@ class TextToolController:
                 on_toggle=self._toggle_style,
                 on_done=self._done,
             )
-            self._typing_host = BottomHost(self._typing, height=64)
+            self._typing_host = BottomHost(self._typing, height=dp(64))
             self._mount(self._typing_host)
         self._typing.sync(stroke)
 
@@ -1931,7 +1932,7 @@ class TextToolController:
     def _panel_font(self):
         sheet = self._new_sheet("Font", 0.56)
         current = self._selected_stroke().get("font_family", "Canva Sans")
-        body = BoxLayout(orientation="vertical", size_hint_y=None, spacing=6)
+        body = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(6))
         body.bind(minimum_height=body.setter("height"))
         state = {"query": ""}
 
@@ -1949,10 +1950,10 @@ class TextToolController:
             rest = [name for name in self.fonts
                     if name not in on_page and query in name.lower()]
             if not used and not rest:
-                body.add_widget(make_label("No fonts match your search", 14, MUTED, height=44))
+                body.add_widget(make_label("No fonts match your search", 14, MUTED, height=dp(44)))
             for title, names in (("Document fonts", used), ("Recommended fonts", rest)):
                 if names:
-                    body.add_widget(make_label(title, 14, INK, bold=True, height=30))
+                    body.add_widget(make_label(title, 14, INK, bold=True, height=dp(30)))
                 for name in names:
                     body.add_widget(self._font_row(name, name == active, pick))
 
@@ -1966,28 +1967,28 @@ class TextToolController:
         return sheet
 
     def _font_row(self, name, active, on_pick):
-        row = Card(orientation="horizontal", size_hint_y=None, height=46, padding=(12, 0, 10, 0))
+        row = Card(orientation="horizontal", size_hint_y=None, height=dp(46), padding=(dp(12), 0, dp(10), 0))
         paint(row, fill=PURPLE_SOFT if active else SURFACE,
-              border=PURPLE if active else BORDER, radius=10)
+              border=PURPLE if active else BORDER, radius=dp(10))
         row.add_widget(make_label(name, 17, PURPLE if active else INK,
                                   font_name=self.resolve_font(name)))
         row.add_widget(GlyphIcon(kind="check" if active else "chevron",
                                  color=PURPLE if active else MUTED,
-                                 size_hint=(None, 1), width=24))
+                                 size_hint=(None, 1), width=dp(24)))
         row.bind(on_release=lambda *_: on_pick(name))
         return row
 
     # -- Text styles ----------------------------------------------------------
     def _panel_styles(self):
         sheet = self._new_sheet("Text styles", 0.5)
-        sheet.add(make_label("Document styles", 14, INK, bold=True, height=28))
+        sheet.add(make_label("Document styles", 14, INK, bold=True, height=dp(28)))
         for name, values, preview_size in DOCUMENT_STYLES:
             row = Card(orientation="horizontal", size_hint_y=None,
-                       height=max(46, preview_size + 24), padding=(14, 0, 10, 0))
-            paint(row, fill=SURFACE, border=BORDER, radius=10)
+                       height=max(dp(46), preview_size + dp(24)), padding=(dp(14), 0, dp(10), 0))
+            paint(row, fill=SURFACE, border=BORDER, radius=dp(10))
             row.add_widget(make_label(name, preview_size, INK, bold=values.get("bold", False),
                                       italic=values.get("italic", False)))
-            row.add_widget(GlyphIcon(kind="chevron", color=MUTED, size_hint=(None, 1), width=24))
+            row.add_widget(GlyphIcon(kind="chevron", color=MUTED, size_hint=(None, 1), width=dp(24)))
             row.bind(on_release=lambda _row, style=values: self._apply(dict(style)))
             sheet.add(row)
         return sheet
@@ -2030,14 +2031,14 @@ class TextToolController:
             state["busy"] = False
             stepper.set_text(fmt(value))
 
-        sheet.add(make_label(title, 13, MUTED, height=24))
-        row = BoxLayout(orientation="horizontal", size_hint_y=None, height=48, spacing=12)
+        sheet.add(make_label(title, 13, MUTED, height=dp(24)))
+        row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(48), spacing=dp(12))
         row.add_widget(slider)
         row.add_widget(stepper)
         sheet.add(row)
 
     def _panel_size(self):
-        sheet = self._new_sheet("Font size", 210)
+        sheet = self._new_sheet("Font size", dp(210))
         current = int(self._selected_stroke().get("font_size", 18))
         self._slider_row(sheet, "Font size", "font_size", MIN_FONT_SIZE, MAX_FONT_SIZE,
                          1, current, lambda v: str(int(round(v))))
@@ -2064,8 +2065,8 @@ class TextToolController:
             dots.append((rgba, dot))
             parent.add_widget(dot)
 
-        sheet.add(make_label("Text colours", 14, INK, bold=True, height=28))
-        quick = GridLayout(cols=7, size_hint_y=None, height=46, spacing=6)
+        sheet.add(make_label("Text colours", 14, INK, bold=True, height=dp(28)))
+        quick = GridLayout(cols=7, size_hint_y=None, height=dp(46), spacing=dp(6))
         if HSVColorPicker is not None:
             rainbow = RainbowDot(size_hint=(1, 1))
             rainbow.bind(on_release=lambda *_: self._build_panel("custom_color"))
@@ -2075,21 +2076,21 @@ class TextToolController:
             add_dot(quick, rgba)
         sheet.add(quick)
 
-        sheet.add(make_label("Default solid colours", 14, INK, bold=True, height=34))
+        sheet.add(make_label("Default solid colours", 14, INK, bold=True, height=dp(34)))
         rows = (len(SOLID_COLORS) + 6) // 7
-        grid = GridLayout(cols=7, size_hint_y=None, height=rows * 50, spacing=6,
-                          row_default_height=44, row_force_default=True)
+        grid = GridLayout(cols=7, size_hint_y=None, height=rows * dp(50), spacing=dp(6),
+                          row_default_height=dp(44), row_force_default=True)
         for _name, rgba in SOLID_COLORS:
             add_dot(grid, rgba)
         sheet.add(grid)
         return sheet
 
     def _panel_custom_color(self):
-        sheet = self._new_sheet("Custom colour", 400)
+        sheet = self._new_sheet("Custom colour", dp(400))
         stroke = self._selected_stroke()
         start = tuple(stroke.get("color", (0.05, 0.05, 0.08, 1)))
         snapshot = self.ann.begin_live_edit()
-        picker = HSVColorPicker(color=start, size_hint_y=None, height=310)
+        picker = HSVColorPicker(color=start, size_hint_y=None, height=dp(310))
 
         def changed(_picker, value):
             index = self._selected_index()
@@ -2108,7 +2109,7 @@ class TextToolController:
 
     # -- Format ---------------------------------------------------------------
     def _panel_format(self):
-        sheet = self._new_sheet("Format", 330)
+        sheet = self._new_sheet("Format", dp(330))
         stroke = self._selected_stroke()
         chips = {}
 
@@ -2130,7 +2131,7 @@ class TextToolController:
             self.reader._change_selected_text_case()
             refresh()
 
-        row = BoxLayout(orientation="horizontal", size_hint_y=None, height=46, spacing=8)
+        row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(46), spacing=dp(8))
         for key, caption, flags in (
             ("bold", "B", {"bold": True}), ("italic", "I", {"italic": True}),
             ("underline", "[u]U[/u]", {}), ("strikethrough", "[s]S[/s]", {}),
@@ -2154,7 +2155,7 @@ class TextToolController:
         )
         sheet.add(align)
 
-        lists = BoxLayout(orientation="horizontal", size_hint_y=None, height=46, spacing=10)
+        lists = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(46), spacing=dp(10))
         list_cards = {}
 
         def paint_lists():
@@ -2176,7 +2177,7 @@ class TextToolController:
 
         for style, kind in (("bullet", "list_bullet"), ("number", "list_number")):
             card = Card(orientation="vertical")
-            style_paint = paint(card, fill=SURFACE, border=BORDER, radius=10)
+            style_paint = paint(card, fill=SURFACE, border=BORDER, radius=dp(10))
             icon = GlyphIcon(kind=kind, color=INK)
             card.add_widget(icon)
             card.bind(on_release=lambda _card, value=style: set_list(value))
@@ -2190,15 +2191,15 @@ class TextToolController:
     def _panel_advanced(self):
         sheet = self._new_sheet("Advanced settings", 0.52)
         stroke = self._selected_stroke()
-        sheet.add(make_label("Spacing", 14, INK, bold=True, height=28))
+        sheet.add(make_label("Spacing", 14, INK, bold=True, height=dp(28)))
         self._slider_row(sheet, "Line spacing", "line_spacing", MIN_LINE_SPACING,
                          MAX_LINE_SPACING, 0.1, float(stroke.get("line_spacing", 1.0)),
                          lambda v: f"{v:.1f}")
         self._slider_row(sheet, "Text box width", "wrap_width", MIN_WRAP_WIDTH,
                          MAX_WRAP_WIDTH, 0.05, float(stroke.get("wrap_width", 0.8)),
                          lambda v: f"{int(round(v * 100))}%")
-        sheet.add(make_label("Formatting", 14, INK, bold=True, height=34))
-        sheet.add(make_label("Text position", 13, MUTED, height=22))
+        sheet.add(make_label("Formatting", 14, INK, bold=True, height=dp(34)))
+        sheet.add(make_label("Text position", 13, MUTED, height=dp(22)))
         position = Segmented(
             [("normal", None, "Normal"), ("sup", None, "A[sup]2[/sup]"),
              ("sub", None, "A[sub]2[/sub]")],
@@ -2210,11 +2211,11 @@ class TextToolController:
 
     # -- Effects --------------------------------------------------------------
     def _panel_effects(self):
-        sheet = self._new_sheet("Effects", 330)
+        sheet = self._new_sheet("Effects", dp(330))
         current = self._selected_stroke().get("effect", "none")
         tiles = {}
         tab_chips = []
-        tile_row = BoxLayout(orientation="horizontal", size_hint_y=None, height=112, spacing=12)
+        tile_row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(112), spacing=dp(12))
 
         def pick(key):
             self._apply({"effect": key})
@@ -2229,17 +2230,17 @@ class TextToolController:
             stroke = self._selected_stroke()
             active = stroke.get("effect", "none") if stroke else current
             for key, caption in EFFECT_TABS[index][1]:
-                tile = Card(orientation="vertical", size_hint=(None, 1), width=80, spacing=4)
+                tile = Card(orientation="vertical", size_hint=(None, 1), width=dp(80), spacing=dp(4))
                 tile.preview = EffectPreview(key, selected=(key == active), size_hint=(1, 1))
                 tile.add_widget(tile.preview)
-                tile.add_widget(make_label(caption, 12, INK, halign="center", height=18))
+                tile.add_widget(make_label(caption, 12, INK, halign="center", height=dp(18)))
                 tile.bind(on_release=lambda _tile, value=key: pick(value))
                 tiles[key] = tile
                 tile_row.add_widget(tile)
 
-        tabs = BoxLayout(orientation="horizontal", size_hint_y=None, height=38, spacing=8)
+        tabs = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(38), spacing=dp(8))
         for number, (title, _effects) in enumerate(EFFECT_TABS):
-            chip = ChipButton(title, size_hint=(None, 1), width=96)
+            chip = ChipButton(title, size_hint=(None, 1), width=dp(96))
             chip.bind(on_release=lambda _chip, value=number: show_tab(value))
             tab_chips.append(chip)
             tabs.add_widget(chip)
@@ -2254,10 +2255,10 @@ class TextToolController:
 
         def grid(items, cols):
             rows = (len(items) + cols - 1) // cols
-            container = GridLayout(cols=cols, size_hint_y=None, height=rows * 50, spacing=8,
-                                   row_default_height=42, row_force_default=True)
+            container = GridLayout(cols=cols, size_hint_y=None, height=rows * dp(50), spacing=dp(8),
+                                   row_default_height=dp(42), row_force_default=True)
             for caption, action in items:
-                button = PillButton(caption, filled=False, height=42)
+                button = PillButton(caption, filled=False, height=dp(42))
                 button.bind(on_release=lambda _button, callback=action: callback())
                 container.add_widget(button)
             return container
@@ -2274,15 +2275,15 @@ class TextToolController:
                 self.ann.align_text_stroke(index, how)
                 self.reader._refresh_text_context_toolbar()
 
-        sheet.add(make_label("Arrange", 14, INK, bold=True, height=28))
+        sheet.add(make_label("Arrange", 14, INK, bold=True, height=dp(28)))
         sheet.add(grid([("Forward", lambda: reorder(1)), ("Backward", lambda: reorder(-1)),
                         ("To front", lambda: reorder(10 ** 6)),
                         ("To back", lambda: reorder(-10 ** 6))], 2))
-        sheet.add(make_label("Align to page", 14, INK, bold=True, height=34))
+        sheet.add(make_label("Align to page", 14, INK, bold=True, height=dp(34)))
         sheet.add(grid([("Left", lambda: align("left")), ("Center", lambda: align("center")),
                         ("Right", lambda: align("right")), ("Top", lambda: align("top")),
                         ("Middle", lambda: align("middle")), ("Bottom", lambda: align("bottom"))], 3))
-        sheet.add(make_label("Rotate", 14, INK, bold=True, height=34))
+        sheet.add(make_label("Rotate", 14, INK, bold=True, height=dp(34)))
         sheet.add(grid([("-15°", lambda: self.reader._rotate_selected_text(-15)),
                         ("+15°", lambda: self.reader._rotate_selected_text(15))], 2))
         return sheet
@@ -2320,18 +2321,18 @@ class TextToolController:
             shown += 1
             color = tuple(stroke.get("color", INK))
             light_text = _luminance(color) > 0.8
-            row = Card(orientation="horizontal", size_hint_y=None, height=50,
-                       padding=(10, 0, 12, 0), spacing=10)
+            row = Card(orientation="horizontal", size_hint_y=None, height=dp(50),
+                       padding=(dp(10), 0, dp(12), 0), spacing=dp(10))
             paint(row, fill=(0.20, 0.20, 0.24, 1) if light_text else (0.91, 0.91, 0.93, 1),
-                  border=PURPLE if stroke is selected else None, radius=10, border_width=1.8)
-            row.add_widget(GlyphIcon(kind="drag", color=MUTED, size_hint=(None, 1), width=22))
+                  border=PURPLE if stroke is selected else None, radius=dp(10), border_width=dp(1.8))
+            row.add_widget(GlyphIcon(kind="drag", color=MUTED, size_hint=(None, 1), width=dp(22)))
             preview = (str(stroke.get("text", "")).split("\n")[0] or " ")[:40]
             row.add_widget(make_label(preview, 15, color, bold=stroke.get("bold", False),
                                       italic=stroke.get("italic", False)))
             row.bind(on_release=lambda _row, value=index: self._select_layer(value))
             sheet.add(row)
         if not shown:
-            sheet.add(make_label("No overlapping layers", 14, MUTED, height=44, halign="center"))
+            sheet.add(make_label("No overlapping layers", 14, MUTED, height=dp(44), halign="center"))
         return sheet
 
     def _select_layer(self, index):
@@ -2350,15 +2351,15 @@ class TextToolController:
         stroke = self._selected_stroke()
         locked = stroke.get("locked", False)
 
-        actions = GridLayout(cols=5, size_hint_y=None, height=78, spacing=4)
+        actions = GridLayout(cols=5, size_hint_y=None, height=dp(78), spacing=dp(4))
         for caption, kind, callback in (
             ("Copy", "copy", self._copy), ("Copy style", "brush", self._copy_style),
             ("Paste", "paste", self._paste), ("Duplicate", "duplicate", self._duplicate),
             ("Delete", "trash", self._delete),
         ):
-            tile = Tap(orientation="vertical", padding=(0, 8, 0, 2), spacing=2)
+            tile = Tap(orientation="vertical", padding=(0, dp(8), 0, dp(2)), spacing=dp(2))
             tile.add_widget(GlyphIcon(kind=kind, color=INK))
-            tile.add_widget(make_label(caption, 11, INK, halign="center", height=16))
+            tile.add_widget(make_label(caption, 11, INK, halign="center", height=dp(16)))
             tile.bind(on_release=lambda _tile, action=callback: action())
             if locked and caption in ("Paste", "Duplicate"):
                 tile.opacity = 0.35
@@ -2366,13 +2367,13 @@ class TextToolController:
         sheet.add(actions)
 
         def row(caption, kind, callback, chevron=False):
-            entry = Tap(orientation="horizontal", size_hint_y=None, height=48, spacing=12)
-            entry.add_widget(GlyphIcon(kind=kind, color=INK, size_hint=(None, 1), width=26)
-                             if kind else Widget(size_hint=(None, 1), width=26))
+            entry = Tap(orientation="horizontal", size_hint_y=None, height=dp(48), spacing=dp(12))
+            entry.add_widget(GlyphIcon(kind=kind, color=INK, size_hint=(None, 1), width=dp(26))
+                             if kind else Widget(size_hint=(None, 1), width=dp(26)))
             entry.add_widget(make_label(caption, 15, INK))
             if chevron:
                 entry.add_widget(GlyphIcon(kind="chevron", color=MUTED,
-                                           size_hint=(None, 1), width=24))
+                                           size_hint=(None, 1), width=dp(24)))
             entry.bind(on_release=lambda *_: callback())
             sheet.add(entry)
 
@@ -2447,11 +2448,18 @@ BRUSHES = {
 }
 BRUSH_ORDER = ("pen", "marker", "highlighter", "eraser")
 
-PALETTE = (
-    (0.05, 0.05, 0.08, 1), (0.90, 0.18, 0.16, 1), (0.98, 0.55, 0.12, 1),
-    (1.00, 0.85, 0.15, 1), (0.13, 0.66, 0.30, 1), (0.16, 0.42, 0.90, 1),
-    (0.58, 0.27, 0.85, 1), (1.00, 0.40, 0.70, 1),
-)
+def _hex(code):
+    return (int(code[0:2], 16) / 255, int(code[2:4], 16) / 255, int(code[4:6], 16) / 255, 1)
+
+
+PALETTE = tuple(_hex(code) for code in (
+    "000000", "FFFFFF", "D2D2D2", "A6A6A6", "808080", "595959",      # black to greys
+    "B31564", "E81224", "F7630C", "FFB900", "FFCC00", "FFE600",      # reds to yellows
+    "A4E81C", "26E600", "00875A", "00A8CF", "0050EF", "3F00B5",      # greens to blues
+    "6600CC", "5C007A", "F7D7C4", "BB9167", "8E562E", "613D30",      # purples and browns
+    "FF80FF", "FFC680", "FFFF80", "80FF9E", "80D6FF", "BCB3FF",      # pastels
+))
+HIGHLIGHTER_YELLOW = _hex("FFE600")
 
 
 def clamp_size(value, brush):
@@ -2511,14 +2519,14 @@ class BrushCell(ButtonBehavior, BoxLayout):
     """Icon + caption; purple outline while the brush is selected."""
 
     def __init__(self, key, **kw):
-        super().__init__(orientation="vertical", padding=(0, 4, 0, 2), spacing=0, **kw)
+        super().__init__(orientation="vertical", padding=(0, dp(4), 0, dp(2)), spacing=0, **kw)
         self.key = key
-        self._style = paint(self, fill=(1, 1, 1, 1), border=None, radius=12)
+        self._style = paint(self, fill=(1, 1, 1, 1), border=None, radius=dp(12))
         holder = AnchorLayout(anchor_x="center", anchor_y="center")
-        self.icon = BrushIcon(kind=key, size_hint=(None, None), size=(30, 28))
+        self.icon = BrushIcon(kind=key, size_hint=(None, None), size=(dp(30), dp(28)))
         holder.add_widget(self.icon)
         self.add_widget(holder)
-        self.add_widget(make_label(BRUSHES[key]["label"], 11, INK, halign="center", height=15))
+        self.add_widget(make_label(BRUSHES[key]["label"], 11, INK, halign="center", height=dp(15)))
         self.set_selected(False)
 
     def set_selected(self, selected):
@@ -2529,12 +2537,12 @@ class BrushCell(ButtonBehavior, BoxLayout):
 
 class _SliderRow(BoxLayout):
     def __init__(self, caption, low, high, value, on_value, unit="", **kw):
-        super().__init__(orientation="horizontal", size_hint_y=None, height=34, spacing=8, **kw)
+        super().__init__(orientation="horizontal", size_hint_y=None, height=dp(34), spacing=dp(8), **kw)
         self._unit = unit
-        self.add_widget(make_label(caption, 12, MUTED, height=34, size_hint_x=None, width=78))
+        self.add_widget(make_label(caption, 12, MUTED, height=dp(34), size_hint_x=None, width=dp(78)))
         self.slider = LiveSlider(min=low, max=high, value=value, size_hint_x=1)
-        self.value_label = make_label("", 12, INK, bold=True, halign="right", height=34,
-                                      size_hint_x=None, width=46)
+        self.value_label = make_label("", 12, INK, bold=True, halign="right", height=dp(34),
+                                      size_hint_x=None, width=dp(46))
         self.slider.bind(value=self._changed)
         self._callback = on_value
         self.add_widget(self.slider)
@@ -2555,20 +2563,53 @@ class _SliderRow(BoxLayout):
         self._show(self.slider.value)
 
 
+class StrokePreview(Widget):
+    """A wavy sample line: shows the colour, transparency and thickness the
+    brush will have on the page, and follows the sliders as they move."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self._rgba = (0, 0, 0, 1)
+        self._width = dp(2)
+        self.bind(pos=self._draw, size=self._draw)
+
+    def show(self, rgba, width):
+        self._rgba = tuple(rgba)
+        self._width = float(width)
+        self._draw()
+
+    def _draw(self, *_args):
+        self.canvas.clear()
+        if self.width <= 0 or self.height <= 0:
+            return
+        thickness = max(dp(0.6), min(self._width, self.height * 0.42))
+        margin = thickness + dp(6)
+        span = max(1.0, self.width - 2 * margin)
+        swing = max(dp(2), min(dp(9), self.height / 2 - thickness - dp(1)))
+        points = []
+        for step in range(41):
+            fraction = step / 40
+            points.extend((self.x + margin + span * fraction,
+                           self.center_y + swing * math.sin(fraction * math.tau)))
+        with self.canvas:
+            Color(*self._rgba)
+            Line(points=points, width=thickness, cap='round', joint='round')
+
+
 class DrawBar(BoxLayout):
     """The bar itself: header (undo/redo/clear/tick), brushes, colours, sliders."""
 
     def __init__(self, controller, **kw):
-        super().__init__(orientation="vertical", size_hint=(1, None), height=250,
-                         padding=(14, 6, 14, 8), spacing=6, **kw)
+        super().__init__(orientation="vertical", size_hint=(1, None), height=dp(336),
+                         padding=(dp(14), dp(6), dp(14), dp(8)), spacing=dp(6), **kw)
         self.controller = controller
-        paint(self, fill=(1, 1, 1, 1), border=BORDER, radius=[20, 20, 0, 0])
+        paint(self, fill=(1, 1, 1, 1), border=BORDER, radius=[dp(20), dp(20), 0, 0])
         self.skip_theme = True
 
-        header = BoxLayout(orientation="horizontal", size_hint_y=None, height=36, spacing=4)
-        self.undo = BrushIconTap(kind="undo", size_hint=(None, 1), width=40)
-        self.redo = BrushIconTap(kind="redo", size_hint=(None, 1), width=40)
-        self.trash = IconTap(kind="trash", size_hint=(None, 1), width=40)
+        header = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(36), spacing=dp(4))
+        self.undo = BrushIconTap(kind="undo", size_hint=(None, 1), width=dp(40))
+        self.redo = BrushIconTap(kind="redo", size_hint=(None, 1), width=dp(40))
+        self.trash = IconTap(kind="trash", size_hint=(None, 1), width=dp(40))
         self.undo.bind(on_release=lambda *_: controller.reader.annotation.undo())
         self.redo.bind(on_release=lambda *_: controller.reader.annotation.redo())
         self.trash.bind(on_release=lambda *_: controller.confirm_clear())
@@ -2576,12 +2617,12 @@ class DrawBar(BoxLayout):
             header.add_widget(widget)
         self.title = make_label("Draw", 15, INK, bold=True, halign="center")
         header.add_widget(self.title)
-        tick = IconTap(kind="check", color=PURPLE, size_hint=(None, 1), width=40)
+        tick = IconTap(kind="check", color=PURPLE, size_hint=(None, 1), width=dp(40))
         tick.bind(on_release=lambda *_: controller.close())
         header.add_widget(tick)
         self.add_widget(header)
 
-        brushes = BoxLayout(orientation="horizontal", size_hint_y=None, height=56, spacing=8)
+        brushes = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(50), spacing=dp(8))
         self.cells = {}
         for key in BRUSH_ORDER:
             cell = BrushCell(key)
@@ -2590,17 +2631,24 @@ class DrawBar(BoxLayout):
             brushes.add_widget(cell)
         self.add_widget(brushes)
 
-        self.colors_row = BoxLayout(orientation="horizontal", size_hint_y=None, height=38, spacing=2)
+        # 30 colours, ten across (three rows), plus "any colour" beside the preview
+        self.colors_row = GridLayout(cols=10, size_hint_y=None, height=dp(90), spacing=dp(1))
         self.dots = []
         for rgba in PALETTE:
             dot = ColorDot(rgba, size_hint=(1, 1))
             dot.bind(on_release=lambda d: controller.pick_color(d.rgba))
             self.dots.append(dot)
             self.colors_row.add_widget(dot)
-        rainbow = RainbowDot(size_hint=(1, 1))
-        rainbow.bind(on_release=lambda *_: controller.open_custom_color())
-        self.colors_row.add_widget(rainbow)
         self.add_widget(self.colors_row)
+
+        # how the stroke will look: follows colour, thickness and transparency
+        preview_row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(40), spacing=dp(6))
+        self.preview = StrokePreview(size_hint=(1, 1))
+        preview_row.add_widget(self.preview)
+        rainbow = RainbowDot(size_hint=(None, 1), width=dp(38))
+        rainbow.bind(on_release=lambda *_: controller.open_custom_color())
+        preview_row.add_widget(rainbow)
+        self.add_widget(preview_row)
 
         self.size_row = _SliderRow("Thickness", 1, 20, 4, controller.set_size, unit="px")
         self.opacity_row = _SliderRow("Transparency", 0.1, 1.0, 1.0, controller.set_opacity, unit="%")
@@ -2624,6 +2672,16 @@ class DrawBar(BoxLayout):
                 not erasing and all(abs(a - b) < 0.02 for a, b in zip(dot.rgba[:3], settings["color"][:3]))
             )
         self.title.text = brush["label"]
+        self.show_preview(key, settings)
+
+    def show_preview(self, key, settings):
+        """Redraw the sample line for this brush's current settings."""
+        scale = self.controller.reader.annotation.content_scale()
+        if key == "eraser":
+            rgba = (0.80, 0.81, 0.85, 1)             # what the eraser will wipe
+        else:
+            rgba = brush_stroke_color(settings["color"], settings["opacity"], key)
+        self.preview.show(rgba, clamp_size(settings["size"], key) * scale)
 
     def show_history(self, can_undo, can_redo, has_strokes):
         for widget, enabled in ((self.undo, can_undo), (self.redo, can_redo), (self.trash, has_strokes)):
@@ -2640,7 +2698,7 @@ class DrawToolController:
         self.bar = None
         self.brush = None
         self.settings = {
-            key: {"size": b["size"], "opacity": b["opacity"], "color": PALETTE[0] if key != "highlighter" else PALETTE[3]}
+            key: {"size": b["size"], "opacity": b["opacity"], "color": PALETTE[0] if key != "highlighter" else HIGHLIGHTER_YELLOW}
             for key, b in BRUSHES.items()
         }
 
@@ -2688,6 +2746,8 @@ class DrawToolController:
         annotation = self.reader.annotation
         annotation.active_color = brush_stroke_color(settings["color"], settings["opacity"], self.brush)
         annotation.active_width = clamp_size(settings["size"], self.brush)
+        if self.bar is not None:
+            self.bar.show_preview(self.brush, settings)
 
     def pick_color(self, rgba):
         # one colour for all painting brushes, like Canva's shared colour chip
@@ -2711,7 +2771,7 @@ class DrawToolController:
             return
         from kivy.uix.popup import Popup
         picker = HSVColorPicker(color=self.settings[self.brush]["color"])
-        content = BoxLayout(orientation="vertical", spacing=8, padding=10)
+        content = BoxLayout(orientation="vertical", spacing=dp(8), padding=dp(10))
         content.add_widget(picker)
         use = PillButton("Use colour")
         content.add_widget(use)
@@ -2760,12 +2820,12 @@ def stepped_zoom(current, direction):
 class ZoomPill(BoxLayout):
     def __init__(self, get_scale, set_scale, **kw):
         super().__init__(orientation="horizontal", size_hint=(None, None),
-                         size=(142, 40), padding=(4, 2), spacing=0, **kw)
+                         size=(dp(142), dp(40)), padding=(dp(4), dp(2)), spacing=0, **kw)
         self.skip_theme = True
         self._get, self._set = get_scale, set_scale
-        paint(self, fill=(1, 1, 1, 0.96), border=(0.84, 0.85, 0.9, 1), radius=20)
-        self.minus = IconTap(kind="minus", size_hint=(None, 1), width=40)
-        self.plus = IconTap(kind="plus", size_hint=(None, 1), width=40)
+        paint(self, fill=(1, 1, 1, 0.96), border=(0.84, 0.85, 0.9, 1), radius=dp(20))
+        self.minus = IconTap(kind="minus", size_hint=(None, 1), width=dp(40))
+        self.plus = IconTap(kind="plus", size_hint=(None, 1), width=dp(40))
         self.label = _Percent(text="100%")
         self.minus.bind(on_release=lambda *_: self._set(stepped_zoom(self._get(), -1)))
         self.plus.bind(on_release=lambda *_: self._set(stepped_zoom(self._get(), 1)))
@@ -2801,7 +2861,8 @@ from kivy.uix.button import Button
 from kivy.uix.spinner import Spinner, SpinnerOption
 from kivy.uix.image import Image
 from kivy.uix.behaviors import ButtonBehavior
-from kivy.uix.screenmanager import ScreenManager, Screen
+from kivy.uix.screenmanager import ScreenManager, Screen, FadeTransition
+from kivy.uix.modalview import ModalView
 from kivy.uix.textinput import TextInput
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.widget import Widget
@@ -2834,12 +2895,162 @@ import math
 import os
 import re
 import shutil
+import ssl
 import sys
 import tempfile
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+_HTTPS_CONTEXT = None
+
+
+def https_context():
+    """Certificate settings for secure downloads.
+
+    Python on Android cannot see the phone's certificate store, so without
+    this every https download fails with CERTIFICATE_VERIFY_FAILED. Use the
+    certifi bundle packaged with the app, and the phone's own certificates
+    as a fallback.
+    """
+    global _HTTPS_CONTEXT
+    if _HTTPS_CONTEXT is not None:
+        return _HTTPS_CONTEXT
+    context = ssl.create_default_context()
+    try:
+        import certifi
+        context.load_verify_locations(cafile=certifi.where())
+    except Exception:
+        for system_store in ("/apex/com.android.conscrypt/cacerts",
+                             "/system/etc/security/cacerts"):
+            if os.path.isdir(system_store):
+                for name in os.listdir(system_store):
+                    try:
+                        context.load_verify_locations(cafile=os.path.join(system_store, name))
+                    except (ssl.SSLError, OSError):
+                        pass
+                break
+    # Some official sites (ncert.nic.in among them) send only their own
+    # certificate and leave out the middle certificate that links it to a
+    # trusted root, so phones that do not fetch it automatically cannot finish
+    # the check. We bundle those public middle certificates with the app so the
+    # check always succeeds -- this makes verification work, it never weakens it.
+    extra = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "Assets", "certs", "letsencrypt_intermediates.pem")
+    try:
+        if os.path.isfile(extra):
+            context.load_verify_locations(cafile=extra)
+    except (ssl.SSLError, OSError):
+        pass
+    _HTTPS_CONTEXT = context
+    return context
+
+
+WEB_USER_AGENT = "Mozilla/5.0 (Linux; Android 14) StudySphere/1.0"
+
+
+def mirror_urls(url):
+    """The same book file's address on each host it is published to, in the
+    order the app should try them: fastest first, then fall back.
+
+    The study cards are published to three independent hosts with identical
+    file paths:
+      * jsDelivr -- a global CDN that caches the files at edge locations close
+                    to each user, so it is normally the FASTEST to download;
+      * GitHub   -- the origin repository;
+      * GitLab   -- a separate, fully independent host (different company), so
+                    downloads keep working even if GitHub is unavailable.
+    For any book URL (whichever host it names) this returns all three in that
+    fast-to-slow order, so open_url downloads from the quick one first and
+    switches to the next if a host is slow or down. A non-book URL (e.g.
+    ncert.nic.in) is returned unchanged.
+    """
+    import re
+    branch = path = None
+    for pattern in (r"https://cdn\.jsdelivr\.net/gh/[^/]+/studysphere-books@([^/]+)/(.*)$",
+                    r"https://raw\.githubusercontent\.com/[^/]+/studysphere-books/([^/]+)/(.*)$",
+                    r"https://gitlab\.com/studysphere-books-host/studysphere-books/-/raw/([^/]+)/(.*)$"):
+        found = re.match(pattern, url)
+        if found:
+            branch, path = found.groups()
+            break
+    if branch is not None:
+        return [
+            "https://cdn.jsdelivr.net/gh/chetandivu1234-byte/studysphere-books@%s/%s" % (branch, path),
+            "https://raw.githubusercontent.com/chetandivu1234-byte/studysphere-books/%s/%s" % (branch, path),
+            "https://gitlab.com/studysphere-books-host/studysphere-books/-/raw/%s/%s" % (branch, path),
+        ]
+    # Any other GitHub/jsDelivr file still gets its single mirror; everything
+    # else (ncert.nic.in, etc.) is returned unchanged.
+    urls = [url]
+    gh = re.match(r"https://raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/(.*)$", url)
+    if gh:
+        user, repo, branch, path = gh.groups()
+        urls.append("https://cdn.jsdelivr.net/gh/%s/%s@%s/%s" % (user, repo, branch, path))
+    jd = re.match(r"https://cdn\.jsdelivr\.net/gh/([^/]+)/([^@/]+)@([^/]+)/(.*)$", url)
+    if jd:
+        user, repo, branch, path = jd.groups()
+        urls.append("https://raw.githubusercontent.com/%s/%s/%s/%s" % (user, repo, branch, path))
+    return urls
+
+
+# HTTP answers that mean "this host is having a moment" rather than "this file
+# does not exist" -- worth trying the other server for (unlike a 404).
+_MIRROR_FAILOVER_CODES = (403, 408, 425, 429, 500, 502, 503, 504)
+
+
+def open_url(target, timeout):
+    """urllib.request.urlopen with certificates that work on Android.
+
+    Official sites such as ncert.nic.in ignore requests that do not say what
+    is asking, so we always send the app's own name. This is an honest label,
+    the same kind every web browser sends -- it is not a disguise.
+
+    Book downloads are also served from two mirrors (GitHub + jsDelivr, see
+    mirror_urls): if the first host drops the connection or rate-limits us, the
+    identical file is fetched from the second automatically, so one server
+    being down for a moment never breaks a download.
+    """
+    if isinstance(target, urllib.request.Request):
+        base_url = target.full_url
+        base_headers = dict(target.header_items())
+    else:
+        base_url = target
+        base_headers = {}
+    candidates = mirror_urls(base_url)
+    last_error = None
+    for index, url in enumerate(candidates):
+        has_mirror = index < len(candidates) - 1
+        request = urllib.request.Request(url, headers=base_headers)
+        if not request.has_header("User-agent"):
+            request.add_header("User-Agent", WEB_USER_AGENT)
+        # A faster server is tried first with less patience: if it is slow to
+        # respond or errors, switch to the next server quickly instead of
+        # waiting out the full timeout and every retry. The last server (no
+        # mirror left) keeps the full timeout and the usual quiet retries that
+        # smooth over ncert.nic.in's occasional dropped connection.
+        this_timeout = min(timeout, 15) if has_mirror else timeout
+        attempts = 1 if has_mirror else 3
+        for attempt in range(attempts):
+            try:
+                return urllib.request.urlopen(request, timeout=this_timeout, context=https_context())
+            except urllib.error.HTTPError as error:
+                last_error = error
+                # A host having a moment (rate limit / 5xx): try the next
+                # server. A real "not found" (404 etc.) is final.
+                if has_mirror and error.code in _MIRROR_FAILOVER_CODES:
+                    break
+                raise
+            except (urllib.error.URLError, ConnectionError, ssl.SSLError, OSError) as error:
+                last_error = error
+                if attempt < attempts - 1:
+                    time.sleep(1.2 * (attempt + 1))
+                elif has_mirror:
+                    break              # exhausted retries here: try the mirror
+    raise last_error
+
 
 # --- Optional dependency: PyMuPDF renders PDF pages into images -------------
 # Install with:  pip install pymupdf
@@ -2863,6 +3074,7 @@ def _android_pdf_backend():
         _Bitmap = autoclass("android.graphics.Bitmap")
         _BitmapConfig = autoclass("android.graphics.Bitmap$Config")
         _CompressFormat = autoclass("android.graphics.Bitmap$CompressFormat")
+        _Canvas = autoclass("android.graphics.Canvas")
     except Exception as error:
         Logger.warning(f"StudySphere: Android PDF renderer unavailable ({error})")
         return None
@@ -2907,7 +3119,10 @@ def _android_pdf_backend():
                         width = max(1, width * MAX_SIDE // longest)
                         height = max(1, height * MAX_SIDE // longest)
                     bitmap = _Bitmap.createBitmap(width, height, _BitmapConfig.ARGB_8888)
-                    bitmap.eraseColor(-1)                       # white paper
+                    # White paper. Not bitmap.eraseColor(-1): Android has an
+                    # int and a long version of it, the long one gets picked
+                    # and rejects the value ("Invalid ID: 63").
+                    _Canvas(bitmap).drawARGB(255, 255, 255, 255)
                     page.render(bitmap, None, None, 1)          # RENDER_MODE_FOR_DISPLAY
                 finally:
                     page.close()
@@ -2964,51 +3179,107 @@ except Exception:
         Logger.warning("StudySphere: PyMuPDF (pymupdf) is not installed; PDF reading is disabled")
 
 APP_FOLDER = os.path.dirname(os.path.abspath(__file__))
-BOARD_ICON_SIZE = 68
+BOARD_ICON_SIZE = dp(68)
 # Segoe UI Symbol on Windows; Kivy's built-in Roboto everywhere else (an empty
 # font name crashes Label on Android/Linux).
 BREADCRUMB_FONT = "C:\\Windows\\Fonts\\seguisym.ttf" if os.path.isfile("C:\\Windows\\Fonts\\seguisym.ttf") else "Roboto"
 
-PAGE_BG = (0.04, 0.08, 0.13, 1)
-CARD_BG = (0.10, 0.17, 0.23, 1)
-BUTTON_BG = (0.12, 0.24, 0.30, 1)
-TEXT_PRIMARY = (0.96, 0.98, 0.97, 1)
-TEXT_MUTED = (0.68, 0.78, 0.78, 1)
-ACCENT_TEAL = (0.08, 0.70, 0.65, 1)
-ACCENT_CORAL = (0.95, 0.40, 0.32, 1)
-ACCENT_AMBER = (0.96, 0.68, 0.24, 1)
-PAGE_INPUT_BG = (0.16, 0.26, 0.31, 1)
-SIDEBAR_BG = (0.05, 0.09, 0.13, 0.97)
-BORDER_COLOR = (0.24, 0.38, 0.42, 1)
+PAGE_BG = (0.039, 0.051, 0.165, 1)
+CARD_BG = (0.094, 0.110, 0.271, 1)
+BUTTON_BG = (0.141, 0.161, 0.361, 1)
+TEXT_PRIMARY = (0.953, 0.957, 0.992, 1)
+TEXT_MUTED = (0.690, 0.714, 0.871, 1)
+ACCENT_TEAL = (0.176, 0.831, 0.749, 1)
+ACCENT_CORAL = (0.973, 0.443, 0.443, 1)
+ACCENT_AMBER = (0.984, 0.749, 0.141, 1)
+PAGE_INPUT_BG = (0.141, 0.161, 0.361, 1)
+SIDEBAR_BG = (0.039, 0.051, 0.165, 0.97)
+BORDER_COLOR = (0.231, 0.259, 0.478, 1)
 
 THEME_PALETTES = {
     "Canva": {
-        "PAGE_BG": (0.945, 0.949, 0.965, 1),
-        "CARD_BG": (1.0, 1.0, 1.0, 1),
-        "BUTTON_BG": (0.933, 0.941, 0.988, 1),
-        "TEXT_PRIMARY": (0.059, 0.063, 0.082, 1),
-        "TEXT_MUTED": (0.42, 0.44, 0.52, 1),
-        "ACCENT_TEAL": (0.0, 0.769, 0.800, 1),
-        "ACCENT_CORAL": (1.0, 0.341, 0.341, 1),
-        "ACCENT_AMBER": (1.0, 0.741, 0.349, 1),
-        "PAGE_INPUT_BG": (0.925, 0.933, 0.969, 1),
+        "PAGE_BG": (0.949, 0.953, 0.984, 1),
+        # Not exactly white: pure white is also used for pictures and the
+        # header gradient, which must keep their colours when the theme changes.
+        "CARD_BG": (0.998, 0.998, 0.998, 1),
+        "BUTTON_BG": (0.914, 0.925, 0.992, 1),
+        "TEXT_PRIMARY": (0.063, 0.078, 0.200, 1),
+        "TEXT_MUTED": (0.376, 0.408, 0.553, 1),
+        "ACCENT_TEAL": (0.078, 0.722, 0.651, 1),
+        "ACCENT_CORAL": (0.937, 0.325, 0.314, 1),
+        "ACCENT_AMBER": (0.984, 0.749, 0.141, 1),
+        "PAGE_INPUT_BG": (0.925, 0.933, 0.980, 1),
         "SIDEBAR_BG": (1.0, 1.0, 1.0, 0.98),
-        "BORDER_COLOR": (0.86, 0.87, 0.92, 1),
+        "BORDER_COLOR": (0.835, 0.851, 0.937, 1),
     },
     "Dark": {
-        "PAGE_BG": (0.04, 0.08, 0.13, 1),
-        "CARD_BG": (0.10, 0.17, 0.23, 1),
-        "BUTTON_BG": (0.12, 0.24, 0.30, 1),
-        "TEXT_PRIMARY": (0.96, 0.98, 0.97, 1),
-        "TEXT_MUTED": (0.68, 0.78, 0.78, 1),
-        "ACCENT_TEAL": (0.08, 0.70, 0.65, 1),
-        "ACCENT_CORAL": (0.95, 0.40, 0.32, 1),
-        "ACCENT_AMBER": (0.96, 0.68, 0.24, 1),
-        "PAGE_INPUT_BG": (0.16, 0.26, 0.31, 1),
-        "SIDEBAR_BG": (0.05, 0.09, 0.13, 0.97),
-        "BORDER_COLOR": (0.24, 0.38, 0.42, 1),
+        "PAGE_BG": (0.039, 0.051, 0.165, 1),
+        "CARD_BG": (0.094, 0.110, 0.271, 1),
+        "BUTTON_BG": (0.141, 0.161, 0.361, 1),
+        "TEXT_PRIMARY": (0.953, 0.957, 0.992, 1),
+        "TEXT_MUTED": (0.690, 0.714, 0.871, 1),
+        "ACCENT_TEAL": (0.176, 0.831, 0.749, 1),
+        "ACCENT_CORAL": (0.973, 0.443, 0.443, 1),
+        "ACCENT_AMBER": (0.984, 0.749, 0.141, 1),
+        "PAGE_INPUT_BG": (0.141, 0.161, 0.361, 1),
+        "SIDEBAR_BG": (0.039, 0.051, 0.165, 0.97),
+        "BORDER_COLOR": (0.231, 0.259, 0.478, 1),
     },
 }
+
+
+def _hsv(hue, saturation, value, alpha=1):
+    red, green, blue = colorsys.hsv_to_rgb(hue, saturation, value)
+    return (round(red, 3), round(green, 3), round(blue, 3), alpha)
+
+
+def _style_palette(mode, hue, primary, amber, coral):
+    """A full app palette built around one background hue and three accents."""
+    if mode == "Dark":
+        page, card, button = _hsv(hue, 0.62, 0.13), _hsv(hue, 0.55, 0.22), _hsv(hue, 0.48, 0.31)
+        return {"PAGE_BG": page, "CARD_BG": card, "BUTTON_BG": button,
+                "TEXT_PRIMARY": _hsv(hue, 0.04, 0.985), "TEXT_MUTED": _hsv(hue, 0.20, 0.82),
+                "ACCENT_TEAL": primary, "ACCENT_CORAL": coral, "ACCENT_AMBER": amber,
+                "PAGE_INPUT_BG": button, "SIDEBAR_BG": page[:3] + (0.97,),
+                "BORDER_COLOR": _hsv(hue, 0.42, 0.44)}
+    card = _hsv(hue, 0.012, 0.996)
+    return {"PAGE_BG": _hsv(hue, 0.085, 0.985), "CARD_BG": card, "BUTTON_BG": _hsv(hue, 0.17, 0.975),
+            "TEXT_PRIMARY": _hsv(hue, 0.78, 0.24), "TEXT_MUTED": _hsv(hue, 0.38, 0.52),
+            "ACCENT_TEAL": primary, "ACCENT_CORAL": coral, "ACCENT_AMBER": amber,
+            "PAGE_INPUT_BG": _hsv(hue, 0.11, 0.965), "SIDEBAR_BG": card[:3] + (0.98,),
+            "BORDER_COLOR": _hsv(hue, 0.20, 0.90)}
+
+
+# (id, name shown, background hue, main accent, second accent, third accent).
+# The cartoon looks are our own colour styles and drawings: no character,
+# name or artwork from any show is used.
+THEME_STYLES = (
+    ("Classic", "StudySphere", None, None, None, None),
+    ("Sky", "Sky Gadget", 0.575, (0.118, 0.647, 0.957, 1), (0.992, 0.816, 0.176, 1), (0.925, 0.243, 0.243, 1)),
+    ("Ninja", "Ninja Sunset", 0.635, (0.992, 0.557, 0.110, 1), (0.992, 0.827, 0.239, 1), (0.906, 0.298, 0.235, 1)),
+    ("Spark", "Spark Bolt", 0.105, (0.996, 0.816, 0.133, 1), (0.992, 0.643, 0.180, 1), (0.918, 0.220, 0.220, 1)),
+    ("Candy", "Candy Magic", 0.870, (0.976, 0.451, 0.714, 1), (0.992, 0.851, 0.357, 1), (0.957, 0.341, 0.439, 1)),
+)
+for _style, _name, _hue, _primary, _amber, _coral in THEME_STYLES[1:]:
+    for _mode in ("Dark", "Light"):
+        THEME_PALETTES[f"{_style} {_mode}"] = _style_palette(_mode, _hue, _primary, _amber, _coral)
+
+
+def theme_style(theme_key):
+    return "Classic" if theme_key in ("Dark", "Canva") else theme_key.rsplit(" ", 1)[0]
+
+
+def theme_mode(theme_key):
+    return "Dark" if theme_key == "Dark" or theme_key.endswith(" Dark") else "Light"
+
+
+def theme_key_for(style, mode):
+    if style == "Classic":
+        return "Dark" if mode == "Dark" else "Canva"
+    return f"{style} {mode}"
+
+
+APP_VERSION = "2.6"
 CURRENT_THEME = "Dark"
 
 
@@ -3098,7 +3369,7 @@ def apply_color_theme(theme_name, root_widget, extra_roots=()):
 
 
 def open_alert_popup(title, message, button_text="OK", size_hint=(0.82, 0.38)):
-    content = BoxLayout(orientation='vertical', spacing=10, padding=12)
+    content = BoxLayout(orientation='vertical', spacing=dp(10), padding=dp(12))
     label = Label(
         text=message,
         color=TEXT_PRIMARY,
@@ -3167,7 +3438,36 @@ def _find_hindi_font(filename):
             return os.path.join(root, filename)
         if root.count(os.sep) - books.count(os.sep) >= 2:
             _dirs[:] = []
-    return os.path.join(APP_FOLDER, "Assets", "Fonts", filename)
+    return _system_hindi_font("Bold" in filename) or os.path.join(
+        APP_FOLDER, "Assets", "Fonts", filename)
+
+
+def _system_hindi_font(bold):
+    """A Devanagari font that is already on the device, so Hindi shows without
+    carrying a font inside the app. Returns "" when none is found."""
+    weight = "Bold" if bold else "Regular"
+    android_fonts = "/system/fonts"
+    if os.path.isdir(android_fonts):
+        try:
+            names = sorted(os.listdir(android_fonts))
+        except OSError:
+            names = []
+        lookup = {name.lower(): name for name in names}
+        for stem in (f"NotoSansDevanagari-{weight}", f"NotoSansDevanagariUI-{weight}",
+                     "NotoSansDevanagari-VF", "NotoSansDevanagariUI-VF",
+                     "NotoSansDevanagari-Regular", "NotoSansDevanagariUI-Regular"):
+            for extension in (".otf", ".ttf"):
+                found = lookup.get((stem + extension).lower())
+                if found:
+                    return os.path.join(android_fonts, found)
+        for name in names:
+            if "devanagari" in name.lower() and name.lower().endswith((".otf", ".ttf")):
+                return os.path.join(android_fonts, name)
+    for path in (r"C:\Windows\Fonts\Nirmala.ttc", r"C:\Windows\Fonts\Nirmala.ttf",
+                 r"C:\Windows\Fonts\mangal.ttf"):
+        if os.path.isfile(path):
+            return path
+    return ""
 
 
 HINDI_FONT_REGULAR = _find_hindi_font("StudySphereHindi-Regular.ttf")
@@ -3313,6 +3613,24 @@ def play_ui_sound(name):
 # Used only to confirm the device is online before "downloading" bundled chapters.
 # Point this at your own server if you do not want to depend on Google.
 MAX_CHAPTER_DOWNLOAD_BYTES = 300 * 1024 * 1024  # refuse anything bigger than this
+BOOK_DOWNLOAD_HOSTS = ("ncert.nic.in", "github.com", "githubusercontent.com", "jsdelivr.net")
+
+
+def trusted_book_download_url(url):
+    """Allow only HTTPS book sources used by the bundled catalog and mirrors."""
+    try:
+        parsed = urllib.parse.urlparse(str(url))
+        host = (parsed.hostname or "").rstrip(".").encode("idna").decode("ascii").lower()
+        return (
+            parsed.scheme.lower() == "https" and not parsed.username and not parsed.password
+            and parsed.port in (None, 443)
+            and any(host == allowed or host.endswith("." + allowed)
+                    for allowed in BOOK_DOWNLOAD_HOSTS)
+        )
+    except (UnicodeError, ValueError):
+        return False
+
+
 CONNECTIVITY_CHECK_URL = os.environ.get(
     "STUDYSPHERE_CONNECTIVITY_URL", "https://www.google.com/generate_204"
 )
@@ -3404,7 +3722,6 @@ class SimplePageView(FloatLayout):
         self.image.source = source or ""
         self.image.size_hint = (1, 1)
         self.image.pos_hint = {"x": 0, "y": 0}
-        self.image.reload()
         self.add_widget(self.image)
 
     def transition_to(self, source, direction=1):
@@ -3431,16 +3748,15 @@ class SimplePageView(FloatLayout):
             pos=(self.x + self.width * direction, self.y),
         )
         incoming.pos_hint = {}
-        incoming.reload()
         self.add_widget(incoming, index=len(self.children))
         self.image = incoming
 
         Animation(
-            x=self.x - self.width * direction, duration=0.24,
+            x=self.x - self.width * direction, duration=0.18,
             transition="out_quad",
         ).start(outgoing)
 
-        finish = Animation(x=self.x, duration=0.24, transition="out_quad")
+        finish = Animation(x=self.x, duration=0.18, transition="out_quad")
 
         def settle(*_args):
             if incoming.parent is not self:
@@ -4427,7 +4743,6 @@ def _book_details(book_path, chapter_files, class_num, subject):
     summary = [f"{count} chapter{'s' if count != 1 else ''}"]
     if total_pages:
         summary.append(f"{total_pages} pages")
-    summary.append(f"{total_mb:.0f} MB")
     return {
         "chapter_details": info,
         "details": " · ".join(summary),
@@ -4669,59 +4984,79 @@ def discover_library_books():
                 subject_books.append(book_entry)
 
 
+# The three study cards that hold our own chapter-wise sheets. For each:
+# (folder inside Assets, field prefix on the book, words for one sheet / many).
+RESOURCE_KINDS = {
+    "TextBook Solutions": ("CBSE Solutions", "solution", "chapter solution", "chapter solutions"),
+    "Quick Summary": ("CBSE Summaries", "summary", "chapter summary", "chapter summaries"),
+    "Question bank": ("CBSE Question Bank", "question", "question set", "question sets"),
+}
+# Each card saves its downloads in its own folder, so a summary can never be
+# mistaken for the textbook chapter or the solution of the same name.
+RESOURCE_STORAGE = {"TextBook Solutions": "Solutions", "Quick Summary": "Quick Summary",
+                    "Question bank": "Question Bank"}
+
+
 def discover_solution_books():
-    """Attach chapter-wise solution PDFs from Assets/CBSE Solutions.
+    """Attach chapter-wise sheets from Assets/CBSE Solutions, CBSE Summaries
+    and CBSE Question Bank.
 
     Same layout as Assets/Books: "Class 6.1/Mathematics - Ganita Prakash/
     01 - Patterns in Mathematics.pdf". The book folder name must match the
-    book's folder in Assets/Books; the PDFs are shown when the
-    "TextBook Solutions" card is opened.
+    book's folder in Assets/Books; the PDFs are shown when the matching
+    card (TextBook Solutions, Quick Summary, Question bank) is opened.
     """
-    solutions_root = asset_path("Assets", "CBSE Solutions")
-    if not os.path.isdir(solutions_root):
-        return
-    for class_num, class_path in _find_class_folders(solutions_root):
-        try:
-            book_dirs = sorted(os.listdir(class_path))
-        except OSError:
+    for folder, prefix, _one, _many in RESOURCE_KINDS.values():
+        field = prefix + "_files"
+        resource_root = asset_path("Assets", folder)
+        if not os.path.isdir(resource_root):
             continue
-        for book_dir in book_dirs:
-            book_path = os.path.join(class_path, book_dir)
-            if not os.path.isdir(book_path) or " - " not in book_dir:
-                continue
-            raw_subject, raw_title = book_dir.split(" - ", 1)
-            subject = _catalog_subject(class_num, _guess_subject_name(raw_subject.strip()))
-            title = raw_title.strip()
+        for class_num, class_path in _find_class_folders(resource_root):
             try:
-                pdf_files = [f for f in os.listdir(book_path) if f.lower().endswith(".pdf")]
+                book_dirs = sorted(os.listdir(class_path))
             except OSError:
                 continue
-            solution_files = _label_chapter_files(pdf_files, book_path)
-            if not solution_files:
-                continue
-            for book in BOOKS_BY_CLASS.get(class_num, {}).get(subject, []):
-                if _title_key(book.get("title")) == _title_key(title):
-                    merged = {os.path.basename(path): (name, path)
-                              for name, path in book.get("solution_files", [])}
-                    for name, path in solution_files:
-                        merged.setdefault(os.path.basename(path), (name, path))
-                    book["solution_files"] = [merged[key] for key in sorted(merged)]
-                    break
+            for book_dir in book_dirs:
+                book_path = os.path.join(class_path, book_dir)
+                if not os.path.isdir(book_path) or " - " not in book_dir:
+                    continue
+                raw_subject, raw_title = book_dir.split(" - ", 1)
+                subject = _catalog_subject(class_num, _guess_subject_name(raw_subject.strip()))
+                title = raw_title.strip()
+                try:
+                    pdf_files = [f for f in os.listdir(book_path) if f.lower().endswith(".pdf")]
+                except OSError:
+                    continue
+                found = _label_chapter_files(pdf_files, book_path)
+                if not found:
+                    continue
+                for book in BOOKS_BY_CLASS.get(class_num, {}).get(subject, []):
+                    if _title_key(book.get("title")) == _title_key(title):
+                        merged = {os.path.basename(path): (name, path)
+                                  for name, path in book.get(field, [])}
+                        for name, path in found:
+                            merged.setdefault(os.path.basename(path), (name, path))
+                        book[field] = [merged[key] for key in sorted(merged)]
+                        break
 
 
-def solution_view(book):
-    """The book card used under "TextBook Solutions": same cover, but its
-    chapter list is the solution PDFs."""
-    files = book.get("solution_files", [])
+def solution_view(book, resource_type="TextBook Solutions"):
+    """The book card used under a study card: same cover, but its chapter
+    list is that card's own PDFs (solutions, summaries or question sets)."""
+    _folder, prefix, one, many = RESOURCE_KINDS[resource_type]
+    files = book.get(prefix + "_files", [])
     count = len(files)
     return dict(
         book,
-        title=f"{book.get('title', 'Book')} – Solutions",
+        title=book.get('title', 'Book'),
+        storage_title=f"{book.get('title', 'Book')} - {RESOURCE_STORAGE[resource_type]}",
         chapter_files=files,
+        chapter_downloads=book.get(prefix + "_downloads", {}),
+        chapter_sha256={},
         pdf=files[0][1] if files else "",
         pages=[],
         chapter_details={},
-        details=f"{count} chapter solution{'s' if count != 1 else ''}",
+        details=f"{count} {one if count == 1 else many}",
     )
 
 
@@ -4744,9 +5079,38 @@ _DEFAULT_WEB_RESOURCES = {
              "description": "Official NCERT practice books with answers",
              "url": "https://ncert.nic.in/exemplar-problems.php",
              "classes": [6, 7, 8, 9, 10, 11, 12]},
+            {"title": "ePathshala (NCERT)",
+             "description": "Official NCERT textbooks and study material",
+             "url": "https://epathshala.nic.in/"},
             {"title": "DIKSHA – Textbook explanations",
              "description": "Govt. of India: solved examples & videos",
              "url": "https://diksha.gov.in/explore"},
+        ],
+    },
+    "quick_summary": {
+        "note": "Chapter summaries open on the official website inside the app.",
+        "links": [
+            {"title": "ePathshala (NCERT)",
+             "description": "Official NCERT textbooks to read and revise",
+             "url": "https://epathshala.nic.in/"},
+            {"title": "DIKSHA – Chapter explanations",
+             "description": "Govt. of India: summaries, notes and videos",
+             "url": "https://diksha.gov.in/explore"},
+        ],
+    },
+    "question_bank": {
+        "note": "Practice questions open on the official website inside the app.",
+        "links": [
+            {"title": "NCERT Exemplar Problems",
+             "description": "Official NCERT practice questions with answers",
+             "url": "https://ncert.nic.in/exemplar-problems.php",
+             "classes": [6, 7, 8, 9, 10, 11, 12]},
+            {"title": "DIKSHA – Practice",
+             "description": "Govt. of India: practice questions and quizzes",
+             "url": "https://diksha.gov.in/explore"},
+            {"title": "CBSE Academic resources",
+             "description": "Official CBSE sample papers and question banks",
+             "url": "https://cbseacademic.nic.in/"},
         ],
     },
     "previous_papers": {
@@ -4870,11 +5234,17 @@ def _android_web_classes():
 
         @java_method("(Landroid/view/View;ILandroid/view/KeyEvent;)Z")
         def onKey(self, _view, key_code, event):
-            if key_code != 4:                     # KEYCODE_BACK
-                return False
-            if event.getAction() == 1:            # ACTION_UP
-                self.callback()
-            return True
+            # Must always return a real boolean: an exception here would reach
+            # Java as null and close the app.
+            try:
+                if key_code != 4:                     # KEYCODE_BACK
+                    return False
+                if event.getAction() == 1:            # ACTION_UP
+                    self.callback()
+                return True
+            except Exception:
+                Logger.exception("StudySphere: back key in the web view failed")
+                return True
 
     class DownloadListener(PythonJavaClass):
         __javainterfaces__ = ["android/webkit/DownloadListener"]
@@ -4892,20 +5262,63 @@ def _android_web_classes():
     return _WEBVIEW["classes"]
 
 
+def allowed_web_hosts():
+    """Sites the in-app browser and its downloads may use: the official sites
+    listed in Assets/web_resources.json, plus Indian government domains."""
+    hosts = {"gov.in", "nic.in"}
+    try:
+        sections = load_web_resources().values()
+    except Exception:
+        sections = []
+    for section in sections:
+        if not isinstance(section, dict):
+            continue
+        for link in section.get("links", []):
+            if not isinstance(link, dict):
+                continue
+            try:
+                parsed = urllib.parse.urlparse(str(link.get("url", "")))
+                if (parsed.scheme.lower() != "https" or parsed.username
+                        or parsed.password or parsed.port not in (None, 443)):
+                    continue
+                host = (parsed.hostname or "").rstrip(".").encode("idna").decode("ascii").lower()
+            except (UnicodeError, ValueError):
+                continue
+            if host and "{" not in host:
+                hosts.add(host)
+    return sorted(hosts)
+
+
+def web_host_allowed(host):
+    try:
+        host = (host or "").rstrip(".").encode("idna").decode("ascii").lower()
+    except (AttributeError, UnicodeError):
+        return False
+    if not host or ":" in host or "@" in host:
+        return False
+    return any(host == allowed or host.endswith("." + allowed) for allowed in allowed_web_hosts())
+
+
 def _android_close_web_view():
     from jnius import cast
     root = _WEBVIEW.pop("root", None)
     web = _WEBVIEW.pop("web", None)
-    for key in ("click", "keys", "download"):
-        _WEBVIEW.pop(key, None)
-    if web is not None:
-        try:
+    # The listeners stay in _WEBVIEW until the next page replaces them: Android
+    # may still deliver one more tap to them after the view is gone.
+    try:
+        if root is not None and root.getParent() is not None:
+            cast("android.view.ViewGroup", root.getParent()).removeView(root)
+        if web is not None:
             web.stopLoading()
-            web.destroy()
-        except Exception:
-            pass
-    if root is not None and root.getParent() is not None:
-        cast("android.view.ViewGroup", root.getParent()).removeView(root)
+            web.setDownloadListener(None)
+            web.setOnKeyListener(None)
+            web.destroy()                     # only after it left the screen
+        # Do not keep the websites' cookies or saved data on a child's phone.
+        from jnius import autoclass
+        autoclass("android.webkit.CookieManager").getInstance().removeAllCookies(None)
+        autoclass("android.webkit.WebStorage").getInstance().deleteAllData()
+    except Exception as error:
+        Logger.warning(f"StudySphere: closing the web view failed ({error})")
 
 
 def _android_back():
@@ -4948,7 +5361,12 @@ def _android_open_web_view(url, title):
 
         root = LinearLayout(activity)
         root.setOrientation(LinearLayout.VERTICAL)
-        root.setBackgroundColor(AndroidColor.WHITE)
+        # Teal like its bar, so the strips behind the phone's status and
+        # navigation bars (Android 15 draws apps under them) match the bar.
+        root.setBackgroundColor(AndroidColor.parseColor("#0E7C86"))
+        insets = system_bar_insets() or (0, 0)
+        root.setPadding(0, insets[0], 0, insets[1])
+        root.setClickable(True)      # taps on the bar must not reach the screen underneath
 
         bar = LinearLayout(activity)
         bar.setOrientation(LinearLayout.HORIZONTAL)
@@ -4979,7 +5397,29 @@ def _android_open_web_view(url, title):
         settings.setUseWideViewPort(True)
         settings.setBuiltInZoomControls(True)
         settings.setDisplayZoomControls(False)
-        web.setWebViewClient(WebViewClient())      # keep every page inside the app
+        # Nothing here needs files, other apps' content, location or pop-up windows.
+        settings.setAllowFileAccess(False)
+        settings.setAllowContentAccess(False)
+        settings.setMixedContentMode(1)            # never mix http into https pages
+        settings.setGeolocationEnabled(False)
+        settings.setSupportMultipleWindows(False)
+        try:
+            settings.setSafeBrowsingEnabled(True)  # Android 8+
+        except Exception:
+            pass
+        try:
+            WebView.setWebContentsDebuggingEnabled(False)
+            autoclass("android.webkit.CookieManager").getInstance().setAcceptThirdPartyCookies(web, False)
+        except Exception as error:
+            Logger.warning(f"StudySphere: optional WebView restriction unavailable ({error})")
+        # Keep every page inside the app, and only on the official sites:
+        # links to anywhere else on the web simply do not open.
+        try:
+            client = autoclass("org.studysphere.SafeWebViewClient")(allowed_web_hosts())
+        except Exception as error:
+            Logger.error(f"StudySphere: secure site filter unavailable ({error})")
+            return
+        web.setWebViewClient(client)
         download = DownloadListener(on_download)
         web.setDownloadListener(download)
         keys = KeyListener(_android_back)
@@ -4989,10 +5429,11 @@ def _android_open_web_view(url, title):
 
         root.addView(bar, LayoutParams(-1, -2))
         root.addView(web, LayoutParams(-1, 0, 1.0))
+        # Register it first, so it can always be closed even if a later step fails.
+        _WEBVIEW.update(root=root, web=web, click=click, keys=keys, download=download)
         activity.addContentView(root, ViewGroupParams(-1, -1))
         web.requestFocus()
         web.loadUrl(url)
-        _WEBVIEW.update(root=root, web=web, click=click, keys=keys, download=download)
 
     build()
 
@@ -5013,7 +5454,12 @@ def _desktop_web_view(url, title):
 
 def open_in_app_browser(url, title="StudySphere"):
     """Show a website inside StudySphere. Returns False if it cannot be shown."""
-    if not str(url).lower().startswith("https://"):
+    try:
+        parsed = urllib.parse.urlparse(str(url))
+        if (parsed.scheme.lower() != "https" or parsed.username or parsed.password
+                or parsed.port not in (None, 443) or not web_host_allowed(parsed.hostname)):
+            return False
+    except (TypeError, ValueError):
         return False
     from kivy.utils import platform as kivy_platform
     try:
@@ -5039,18 +5485,39 @@ def _on_android_back_key(_window, key, *_args):
     return False
 
 
+MAX_ZIP_MEMBERS = 200
+MAX_UNZIPPED_BYTES = 300 * 1024 * 1024
+
+
 def download_web_file(url, folder):
     """Download a PDF/ZIP linked from a website into `folder`.
     Returns the list of PDF paths (ZIPs are unpacked). Runs in a thread."""
     parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == "http":           # many CBSE links are plain http: use the secure address
+        parsed = parsed._replace(scheme="https")
+        url = urllib.parse.urlunparse(parsed)
+    try:
+        valid_source = (parsed.scheme == "https" and not parsed.username and not parsed.password
+                        and parsed.port in (None, 443) and web_host_allowed(parsed.hostname))
+    except ValueError:
+        valid_source = False
+    if not valid_source:
+        raise ValueError("Only files from the official websites can be downloaded.")
     candidates = [url]
-    if parsed.scheme == "http":           # many CBSE links are plain http
-        candidates = [urllib.parse.urlunparse(parsed._replace(scheme="https")), url]
     last_error = None
     for candidate in candidates:
         try:
-            request = urllib.request.Request(candidate, headers={"User-Agent": "Mozilla/5.0 StudySphere"})
-            with urllib.request.urlopen(request, timeout=30) as response:
+            request = urllib.request.Request(candidate, headers={"User-Agent": WEB_USER_AGENT})
+            with open_url(request, timeout=30) as response:
+                final = urllib.parse.urlparse(response.geturl())
+                try:
+                    valid_redirect = (final.scheme == "https" and not final.username
+                                      and not final.password and final.port in (None, 443)
+                                      and web_host_allowed(final.hostname))
+                except ValueError:
+                    valid_redirect = False
+                if not valid_redirect:
+                    raise ValueError("The download was redirected to another website.")
                 data = bytearray()
                 while True:
                     block = response.read(1 << 16)
@@ -5066,8 +5533,8 @@ def download_web_file(url, folder):
         raise last_error or OSError("Download failed")
 
     os.makedirs(folder, exist_ok=True)
-    name = os.path.basename(urllib.parse.unquote(parsed.path)) or "paper"
-    name = re.sub(r'[\\/:*?"<>|]+', "_", name)[:80]
+    name = os.path.basename(urllib.parse.unquote(parsed.path))
+    name = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("._")[:80] or "paper"
     if bytes(data[:5]) == b"%PDF-":
         if not name.lower().endswith(".pdf"):
             name += ".pdf"
@@ -5080,14 +5547,23 @@ def download_web_file(url, folder):
         target = os.path.join(folder, os.path.splitext(name)[0])
         os.makedirs(target, exist_ok=True)
         pdfs = []
+        unpacked = 0
         with zipfile.ZipFile(io.BytesIO(bytes(data))) as archive:
-            for member in archive.infolist():
+            for member in archive.infolist()[:MAX_ZIP_MEMBERS]:
                 if member.is_dir() or not member.filename.lower().endswith(".pdf"):
                     continue
-                safe = re.sub(r'[\\/:*?"<>|]+', "_", os.path.basename(member.filename))[:120]
+                safe = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(member.filename))
+                safe = safe.strip("._")[:120] or "paper.pdf"
                 path = os.path.join(target, safe)
                 with archive.open(member) as source, open(path, "wb") as handle:
-                    shutil.copyfileobj(source, handle)
+                    while True:
+                        block = source.read(1 << 16)
+                        if not block:
+                            break
+                        unpacked += len(block)
+                        if unpacked > MAX_UNZIPPED_BYTES:   # a "zip bomb" would fill the phone
+                            raise ValueError("The ZIP file is too large.")
+                        handle.write(block)
                 pdfs.append(path)
         if not pdfs:
             raise ValueError("The ZIP file has no PDF question papers in it.")
@@ -5098,6 +5574,132 @@ def download_web_file(url, folder):
 discover_asset_books()
 discover_library_books()
 discover_solution_books()
+
+# --- Online library ----------------------------------------------------------
+# With Assets/library_catalog.json present (written by
+# tools/build_online_catalog.py), the app carries no book PDFs at all: the
+# catalog lists every book and each chapter is downloaded from the storage
+# bucket when the user taps Download.
+ONLINE_CATALOG = asset_path("Assets", "library_catalog.json")
+
+
+def load_online_library():
+    """Replace the book lists with the online catalog. Returns True if used."""
+    try:
+        with open(ONLINE_CATALOG, encoding="utf-8") as handle:
+            catalog = json.load(handle)
+    except (OSError, ValueError):
+        return False
+    if not str(catalog.get("base_url", "")).lower().startswith("https://"):
+        return False
+
+    def local(value):
+        """'<APP>/Assets/...' written by the catalog tool -> a path on this device."""
+        if isinstance(value, str):
+            if value.startswith("<APP>/"):
+                return os.path.join(APP_FOLDER, *value[len("<APP>/"):].split("/"))
+            return value
+        if isinstance(value, list):
+            return [local(item) for item in value]
+        if isinstance(value, dict):
+            return {key: local(item) for key, item in value.items()}
+        return value
+
+    for entry in catalog.get("classes", []):
+        key = entry.get("class")
+        CBSE_DATA[key] = list(entry.get("subjects", []))
+        subjects = {}
+        for subject, books in entry.get("books", {}).items():
+            converted = []
+            for book in books:
+                book = local(book)
+                for field in ("chapter_files", "solution_files", "summary_files", "question_files"):
+                    if field in book:
+                        book[field] = [tuple(pair) for pair in book[field]]
+                converted.append(book)
+            subjects[subject] = converted
+        BOOKS_BY_CLASS[key] = subjects
+    return True
+
+
+load_online_library()
+
+# --- Books packed separately in the phone app (see p4a_hook.py) --------------
+BOOK_BUNDLE_INFO = os.path.join(APP_FOLDER, "books_bundle.json")
+BOOK_BUNDLE_READY = os.path.join(APP_FOLDER, "Assets", ".books_ready")
+BOOK_BUNDLE_FOLDERS = ("Books", "CBSE Solutions", "CBSE Summaries", "CBSE Question Bank")
+_BOOK_UNPACK_JAVA = {}
+
+
+def bundled_books_pending():
+    """True when the phone app still has to unpack its books (first launch
+    after an install or update). Never true on a computer."""
+    return os.path.isfile(BOOK_BUNDLE_INFO) and not os.path.isfile(BOOK_BUNDLE_READY)
+
+
+def bundled_books_progress():
+    """How much of the books has been unpacked so far, from 0.0 to 1.0."""
+    try:
+        with open(BOOK_BUNDLE_INFO, encoding="utf-8") as handle:
+            expected = int(json.load(handle).get("bytes", 0))
+    except (OSError, ValueError):
+        return 0.0
+    if expected <= 0:
+        return 0.0
+    done = 0
+    for folder in BOOK_BUNDLE_FOLDERS:
+        for root, _dirs, names in os.walk(os.path.join(APP_FOLDER, "Assets", folder)):
+            for name in names:
+                try:
+                    done += os.path.getsize(os.path.join(root, name))
+                except OSError:
+                    pass
+    return max(0.0, min(1.0, done / expected))
+
+
+def unpack_bundled_books(on_done):
+    """Unpack assets/books.tar next to the app's other files, in a background
+    thread. ``on_done(ok, message)`` is then called on the main thread, after
+    the book lists have been rebuilt from the unpacked folders."""
+
+    def finish(ok, message):
+        if ok:
+            _install_hindi_font_support()
+            discover_library_books()
+            discover_solution_books()
+            load_online_library()
+        on_done(ok, message)
+
+    # App classes can only be found from the main thread, and the Java objects
+    # must outlive the worker thread, so they are created here and kept.
+    try:
+        from jnius import autoclass
+        activity = autoclass("org.kivy.android.PythonActivity").mActivity
+        _BOOK_UNPACK_JAVA["extractor"] = autoclass("org.renpy.android.AssetExtract")(activity)
+    except Exception as error:
+        Clock.schedule_once(lambda _dt, text=str(error): finish(False, text))
+        return
+
+    def work():
+        ok, message = False, ""
+        try:
+            ok = bool(_BOOK_UNPACK_JAVA["extractor"].extractTar("books.tar", APP_FOLDER, "private"))
+            if ok:
+                with open(BOOK_BUNDLE_READY, "w", encoding="utf-8") as handle:
+                    handle.write("ok")
+            else:
+                message = "The books could not be unpacked."
+        except Exception as error:
+            message = str(error)
+        finally:
+            try:
+                from jnius import detach
+                detach()
+            except Exception:
+                pass
+        Clock.schedule_once(lambda _dt: finish(ok, message))
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 def attach_class_one_mridang_pages():
@@ -5205,7 +5807,7 @@ class VectorBadgeWidget(AnchorLayout):
     def __init__(self, circle_color, icon_type="number", badge_text="", draw_circle=True, **kwargs):
         super().__init__(anchor_x='center', anchor_y='center', **kwargs)
         self.size_hint = (None, None)
-        self.size = (54, 54)
+        self.size = (dp(54), dp(54))
         self.circle_color = circle_color
         self.icon_type = icon_type
         self.badge_text = badge_text
@@ -5255,7 +5857,7 @@ class VectorBadgeWidget(AnchorLayout):
 
         cx, cy = self.center_x, self.center_y
 
-        r = 27
+        r = dp(27)
 
         if not self.draw_circle:
             self.canvas.before.clear()
@@ -5266,7 +5868,7 @@ class VectorBadgeWidget(AnchorLayout):
 
             Color(*circle_rgba)
 
-            Ellipse(pos=(cx - r, cy - r), size=(54, 54))
+            Ellipse(pos=(cx - r, cy - r), size=(dp(54), dp(54)))
 
 
         with self.canvas.after:
@@ -5276,71 +5878,71 @@ class VectorBadgeWidget(AnchorLayout):
 
             if self.icon_type == "CBSE":
 
-                Line(points=[cx, cy + 9, cx - 13, cy + 6, cx - 13, cy - 8, cx, cy - 4, cx, cy + 9], width=2.2)
+                Line(points=[cx, cy + dp(9), cx - dp(13), cy + dp(6), cx - dp(13), cy - dp(8), cx, cy - dp(4), cx, cy + dp(9)], width=dp(2.2))
 
-                Line(points=[cx, cy + 9, cx + 13, cy + 6, cx + 13, cy - 8, cx, cy - 4], width=2.2)
+                Line(points=[cx, cy + dp(9), cx + dp(13), cy + dp(6), cx + dp(13), cy - dp(8), cx, cy - dp(4)], width=dp(2.2))
 
-                Line(points=[cx - 9, cy + 2, cx - 3, cy + 1], width=1.2)
+                Line(points=[cx - dp(9), cy + dp(2), cx - dp(3), cy + dp(1)], width=dp(1.2))
 
-                Line(points=[cx - 9, cy - 2, cx - 3, cy - 3], width=1.2)
+                Line(points=[cx - dp(9), cy - dp(2), cx - dp(3), cy - dp(3)], width=dp(1.2))
 
-                Line(points=[cx + 3, cy + 1, cx + 9, cy + 2], width=1.2)
+                Line(points=[cx + dp(3), cy + dp(1), cx + dp(9), cy + dp(2)], width=dp(1.2))
 
-                Line(points=[cx + 3, cy - 3, cx + 9, cy - 2], width=1.2)
+                Line(points=[cx + dp(3), cy - dp(3), cx + dp(9), cy - dp(2)], width=dp(1.2))
 
 
             elif self.icon_type == "ICSE":
 
-                Line(points=[cx, cy + 10, cx + 14, cy + 3, cx, cy - 4, cx - 14, cy + 3], close=True, width=2)
+                Line(points=[cx, cy + dp(10), cx + dp(14), cy + dp(3), cx, cy - dp(4), cx - dp(14), cy + dp(3)], close=True, width=dp(2))
 
-                Line(points=[cx - 7, cy - 1, cx - 7, cy - 8, cx + 7, cy - 8, cx + 7, cy - 1], width=2)
+                Line(points=[cx - dp(7), cy - dp(1), cx - dp(7), cy - dp(8), cx + dp(7), cy - dp(8), cx + dp(7), cy - dp(1)], width=dp(2))
 
-                Line(points=[cx + 14, cy + 3, cx + 16, cy - 6], width=2)
+                Line(points=[cx + dp(14), cy + dp(3), cx + dp(16), cy - dp(6)], width=dp(2))
 
 
             elif self.icon_type == "State Board":
 
-                Line(points=[cx - 14, cy + 2, cx, cy + 12, cx + 14, cy + 2], close=True, width=2)
+                Line(points=[cx - dp(14), cy + dp(2), cx, cy + dp(12), cx + dp(14), cy + dp(2)], close=True, width=dp(2))
 
-                Line(points=[cx - 10, cy + 2, cx - 10, cy - 10], width=2)
+                Line(points=[cx - dp(10), cy + dp(2), cx - dp(10), cy - dp(10)], width=dp(2))
 
-                Line(points=[cx, cy + 2, cx, cy - 10], width=2)
+                Line(points=[cx, cy + dp(2), cx, cy - dp(10)], width=dp(2))
 
-                Line(points=[cx + 10, cy + 2, cx + 10, cy - 10], width=2)
+                Line(points=[cx + dp(10), cy + dp(2), cx + dp(10), cy - dp(10)], width=dp(2))
 
-                Line(points=[cx - 14, cy - 10, cx + 14, cy - 10], width=2)
+                Line(points=[cx - dp(14), cy - dp(10), cx + dp(14), cy - dp(10)], width=dp(2))
 
 
             elif self.icon_type == "International Baccalaureate":
 
-                Line(ellipse=(cx - 12, cy - 12, 24, 24), width=2)
+                Line(ellipse=(cx - dp(12), cy - dp(12), dp(24), dp(24)), width=dp(2))
 
-                Line(ellipse=(cx - 6, cy - 12, 12, 24), width=1.5)
+                Line(ellipse=(cx - dp(6), cy - dp(12), dp(12), dp(24)), width=dp(1.5))
 
-                Line(points=[cx - 12, cy, cx + 12, cy], width=1.5)
+                Line(points=[cx - dp(12), cy, cx + dp(12), cy], width=dp(1.5))
 
             elif self.icon_type == "NIOS":
 
-                Line(points=[cx - 15, cy + 3, cx, cy + 11, cx + 15, cy + 3, cx, cy - 5, cx - 15, cy + 3], width=2.2)
+                Line(points=[cx - dp(15), cy + dp(3), cx, cy + dp(11), cx + dp(15), cy + dp(3), cx, cy - dp(5), cx - dp(15), cy + dp(3)], width=dp(2.2))
 
-                Line(points=[cx, cy - 5, cx, cy - 11], width=1.8)
+                Line(points=[cx, cy - dp(5), cx, cy - dp(11)], width=dp(1.8))
 
-                Line(points=[cx - 11, cy - 11, cx, cy - 7, cx + 11, cy - 11, cx + 11, cy - 2, cx, cy + 1, cx - 11, cy - 2, cx - 11, cy - 11], width=1.8)
+                Line(points=[cx - dp(11), cy - dp(11), cx, cy - dp(7), cx + dp(11), cy - dp(11), cx + dp(11), cy - dp(2), cx, cy + dp(1), cx - dp(11), cy - dp(2), cx - dp(11), cy - dp(11)], width=dp(1.8))
 
 
 class OptionCard(ButtonBehavior, BoxLayout):
 
     def __init__(self, title_text, circle_color, icon_type="number", badge_text="", on_click=None,
-                 icon_source="", icon_size=BOARD_ICON_SIZE, card_height=140,
+                 icon_source="", icon_size=BOARD_ICON_SIZE, card_height=dp(140),
                  card_color=None, draw_circle=True, icon_tint=None, **kwargs):
 
         super().__init__(**kwargs)
 
         self.orientation = 'vertical'
 
-        self.padding = [10, 12, 10, 12]
+        self.padding = [dp(10), dp(12), dp(10), dp(12)]
 
-        self.spacing = 5
+        self.spacing = dp(5)
 
         self.title_text = title_text
         self.on_click_callback = on_click
@@ -5353,11 +5955,21 @@ class OptionCard(ButtonBehavior, BoxLayout):
         self.height = card_height
 
 
+        self._accent_rgb = tuple(circle_color[:3])
+
         with self.canvas.before:
 
             Color(*card_color)
 
-            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[14])
+            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(16)])
+
+        with self.canvas.after:
+
+            # A thin border in the tile's own colour gives each card depth and
+            # colour-codes it, so the eye learns the sections by colour.
+            Color(self._accent_rgb[0], self._accent_rgb[1], self._accent_rgb[2], 0.55)
+
+            self.accent_line = Line(rounded_rectangle=(self.x, self.y, self.width, self.height, dp(16)), width=dp(1.3))
 
         self.bind(pos=self._update_rect, size=self._update_rect)
 
@@ -5376,21 +5988,20 @@ class OptionCard(ButtonBehavior, BoxLayout):
                 fit_mode='contain',
                 **({"color": icon_tint} if icon_tint else {})
             )
-            if icon_tint:
-                # Colourful icon on a soft round tint of the same colour.
-                disc_size = icon_size + 26
-                holder = AnchorLayout(size_hint=(None, None), size=(disc_size, disc_size))
-                with holder.canvas.before:
-                    Color(icon_tint[0], icon_tint[1], icon_tint[2], 0.16)
-                    disc = Ellipse(pos=holder.pos, size=holder.size)
-                holder.bind(
-                    pos=lambda w, v, d=disc: setattr(d, 'pos', v),
-                    size=lambda w, v, d=disc: setattr(d, 'size', v),
-                )
-                holder.add_widget(icon_image)
-                top_box.add_widget(holder)
-            else:
-                top_box.add_widget(icon_image)
+            # Every icon sits on a soft round tint of its tile colour, so the
+            # colourful icon pops off the dark card instead of floating flat.
+            disc_rgb = tuple(icon_tint if icon_tint else circle_color)[:3]
+            disc_size = icon_size + dp(28)
+            holder = AnchorLayout(size_hint=(None, None), size=(disc_size, disc_size))
+            with holder.canvas.before:
+                Color(disc_rgb[0], disc_rgb[1], disc_rgb[2], 0.15)
+                disc = Ellipse(pos=holder.pos, size=holder.size)
+            holder.bind(
+                pos=lambda w, v, d=disc: setattr(d, 'pos', v),
+                size=lambda w, v, d=disc: setattr(d, 'size', v),
+            )
+            holder.add_widget(icon_image)
+            top_box.add_widget(holder)
         else:
             if draw_circle:
                 badge = VectorBadgeWidget(
@@ -5452,6 +6063,9 @@ class OptionCard(ButtonBehavior, BoxLayout):
 
         self.bg_rect.size = instance.size
 
+        if hasattr(self, "accent_line"):
+            self.accent_line.rounded_rectangle = (self.x, self.y, self.width, self.height, dp(16))
+
 
 class TTButton(Button):
     """A plain button used for reader controls."""
@@ -5475,7 +6089,7 @@ class HistoryButton(TTButton):
         self._sync_history_icon()
 
     def _sync_history_icon(self, *_args):
-        side = min(self.height * 0.62, 26)
+        side = min(self.height * 0.62, dp(26))
         self._icon.size = (side, side)
         self._icon.center = self.center
 
@@ -5533,13 +6147,13 @@ class ColorSquareButton(Button):
     def __init__(self, **kwargs):
         kwargs.setdefault('text', 'RGB')
         kwargs.setdefault('size_hint', (None, None))
-        kwargs.setdefault('size', (64, 64))
+        kwargs.setdefault('size', (dp(64), dp(64)))
         kwargs.setdefault('background_normal', '')
         kwargs.setdefault('background_down', '')
         super().__init__(**kwargs)
         with self.canvas.before:
             self._preview_color = Color(*self.background_color)
-            self._preview_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[8])
+            self._preview_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(8)])
         self.bind(
             pos=self._sync_preview,
             size=self._sync_preview,
@@ -5580,9 +6194,9 @@ class ColorSpectrum(Widget):
             self._spectrum_rect = Rectangle(texture=texture, pos=self.pos, size=self.size)
         with self.canvas.after:
             Color(0.25, 0.25, 0.25, 1)
-            self._marker_outline = Ellipse(size=(18, 18))
+            self._marker_outline = Ellipse(size=(dp(18), dp(18)))
             Color(1, 1, 1, 1)
-            self._marker = Ellipse(size=(14, 14))
+            self._marker = Ellipse(size=(dp(14), dp(14)))
         self.bind(pos=self._sync, size=self._sync)
         self._sync()
 
@@ -5591,8 +6205,8 @@ class ColorSpectrum(Widget):
         self._spectrum_rect.size = self.size
         x = self.x + self.hue * self.width
         y = self.y + self.saturation * self.height
-        self._marker_outline.pos = (x - 9, y - 9)
-        self._marker.pos = (x - 7, y - 7)
+        self._marker_outline.pos = (x - dp(9), y - dp(9))
+        self._marker.pos = (x - dp(7), y - dp(7))
 
     def _select(self, x, y):
         if self.width <= 0 or self.height <= 0:
@@ -5645,27 +6259,27 @@ class ColorValueStrip(Widget):
                 Color(*colorsys.hsv_to_rgb(self.hue, 1, value))
                 Rectangle(
                     pos=(self.x, self.y + self.height * index / steps),
-                    size=(self.width, self.height / steps + 1),
+                    size=(self.width, self.height / steps + dp(1)),
                 )
             Color(0.22, 0.22, 0.22, 1)
             Ellipse(
                 pos=(
-                    self.center_x - 8,
+                    self.center_x - dp(8),
                     self.y + max(
                         0, (self.value - self.MIN_VALUE) / (1 - self.MIN_VALUE)
-                    ) * self.height - 8,
+                    ) * self.height - dp(8),
                 ),
-                size=(16, 16),
+                size=(dp(16), dp(16)),
             )
             Color(1, 1, 1, 1)
             Ellipse(
                 pos=(
-                    self.center_x - 5,
+                    self.center_x - dp(5),
                     self.y + max(
                         0, (self.value - self.MIN_VALUE) / (1 - self.MIN_VALUE)
-                    ) * self.height - 5,
+                    ) * self.height - dp(5),
                 ),
-                size=(10, 10),
+                size=(dp(10), dp(10)),
             )
 
     def _select(self, y):
@@ -5739,8 +6353,8 @@ class RoundedBackButton(Button):
     def __init__(self, solid=False, theme_aware=False, **kwargs):
         kwargs['text'] = ''
         kwargs.setdefault('size_hint', (None, None))
-        kwargs.setdefault('width', 44)
-        kwargs.setdefault('height', 44)
+        kwargs.setdefault('width', dp(44))
+        kwargs.setdefault('height', dp(44))
         kwargs['background_normal'] = ''
         kwargs['background_down'] = ''
         kwargs['background_color'] = (0, 0, 0, 0)
@@ -5755,10 +6369,10 @@ class RoundedBackButton(Button):
         )
         with self.canvas.before:
             self._pill_color = Color(*pill_color)
-            self.bg = RoundedRectangle(pos=self.pos, size=self.size, radius=[22])
+            self.bg = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(22)])
         with self.canvas.after:
             Color(*chevron_color)
-            self._chevron = Line(points=[0, 0, 0, 0, 0, 0], width=2.2, cap='round', joint='round')
+            self._chevron = Line(points=[0, 0, 0, 0, 0, 0], width=dp(2.2), cap='round', joint='round')
         self.bind(pos=self._sync_back, size=self._sync_back, state=self._press_back)
         self._sync_back()
 
@@ -5780,46 +6394,57 @@ class RoundedBackButton(Button):
 
 HEADER_TEXT_RAW = (0.999, 0.999, 0.999, 1)
 
-CANVA_CYAN = (0.0, 0.769, 0.800, 1)
-CANVA_PURPLE = (0.490, 0.165, 0.910, 1)
+# Brand colours, taken from the StudySphere logo. Colour psychology behind
+# them: teal = growth and calm, blue = trust and concentration, violet =
+# imagination, amber (used sparingly) = energy and attention.
+CANVA_CYAN = (0.078, 0.722, 0.651, 1)        # logo teal
+BRAND_BLUE = (0.145, 0.388, 0.922, 1)         # logo blue
+CANVA_PURPLE = (0.486, 0.227, 0.929, 1)      # logo violet
 HEADER_TEXT = (0.999, 0.999, 0.999, 1)   # not exactly white: theme switching leaves it alone
 
 
 def canva_gradient_texture():
-    tex = Texture.create(size=(2, 1), colorfmt="rgba")
-    buf = bytes(int(c * 255) for c in (CANVA_CYAN + CANVA_PURPLE))
+    tex = Texture.create(size=(3, 1), colorfmt="rgba")
+    buf = bytes(int(c * 255) for c in (CANVA_CYAN + BRAND_BLUE + CANVA_PURPLE))
     tex.blit_buffer(buf, colorfmt="rgba", bufferfmt="ubyte")
     tex.mag_filter = "linear"
     tex.min_filter = "linear"
     return tex
 
 
-def add_gradient_background(widget, radius=18):
+def add_gradient_background(widget, radius=dp(18)):
     """Paint the Canva cyan -> violet gradient behind a widget."""
     tex = canva_gradient_texture()
     with widget.canvas.before:
         Color(1, 1, 1, 1)
-        rect = RoundedRectangle(pos=widget.pos, size=widget.size, radius=[radius], texture=tex)
+        if radius:
+            rect = RoundedRectangle(pos=widget.pos, size=widget.size, radius=[radius], texture=tex)
+        else:
+            rect = Rectangle(pos=widget.pos, size=widget.size, texture=tex)
     widget.bind(pos=lambda i, v: setattr(rect, "pos", v), size=lambda i, v: setattr(rect, "size", v))
     return rect
 
 
 class ScreenHeader(BoxLayout):
-    """Standard header: compact rounded back button, centered title, spacer to balance layout."""
+    """Standard header: compact rounded back button, centered title, spacer to balance layout.
 
-    def __init__(self, title, on_back=None, height=58, right_widget=None, **kwargs):
-        kwargs.setdefault('padding', [8, 0, 8, 0])
-        super().__init__(orientation='horizontal', size_hint_y=None, height=height, spacing=12, **kwargs)
-        add_gradient_background(self)
+    It is a square bar that runs edge to edge; mount it with
+    ``with_full_width_header`` so every screen shows it the same way.
+    """
+
+    def __init__(self, title, on_back=None, height=dp(58), right_widget=None, **kwargs):
+        kwargs.setdefault('padding', [dp(8), 0, dp(8), 0])
+        super().__init__(orientation='horizontal', size_hint_y=None, height=height, spacing=dp(12), **kwargs)
+        add_gradient_background(self, radius=0)
 
         if callable(on_back):
             back_btn = RoundedBackButton()
             back_btn.bind(on_release=on_back)
-            back_wrap = AnchorLayout(size_hint=(None, 1), width=48)   # keeps it vertically centred
+            back_wrap = AnchorLayout(size_hint=(None, 1), width=dp(48))   # keeps it vertically centred
             back_wrap.add_widget(back_btn)
             self.add_widget(back_wrap)
         else:
-            self.add_widget(BoxLayout(size_hint_x=None, width=48))
+            self.add_widget(BoxLayout(size_hint_x=None, width=dp(48)))
 
         self.title_label = Label(
             text=title,
@@ -5836,11 +6461,19 @@ class ScreenHeader(BoxLayout):
         self.add_widget(self.title_label)
 
         if right_widget is not None:
-            right_wrap = AnchorLayout(size_hint=(None, 1), width=max(48, right_widget.width))
+            right_wrap = AnchorLayout(size_hint=(None, 1), width=max(dp(48), right_widget.width))
             right_wrap.add_widget(right_widget)
             self.add_widget(right_wrap)
         else:
-            self.add_widget(BoxLayout(size_hint_x=None, width=48))
+            self.add_widget(BoxLayout(size_hint_x=None, width=dp(48)))
+
+
+def with_full_width_header(header, body):
+    """Stack a screen's header, edge to edge, above its (padded) body."""
+    outer = BoxLayout(orientation='vertical', spacing=0)
+    outer.add_widget(header)
+    outer.add_widget(body)
+    return outer
 
 
 class GeometricNavButton(ButtonBehavior, BoxLayout):
@@ -5848,7 +6481,7 @@ class GeometricNavButton(ButtonBehavior, BoxLayout):
     ICONS = {'home': 'home', 'bookmark': 'bookmark', 'more': 'more'}
 
     def __init__(self, label_text, icon_type, selected=False, on_click=None, **kwargs):
-        super().__init__(orientation='vertical', spacing=2, padding=[4, 4, 4, 2], **kwargs)
+        super().__init__(orientation='vertical', spacing=dp(2), padding=[dp(4), dp(4), dp(4), dp(2)], **kwargs)
         self.icon_type = icon_type
         self.selected = selected
         self.on_click = on_click
@@ -5857,18 +6490,18 @@ class GeometricNavButton(ButtonBehavior, BoxLayout):
 
         with self.canvas.before:
             Color(*BUTTON_BG[:3], 1 if selected else 0)
-            self.active_shape = RoundedRectangle(pos=self.pos, size=self.size, radius=[28])
+            self.active_shape = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(28)])
 
         icon_box = AnchorLayout(anchor_x='center', anchor_y='center', size_hint_y=1)
         icon_box.add_widget(Image(
             source=icon_path(self.ICONS.get(icon_type, 'more')), color=ICON_WHITE,
             allow_stretch=True, keep_ratio=True, mipmap=True,
-            size_hint=(None, None), size=(26, 26)
+            size_hint=(None, None), size=(dp(26), dp(26))
         ))
         self.add_widget(icon_box)
 
         self.label = Label(text=label_text, font_size='13sp', bold=True,
-                           color=self.label_color, size_hint_y=None, height=22)
+                           color=self.label_color, size_hint_y=None, height=dp(22))
         self.add_widget(self.label)
         self.bind(pos=self._redraw, size=self._redraw)
         self.bind(on_release=self._trigger)
@@ -5888,15 +6521,15 @@ class BottomNavigationBar(BoxLayout):
 
     def __init__(self, on_home=None, on_bookmarks=None, on_more=None,
                 selected='home', **kwargs):
-        super().__init__(orientation='horizontal', spacing=4, padding=[6, 5, 6, 5], **kwargs)
+        super().__init__(orientation='horizontal', spacing=dp(4), padding=[dp(6), dp(5), dp(6), dp(5)], **kwargs)
         self.size_hint_y = None
-        self.height = 76
+        self.height = dp(76)
 
         with self.canvas.before:
             Color(*CARD_BG)
-            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[38])
+            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(38)])
             Color(*BUTTON_BG)
-            self.border = Line(rounded_rectangle=(self.x, self.y, self.width, self.height, 38), width=1)
+            self.border = Line(rounded_rectangle=(self.x, self.y, self.width, self.height, dp(38)), width=dp(1))
         self.bind(pos=self._update_shape, size=self._update_shape)
 
         self.home_item = GeometricNavButton('Home', 'home', selected=(selected == 'home'), on_click=on_home)
@@ -5910,7 +6543,427 @@ class BottomNavigationBar(BoxLayout):
     def _update_shape(self, instance, value):
         self.bg_rect.pos = self.pos
         self.bg_rect.size = self.size
-        self.border.rounded_rectangle = (self.x, self.y, self.width, self.height, 38)
+        self.border.rounded_rectangle = (self.x, self.y, self.width, self.height, dp(38))
+
+class ThemeThumb(ButtonBehavior, BoxLayout):
+    """A theme shown as a small picture with a sample window chip, the way a
+    computer's settings page shows them. Tap it to use that look."""
+
+    def __init__(self, style, label, mode, selected=False, on_pick=None, **kwargs):
+        super().__init__(orientation='vertical', spacing=dp(3), size_hint_y=None, height=dp(104), **kwargs)
+        self.style, self._selected, self._on_pick = style, selected, on_pick
+        self._pal = THEME_PALETTES[theme_key_for(style, mode)]
+        self.art = Widget()
+        self.art.skip_theme = True
+        self.add_widget(self.art)
+        name = Label(text=label, font_size='11.5sp', bold=selected, color=TEXT_PRIMARY if selected else TEXT_MUTED,
+                     size_hint_y=None, height=dp(20), halign='center', valign='middle',
+                     shorten=True, shorten_from='right')
+        name.bind(size=name.setter('text_size'))
+        self.add_widget(name)
+        self.art.bind(pos=self._draw, size=self._draw)
+
+    def _draw(self, *_args):
+        from kivy.graphics import StencilPush, StencilUse, StencilUnUse, StencilPop, Triangle
+        art, pal = self.art, self._pal
+        (x, y), (w, h) = art.pos, art.size
+        if w < 4 or h < 4:
+            return
+        radius = [dp(11)]
+
+        def dot(fx, fy, size, colour):
+            Color(*colour)
+            Ellipse(pos=(x + w * fx - size / 2, y + h * fy - size / 2), size=(size, size))
+
+        art.canvas.clear()
+        with art.canvas:
+            StencilPush()
+            RoundedRectangle(pos=art.pos, size=art.size, radius=radius)
+            StencilUse()
+            if self.style == "Classic":                      # night sky, planet and ring
+                Color(0.066, 0.086, 0.270, 1)
+                Rectangle(pos=art.pos, size=art.size)
+                for fx, fy in ((0.12, 0.80), (0.30, 0.62), (0.52, 0.86), (0.72, 0.70), (0.90, 0.88), (0.16, 0.30)):
+                    dot(fx, fy, dp(2.6), (0.95, 0.96, 1, 0.9))
+                dot(0.33, 0.47, h * 0.56, (0.145, 0.388, 0.922, 1))
+                dot(0.28, 0.53, h * 0.20, (0.078, 0.722, 0.651, 0.85))
+                Color(0.984, 0.749, 0.141, 1)
+                Line(ellipse=(x + w * 0.33 - h * 0.44, y + h * 0.47 - h * 0.11, h * 0.88, h * 0.22), width=dp(1.3))
+            elif self.style == "Sky":                        # blue sky, clouds, sun and a balloon
+                Color(0.380, 0.745, 0.980, 1)
+                Rectangle(pos=art.pos, size=art.size)
+                dot(0.86, 0.84, h * 0.34, (0.992, 0.816, 0.176, 1))
+                for fx, fy, k in ((0.16, 0.66, 0.30), (0.28, 0.72, 0.38), (0.40, 0.65, 0.28),
+                                  (0.52, 0.30, 0.24), (0.62, 0.35, 0.30), (0.20, 0.20, 0.22)):
+                    dot(fx, fy, h * k, (1, 1, 1, 0.96))
+                Color(0.35, 0.36, 0.45, 1)
+                Line(points=[x + w * 0.60, y + h * 0.62, x + w * 0.57, y + h * 0.36], width=dp(0.9))
+                dot(0.60, 0.72, h * 0.26, (0.925, 0.243, 0.243, 1))
+            elif self.style == "Ninja":                      # orange dusk, big sun, dark hills
+                Color(0.992, 0.557, 0.110, 1)
+                Rectangle(pos=art.pos, size=art.size)
+                dot(0.42, 0.42, h * 0.74, (0.992, 0.827, 0.239, 1))
+                Color(0.110, 0.130, 0.330, 1)
+                Triangle(points=[x - w * 0.1, y, x + w * 0.30, y + h * 0.50, x + w * 0.70, y])
+                Color(0.070, 0.082, 0.230, 1)
+                Triangle(points=[x + w * 0.35, y, x + w * 0.78, y + h * 0.38, x + w * 1.15, y])
+                for fx, fy in ((0.70, 0.80), (0.80, 0.72), (0.62, 0.70)):
+                    Color(0.110, 0.130, 0.330, 1)
+                    Line(points=[x + w * fx - dp(4), y + h * fy + dp(2), x + w * fx, y + h * fy,
+                                 x + w * fx + dp(4), y + h * fy + dp(2)], width=dp(1))
+            elif self.style == "Spark":                      # yellow, a white bolt and sparkles
+                Color(0.996, 0.816, 0.133, 1)
+                Rectangle(pos=art.pos, size=art.size)
+                dot(0.20, 0.25, h * 0.60, (0.992, 0.643, 0.180, 0.75))
+                dot(0.85, 0.85, h * 0.50, (0.992, 0.900, 0.420, 1))
+                Color(1, 1, 1, 1)
+                Triangle(points=[x + w * 0.44, y + h * 0.92, x + w * 0.24, y + h * 0.44, x + w * 0.42, y + h * 0.48])
+                Triangle(points=[x + w * 0.34, y + h * 0.54, x + w * 0.52, y + h * 0.56, x + w * 0.30, y + h * 0.08])
+                for fx, fy in ((0.62, 0.74), (0.74, 0.50), (0.14, 0.82)):
+                    Color(0.918, 0.220, 0.220, 1)
+                    cx, cy = x + w * fx, y + h * fy
+                    Line(points=[cx - dp(4), cy, cx + dp(4), cy], width=dp(1.1))
+                    Line(points=[cx, cy - dp(4), cx, cy + dp(4)], width=dp(1.1))
+            else:                                            # pink, a lollipop and candy dots
+                Color(0.990, 0.640, 0.810, 1)
+                Rectangle(pos=art.pos, size=art.size)
+                Color(0.560, 0.900, 0.800, 1)
+                Rectangle(pos=(x, y), size=(w, h * 0.20))
+                Color(1, 1, 1, 1)
+                Line(points=[x + w * 0.32, y + h * 0.46, x + w * 0.32, y + h * 0.06], width=dp(1.6))
+                for k, colour in ((0.62, (1, 1, 1, 1)), (0.46, (0.976, 0.451, 0.714, 1)),
+                                  (0.30, (1, 1, 1, 1)), (0.15, (0.650, 0.420, 0.930, 1))):
+                    dot(0.32, 0.58, h * k, colour)
+                for fx, fy, colour in ((0.62, 0.82, (0.650, 0.420, 0.930, 1)), (0.76, 0.66, (0.992, 0.851, 0.357, 1)),
+                                       (0.90, 0.84, (1, 1, 1, 1)), (0.58, 0.56, (0.560, 0.900, 0.800, 1))):
+                    dot(fx, fy, dp(7), colour)
+            # the little sample window, bottom right
+            Color(*pal["CARD_BG"])
+            RoundedRectangle(pos=(x + w * 0.56, y + h * 0.09), size=(w * 0.37, h * 0.44), radius=[dp(5)])
+            Color(*pal["ACCENT_TEAL"])
+            RoundedRectangle(pos=(x + w * 0.635, y + h * 0.17), size=(w * 0.22, h * 0.11), radius=[dp(2.5)])
+            StencilUnUse()
+            RoundedRectangle(pos=art.pos, size=art.size, radius=radius)
+            StencilPop()
+            if self._selected:
+                Color(*ACCENT_TEAL)
+                Line(rounded_rectangle=(x - dp(2.5), y - dp(2.5), w + dp(5), h + dp(5), dp(13)), width=dp(2))
+
+    def on_release(self):
+        play_ui_sound("click")
+        if self._on_pick:
+            self._on_pick(self.style)
+
+
+def _wrapped_label(text, font_size, colour, bold=False, halign='left'):
+    """A label that wraps to its width and is exactly as tall as its text."""
+    label = Label(text=text, font_size=font_size, color=colour, bold=bold, halign=halign,
+                  valign='top', size_hint_y=None)
+    label.bind(width=lambda w, v: setattr(w, 'text_size', (v, None)),
+               texture_size=lambda w, v: setattr(w, 'height', v[1]))
+    return label
+
+
+def _section_card():
+    """A rounded card that grows with what is put inside it."""
+    card = BoxLayout(orientation='vertical', spacing=dp(8), padding=[dp(14), dp(12), dp(14), dp(14)],
+                     size_hint_y=None)
+    card.bind(minimum_height=card.setter('height'))
+    with card.canvas.before:
+        Color(*CARD_BG)
+        card._bg = RoundedRectangle(pos=card.pos, size=card.size, radius=[dp(18)])
+    card.bind(pos=lambda w, v: setattr(w._bg, 'pos', v), size=lambda w, v: setattr(w._bg, 'size', v))
+    return card
+
+
+class _SwitchHalf(ButtonBehavior, BoxLayout):
+    """One side of a pill switch: a small drawn icon (sun or moon) and a word."""
+
+    def __init__(self, value, text, chosen, on_change, **kwargs):
+        super().__init__(orientation='horizontal', spacing=dp(5), padding=[dp(10), 0, dp(12), 0], **kwargs)
+        self._value, self._on_change, self._chosen = value, on_change, chosen
+        self._ink = (0.05, 0.07, 0.15, 1) if chosen else TEXT_MUTED
+        self._fill = ACCENT_TEAL if chosen else (0, 0, 0, 0)
+        self._kind = {"Light": "sun", "Dark": "moon"}.get(value, "")
+        self.skip_theme = True                      # redrawn by the page, never recoloured in place
+        if self._kind:
+            self.icon = Widget(size_hint=(None, 1), width=dp(18))
+            self.add_widget(self.icon)
+            self.icon.bind(pos=self._draw, size=self._draw)
+        label = Label(text=text, bold=chosen, font_size='13.5sp', color=self._ink, halign='center', valign='middle')
+        label.bind(size=label.setter('text_size'))
+        self.add_widget(label)
+        self.bind(pos=self._draw, size=self._draw)
+
+    def _draw(self, *_args):
+        self.canvas.before.clear()
+        with self.canvas.before:
+            Color(*self._fill)
+            RoundedRectangle(pos=self.pos, size=self.size, radius=[self.height / 2])
+        if not self._kind:
+            return
+        icon = self.icon
+        cx, cy, r = icon.center_x, icon.center_y, dp(4.6)
+        icon.canvas.clear()
+        with icon.canvas:
+            Color(*self._ink)
+            if self._kind == "sun":
+                Ellipse(pos=(cx - r, cy - r), size=(2 * r, 2 * r))
+                for dx, dy in ((1, 0), (0.707, 0.707), (0, 1), (-0.707, 0.707),
+                               (-1, 0), (-0.707, -0.707), (0, -1), (0.707, -0.707)):
+                    Line(points=[cx + dx * (r + dp(2)), cy + dy * (r + dp(2)),
+                                 cx + dx * (r + dp(4.2)), cy + dy * (r + dp(4.2))], width=dp(1))
+            else:
+                big = dp(7)
+                Ellipse(pos=(cx - big, cy - big), size=(2 * big, 2 * big))
+                Color(*(self._fill if self._chosen else BUTTON_BG))
+                Ellipse(pos=(cx - big + dp(5), cy - big + dp(3.4)), size=(2 * big, 2 * big))
+
+    def on_release(self):
+        self._on_change(self._value)
+
+
+def _two_way_switch(options, current, on_change):
+    """A rounded pill with two choices; the current one is filled in."""
+    row = BoxLayout(orientation='horizontal', spacing=dp(2), padding=[dp(3), dp(3), dp(3), dp(3)],
+                    size_hint=(None, None), size=(dp(184), dp(42)))
+    with row.canvas.before:
+        Color(*BUTTON_BG)
+        row._track = RoundedRectangle(pos=row.pos, size=row.size, radius=[dp(21)])
+    row.bind(pos=lambda w, v: setattr(w._track, 'pos', v), size=lambda w, v: setattr(w._track, 'size', v))
+    for value, text in options:
+        row.add_widget(_SwitchHalf(value, text, value == current, on_change))
+    return row
+
+
+class _TabPage(Screen):
+    """Shared frame of the Bookmarks and More pages: header with a back arrow,
+    a scrolling body and the Home / Bookmarks / More bar."""
+
+    page_title = ""
+    tab = ""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.back_screen = 'choose_board'
+        root = BoxLayout(orientation='vertical', padding=[dp(16), dp(12), dp(16), dp(12)], spacing=dp(12))
+        with root.canvas.before:
+            Color(*PAGE_BG)
+            self._page_bg = Rectangle(pos=root.pos, size=root.size)
+        root.bind(pos=lambda w, v: setattr(self._page_bg, 'pos', v),
+                  size=lambda w, v: setattr(self._page_bg, 'size', v))
+        self.scroll = ScrollView(bar_width=dp(4))
+        self.body = BoxLayout(orientation='vertical', spacing=dp(12), size_hint_y=None)
+        self.body.bind(minimum_height=self.body.setter('height'))
+        self.scroll.add_widget(self.body)
+        root.add_widget(self.scroll)
+        root.add_widget(BottomNavigationBar(
+            selected=self.tab,
+            on_home=lambda *_: self._go_home(),
+            on_bookmarks=lambda *_: self._switch('bookmarks'),
+            on_more=lambda *_: self._switch('more'),
+        ))
+        self.add_widget(with_full_width_header(ScreenHeader(self.page_title, on_back=self._go_back), root))
+
+    def on_pre_enter(self, *_args):
+        self.refresh()
+        self.scroll.scroll_y = 1
+
+    def refresh(self):
+        pass
+
+    def _switch(self, name):
+        if name == self.name:
+            return
+        other = self.manager.get_screen(name)
+        other.back_screen = self.back_screen
+        self.manager.transition.direction = 'left' if name == 'more' else 'right'
+        self.manager.current = name
+
+    def _go_home(self):
+        self.manager.transition.direction = 'right'
+        self.manager.current = 'choose_board'
+
+    def _go_back(self, *_args):
+        self.manager.transition.direction = 'right'
+        self.manager.current = self.back_screen if self.manager.has_screen(self.back_screen) else 'choose_board'
+
+
+class BookmarksScreen(_TabPage):
+    page_title = "Bookmarks"
+    tab = "bookmarks"
+
+    def refresh(self):
+        self.body.clear_widgets()
+        bookmarks = load_bookmarks()
+        if not bookmarks:
+            card = _section_card()
+            card.add_widget(_wrapped_label("No bookmarks yet", '18sp', TEXT_PRIMARY, bold=True, halign='center'))
+            card.add_widget(_wrapped_label(
+                "Open a book, go to the page you want to keep, and tap Bookmark. It will wait for you here.",
+                '13sp', TEXT_MUTED, halign='center'))
+            self.body.add_widget(card)
+            return
+        count = len(bookmarks)
+        self.body.add_widget(_wrapped_label(
+            f"Pick up where you stopped  •  {count} saved place{'s' if count != 1 else ''}",
+            '13sp', TEXT_MUTED))
+        board = self.manager.get_screen('choose_board')
+        for entry in bookmarks:
+            self.body.add_widget(BookmarkRow(entry, on_open=board._open_bookmark))
+
+
+class MoreScreen(_TabPage):
+    page_title = "More"
+    tab = "more"
+
+    def refresh(self):
+        self.body.clear_widgets()
+
+        about = BoxLayout(orientation='horizontal', spacing=dp(12), size_hint_y=None, height=dp(60))
+        icon = os.path.join(APP_FOLDER, "Assets", "App_Branding", "app_icon.png")
+        if os.path.isfile(icon):
+            logo = Image(source=icon, size_hint=(None, 1), width=dp(60), allow_stretch=True, keep_ratio=True)
+            logo.skip_theme = True
+            about.add_widget(logo)
+        names = BoxLayout(orientation='vertical')
+        for text, size, colour, bold in (("StudySphere", '20sp', TEXT_PRIMARY, True),
+                                         (f"Version {APP_VERSION}", '12.5sp', TEXT_MUTED, False)):
+            line = Label(text=text, font_size=size, bold=bold, color=colour, halign='left', valign='middle')
+            line.bind(size=line.setter('text_size'))
+            names.add_widget(line)
+        about.add_widget(names)
+        card = _section_card()
+        card.add_widget(about)
+        self.body.add_widget(card)
+
+        # ---- themes -------------------------------------------------------
+        style, mode = theme_style(CURRENT_THEME), theme_mode(CURRENT_THEME)
+        card = _section_card()
+        card.add_widget(_wrapped_label("Themes", '16sp', TEXT_PRIMARY, bold=True))
+        card.add_widget(_wrapped_label("Tap a picture to change the look of the whole app.", '12sp', TEXT_MUTED))
+        grid = GridLayout(cols=3, spacing=[dp(10), dp(8)], size_hint_y=None, padding=[dp(2), dp(4), dp(2), 0])
+        grid.bind(minimum_height=grid.setter('height'))
+        for style_id, label, *_rest in THEME_STYLES:
+            grid.add_widget(ThemeThumb(style_id, label, mode, selected=(style_id == style),
+                                       on_pick=lambda picked: self._use(picked, theme_mode(CURRENT_THEME))))
+        card.add_widget(grid)
+        card.add_widget(self._setting_row(
+            "Colour mode", "",
+            _two_way_switch((("Light", "Light"), ("Dark", "Dark")), mode,
+                            lambda picked: self._use(theme_style(CURRENT_THEME), picked))))
+        self.body.add_widget(card)
+
+        # ---- sounds -------------------------------------------------------
+        card = _section_card()
+        card.add_widget(self._setting_row(
+            "Tap sounds", "",
+            _two_way_switch(((True, "On"), (False, "Off")), bool(SOUND_ENABLED), self._set_sounds)))
+        self.body.add_widget(card)
+
+        # ---- where the books come from -----------------------------------
+        card = _section_card()
+        card.add_widget(_wrapped_label("About the books", '16sp', TEXT_PRIMARY, bold=True))
+        card.add_widget(_wrapped_label(
+            "Textbook chapters open straight from the official NCERT website (ncert.nic.in) and are saved "
+            "on your phone after the first download, so you can read them without the internet.",
+            '12.5sp', TEXT_MUTED))
+        card.add_widget(_wrapped_label(
+            "Textbook solutions are StudySphere's own explanations and pictures, made to be used with the "
+            "NCERT books.", '12.5sp', TEXT_MUTED))
+        self.body.add_widget(card)
+
+    def _setting_row(self, title, hint, control):
+        row = BoxLayout(orientation='horizontal', spacing=dp(10), size_hint_y=None, height=dp(48))
+        words = BoxLayout(orientation='vertical')
+        for text, size, colour, bold in ((title, '14.5sp', TEXT_PRIMARY, True), (hint, '11sp', TEXT_MUTED, False)):
+            if not text:
+                continue
+            line = Label(text=text, font_size=size, bold=bold, color=colour, halign='left', valign='middle',
+                         shorten=True, shorten_from='right')
+            line.bind(size=line.setter('text_size'))
+            words.add_widget(line)
+        row.add_widget(words)
+        holder = AnchorLayout(anchor_x='right', anchor_y='center', size_hint=(None, 1), width=control.width)
+        holder.add_widget(control)
+        row.add_widget(holder)
+        return row
+
+    def _use(self, style, mode):
+        new_key = theme_key_for(style, mode)
+        if new_key != CURRENT_THEME:
+            play_ui_sound("click")
+            App.get_running_app().set_color_theme(new_key)
+        self.refresh()
+
+    def _set_sounds(self, enabled):
+        globals()["SOUND_ENABLED"] = bool(enabled)
+        app = App.get_running_app()
+        app.config.set("appearance", "sounds", "1" if enabled else "0")
+        app.config.write()
+        self.refresh()
+
+
+class BookmarkRow(ButtonBehavior, BoxLayout):
+    """One saved place: cover, book and chapter, and the page to return to."""
+
+    def __init__(self, entry, on_open=None, **kwargs):
+        super().__init__(orientation='horizontal', spacing=dp(10), padding=[dp(8), dp(7), dp(10), dp(7)],
+                         size_hint_y=None, height=dp(78), **kwargs)
+        self._entry, self._on_open = entry, on_open
+        with self.canvas.before:
+            Color(*BUTTON_BG)
+            self._bg = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(14)])
+        self.bind(pos=self._sync, size=self._sync)
+
+        title = str(entry.get("title", "Book"))
+        book = find_book_by_title(entry.get("class_num"), entry.get("subject"), title)
+        cover = (book or {}).get("image", "")
+        if cover and os.path.isfile(cover):
+            self.add_widget(Image(source=cover, size_hint=(None, 1), width=dp(46),
+                                  allow_stretch=True, keep_ratio=True))
+        else:
+            tile = Label(text=title[:1].upper() or "B", bold=True, font_size='22sp',
+                         color=(0.05, 0.07, 0.15, 1), size_hint=(None, 1), width=dp(46))
+            with tile.canvas.before:
+                Color(*ACCENT_AMBER)
+                tile._bg = RoundedRectangle(pos=tile.pos, size=tile.size, radius=[dp(9)])
+            tile.bind(pos=lambda w, v: setattr(w._bg, 'pos', v), size=lambda w, v: setattr(w._bg, 'size', v))
+            self.add_widget(tile)
+
+        where = " \u2022 ".join(part for part in (
+            f"Class {entry.get('class_num')}" if entry.get("class_num") else "",
+            str(entry.get("subject") or "")) if part)
+        text = BoxLayout(orientation='vertical', spacing=dp(1))
+        for value, size, colour, bold in ((title, '14sp', TEXT_PRIMARY, True),
+                                          (str(entry.get("chapter_title") or ""), '12sp', TEXT_MUTED, False),
+                                          (where, '11sp', TEXT_MUTED, False)):
+            if not value:
+                continue
+            line = Label(text=value, font_size=size, bold=bold, color=colour, halign='left',
+                         valign='middle', shorten=True, shorten_from='right')
+            line.bind(size=line.setter('text_size'))
+            text.add_widget(line)
+        self.add_widget(text)
+
+        holder = AnchorLayout(anchor_x='right', anchor_y='center', size_hint=(None, 1), width=dp(74))
+        page = Label(text=f"Page {int(entry.get('page_index', 0) or 0) + 1}", bold=True, font_size='12sp',
+                     color=(0.05, 0.07, 0.15, 1), size_hint=(None, None), size=(dp(72), dp(28)))
+        with page.canvas.before:
+            Color(*ACCENT_TEAL)
+            page._bg = RoundedRectangle(pos=page.pos, size=page.size, radius=[dp(14)])
+        page.bind(pos=lambda w, v: setattr(w._bg, 'pos', v), size=lambda w, v: setattr(w._bg, 'size', v))
+        holder.add_widget(page)
+        self.add_widget(holder)
+
+    def _sync(self, *_args):
+        self._bg.pos, self._bg.size = self.pos, self.size
+
+    def on_release(self):
+        play_ui_sound("open")
+        if self._on_open:
+            self._on_open(self._entry)
+
 
 class BoardScreen(Screen):
 
@@ -5918,7 +6971,7 @@ class BoardScreen(Screen):
 
         super().__init__(**kwargs)
 
-        root = BoxLayout(orientation='vertical', padding=[20, 12, 20, 12], spacing=12)
+        root = BoxLayout(orientation='vertical', padding=[dp(20), dp(12), dp(20), dp(12)], spacing=dp(12))
 
        
 
@@ -5934,7 +6987,6 @@ class BoardScreen(Screen):
 
 
         top_bar = ScreenHeader("Select your Board")
-        root.add_widget(top_bar)
 
         board_context = Label(
             text=context_path(),
@@ -5943,7 +6995,7 @@ class BoardScreen(Screen):
             bold=True,
             color=TEXT_MUTED,
             size_hint_y=None,
-            height=28,
+            height=dp(28),
             halign='center',
             valign='middle'
         )
@@ -5953,7 +7005,7 @@ class BoardScreen(Screen):
         self.boards_scroll = ScrollView()
         scroll = self.boards_scroll
 
-        grid = GridLayout(cols=2, spacing=8, size_hint_y=None, size_hint_x=1)
+        grid = GridLayout(cols=2, spacing=dp(8), size_hint_y=None, size_hint_x=1)
 
         grid.bind(minimum_height=grid.setter('height'))
 
@@ -6000,9 +7052,9 @@ class BoardScreen(Screen):
 
                 icon_source=board_icons[board_name],
 
-                icon_size=96 if board_name == "ICSE" else BOARD_ICON_SIZE,
+                icon_size=dp(96) if board_name == "ICSE" else BOARD_ICON_SIZE,
 
-                card_height=108,
+                card_height=dp(108),
 
                 on_click=self.select_board
 
@@ -6022,128 +7074,25 @@ class BoardScreen(Screen):
             on_more=lambda *_: self._open_more_popup(),
         ))
 
-        self.add_widget(root)
+        self.add_widget(with_full_width_header(top_bar, root))
 
 
     def _scroll_to_top(self):
         Animation.cancel_all(self.boards_scroll, 'scroll_y')
         Animation(scroll_y=1, duration=0.25).start(self.boards_scroll)
 
-    def _open_bookmarks_popup(self):
-        content = BoxLayout(orientation='vertical', spacing=8, padding=10)
-        bookmarks = load_bookmarks()
+    def _open_bookmarks_popup(self, origin='choose_board'):
+        """Kept under its old name: Bookmarks is now a page, not a popup."""
+        self._open_tab_page('bookmarks', origin)
 
-        if not bookmarks:
-            message = Label(
-                text="No bookmarks saved yet.\nOpen a book and tap Bookmark to save your place.",
-                color=TEXT_MUTED, halign='center', valign='middle'
-            )
-            message.bind(size=message.setter('text_size'))
-            content.add_widget(message)
-        else:
-            list_scroll = ScrollView()
-            rows = BoxLayout(orientation='vertical', size_hint_y=None, spacing=6)
-            rows.bind(minimum_height=rows.setter('height'))
-            for entry in bookmarks:
-                label_text = f"{entry.get('title', 'Book')}  \u00b7  p.{entry.get('page_index', 0) + 1}"
-                row = Button(
-                    text=label_text, size_hint_y=None, height=44, background_normal='',
-                    background_color=BUTTON_BG, color=TEXT_PRIMARY, bold=True,
-                    font_size='14sp', halign='left', valign='middle'
-                )
-                row.bind(size=lambda inst, val: setattr(inst, 'text_size', (val[0] - 16, None)))
-                row.bind(on_release=lambda _b, e=entry: (popup.dismiss(), self._open_bookmark(e)))
-                rows.add_widget(row)
-            list_scroll.add_widget(rows)
-            content.add_widget(list_scroll)
+    def _open_more_popup(self, origin='choose_board'):
+        self._open_tab_page('more', origin)
 
-        close_btn = TTButton(
-            text="Close", size_hint_y=None, height=44,
-            background_normal='', background_color=ACCENT_TEAL, color=(0, 0, 0, 1), bold=True
-        )
-        content.add_widget(close_btn)
-
-        popup = Popup(title="Bookmarks", content=content, size_hint=(0.85, 0.75))
-        close_btn.bind(on_release=lambda *_: popup.dismiss())
-        popup.open()
-
-    def _open_more_popup(self):
-        version = "1.0"
-        try:
-            with open(asset_path("packaging", "buildozer.spec"), "r", encoding="utf-8", errors="ignore") as handle:
-                for line in handle:
-                    if line.strip().lower().startswith("version"):
-                        version = line.split("=", 1)[1].strip()
-                        break
-        except Exception:
-            Logger.debug("StudySphere: ignored error", exc_info=True)
-            pass
-
-        content = BoxLayout(orientation='vertical', spacing=10, padding=14)
-        content.add_widget(Label(
-            text="StudySphere", font_size='20sp', bold=True, color=TEXT_PRIMARY,
-            size_hint_y=None, height=30
-        ))
-        content.add_widget(Label(
-            text=f"Version {version}", color=TEXT_MUTED, size_hint_y=None, height=22
-        ))
-        description = Label(
-            text="A CBSE / ICSE / State Board / NIOS / IB textbook reader.",
-            color=TEXT_MUTED, halign='center', valign='middle'
-        )
-        description.bind(size=description.setter('text_size'))
-        content.add_widget(description)
-
-        theme_row = BoxLayout(
-            orientation='horizontal',
-            spacing=10,
-            size_hint_y=None,
-            height=46
-        )
-        palette_icon = Label(
-            text="◉",
-            color=TEXT_MUTED,
-            font_size='21sp',
-            size_hint_x=None,
-            width=30,
-            halign='center',
-            valign='middle'
-        )
-        theme_row.add_widget(palette_icon)
-        theme_row.add_widget(Label(
-            text="Color mode",
-            color=TEXT_PRIMARY,
-            halign='left',
-            valign='middle'
-        ))
-        theme_value = Button(
-            text="Light (Canva)" if CURRENT_THEME == "Canva" else "Dark",
-            size_hint=(None, None),
-            width=132,
-            height=42,
-            background_normal='',
-            background_color=BUTTON_BG,
-            color=TEXT_PRIMARY,
-            bold=True
-        )
-
-        def _toggle_theme(btn):
-            new_theme = "Dark" if CURRENT_THEME == "Canva" else "Canva"
-            App.get_running_app().set_color_theme(new_theme, extra_roots=(popup,))
-            btn.text = "Light (Canva)" if new_theme == "Canva" else "Dark"
-        theme_value.bind(on_release=_toggle_theme)
-        theme_row.add_widget(theme_value)
-        content.add_widget(theme_row)
-
-        close_btn = TTButton(
-            text="Close", size_hint_y=None, height=44,
-            background_normal='', background_color=ACCENT_TEAL, color=(0, 0, 0, 1), bold=True
-        )
-        content.add_widget(close_btn)
-
-        popup = Popup(title="More", content=content, size_hint=(0.8, 0.55))
-        close_btn.bind(on_release=lambda *_: popup.dismiss())
-        popup.open()
+    def _open_tab_page(self, name, origin):
+        page = self.manager.get_screen(name)
+        page.back_screen = origin
+        self.manager.transition.direction = 'left'
+        self.manager.current = name
 
     def select_board(self, card_instance):
         App.get_running_app().selected_board = card_instance.title_text
@@ -6156,16 +7105,25 @@ class BoardScreen(Screen):
         self.manager.current = 'choose_class'
 
     def _open_bookmark(self, entry):
+        saved = entry.get("pdf_path", "")
         book = find_book_by_title(entry.get("class_num"), entry.get("subject"), entry.get("title"))
+        if not book and saved:
+            book = {"title": entry.get("title", "")}      # e.g. a "Solutions" book
         if not book:
+            return
+        if (saved and not os.path.isfile(saved)) or (not saved and book.get("chapter_downloads")):
+            open_alert_popup(
+                "Chapter not downloaded",
+                "Open the book and download this chapter again to use this bookmark.")
             return
         reader = self.manager.get_screen('reader')
         reader.load_pdf(
-            book,
+            dict(book, pages=[]) if saved else book,
             entry.get("class_num"),
             entry.get("subject"),
             start_page=entry.get("page_index", 0),
             chapter_title=entry.get("chapter_title", ""),
+            pdf_override=saved or None,
             back_screen='choose_board'
         )
         self.manager.transition.direction = 'left'
@@ -6178,7 +7136,7 @@ class ClassScreen(Screen):
 
         super().__init__(**kwargs)
 
-        root = BoxLayout(orientation='vertical', padding=20, spacing=15)
+        root = BoxLayout(orientation='vertical', padding=dp(20), spacing=dp(15))
 
        
 
@@ -6194,7 +7152,6 @@ class ClassScreen(Screen):
 
 
         top_bar = ScreenHeader("Select your Class", self._go_back)
-        root.add_widget(top_bar)
         self.header_label = top_bar.title_label
 
         self.context_label = Label(
@@ -6204,7 +7161,7 @@ class ClassScreen(Screen):
             bold=True,
             color=TEXT_MUTED,
             size_hint_y=None,
-            height=28,
+            height=dp(28),
             halign='left',
             valign='middle',
             opacity=1
@@ -6215,7 +7172,7 @@ class ClassScreen(Screen):
 
         scroll = ScrollView()
 
-        grid = GridLayout(cols=2, spacing=15, size_hint_y=None)
+        grid = GridLayout(cols=2, spacing=dp(15), size_hint_y=None)
 
         grid.bind(minimum_height=grid.setter('height'))
 
@@ -6246,7 +7203,7 @@ class ClassScreen(Screen):
 
         root.add_widget(scroll)
 
-        self.add_widget(root)
+        self.add_widget(with_full_width_header(top_bar, root))
 
 
     def select_class(self, card_instance):
@@ -6277,7 +7234,7 @@ class SubjectScreen(Screen):
 
         self.current_class_num = None
 
-        self.root_layout = BoxLayout(orientation='vertical', padding=20, spacing=15)
+        self.root_layout = BoxLayout(orientation='vertical', padding=dp(20), spacing=dp(15))
 
        
 
@@ -6293,7 +7250,6 @@ class SubjectScreen(Screen):
 
         top_bar = ScreenHeader("Select your Subject", self._go_back)
         self.header_label = top_bar.title_label
-        self.root_layout.add_widget(top_bar)
 
 
         self.context_label = Label(
@@ -6303,7 +7259,7 @@ class SubjectScreen(Screen):
             bold=True,
             color=TEXT_MUTED,
             size_hint_y=None,
-            height=42,
+            height=dp(42),
             halign='left',
             valign='middle'
         )
@@ -6312,7 +7268,7 @@ class SubjectScreen(Screen):
 
         self.scroll = ScrollView()
 
-        self.grid = GridLayout(cols=2, spacing=15, size_hint_y=None)
+        self.grid = GridLayout(cols=2, spacing=dp(15), size_hint_y=None)
 
         self.grid.bind(minimum_height=self.grid.setter('height'))
 
@@ -6321,7 +7277,7 @@ class SubjectScreen(Screen):
         self.root_layout.add_widget(self.scroll)
 
 
-        self.add_widget(self.root_layout)
+        self.add_widget(with_full_width_header(top_bar, self.root_layout))
 
 
     def load_class_subjects(self, class_num):
@@ -6366,7 +7322,7 @@ class SubjectScreen(Screen):
 
                 icon_source=card_icon_for_subject(subject_title),
 
-                icon_size=60,
+                icon_size=dp(60),
 
             )
 
@@ -6396,7 +7352,7 @@ class ResourceTypeScreen(Screen):
 
         self.current_subject = None
 
-        self.root_layout = BoxLayout(orientation='vertical', padding=20, spacing=15)
+        self.root_layout = BoxLayout(orientation='vertical', padding=dp(20), spacing=dp(15))
 
         with self.root_layout.canvas.before:
 
@@ -6410,7 +7366,6 @@ class ResourceTypeScreen(Screen):
 
         top_bar = ScreenHeader("Study Resources", self._go_back)
         self.header_label = top_bar.title_label
-        self.root_layout.add_widget(top_bar)
 
         self.context_label = Label(
             text="",
@@ -6419,7 +7374,7 @@ class ResourceTypeScreen(Screen):
             bold=True,
             color=TEXT_MUTED,
             size_hint_y=None,
-            height=56,
+            height=dp(56),
             halign='left',
             valign='middle'
         )
@@ -6428,7 +7383,7 @@ class ResourceTypeScreen(Screen):
 
         self.scroll = ScrollView()
 
-        self.grid = GridLayout(cols=2, spacing=15, size_hint_y=None)
+        self.grid = GridLayout(cols=2, spacing=dp(15), size_hint_y=None)
 
         self.grid.bind(minimum_height=self.grid.setter('height'))
 
@@ -6436,7 +7391,7 @@ class ResourceTypeScreen(Screen):
 
         self.root_layout.add_widget(self.scroll)
 
-        self.add_widget(self.root_layout)
+        self.add_widget(with_full_width_header(top_bar, self.root_layout))
 
 
     def load_resource_context(self, class_num, subject_name):
@@ -6494,7 +7449,7 @@ class ResourceTypeScreen(Screen):
 
                 icon_source=os.path.join(CARD_ICON_DIR, resource_icons.get(resource_name, "default") + ".png"),
 
-                icon_size=64,
+                icon_size=dp(64),
 
             )
 
@@ -6514,14 +7469,34 @@ class ResourceTypeScreen(Screen):
         if title == PREVIOUS_PAPERS_CARD:
             self._open_web_links("previous_papers", title)
             return
-        if title == "TextBook Solutions" and not any(
-            book.get("solution_files")
-            for book in BOOKS_BY_CLASS.get(self.current_class_num, {}).get(self.current_subject, [])
-        ):
-            # No StudySphere solutions bundled for this subject yet:
-            # send the student to the official website inside the app.
-            self._open_web_links("textbook_solutions", title)
-            return
+        # The study-resource cards (TextBook Solutions, Quick Summary, Question
+        # bank). When StudySphere has its own chapter-wise sheet for this subject
+        # (e.g. the Class 1 solution cards) we show those. Otherwise we open the
+        # chapter's own NCERT textbook pages directly -- one chapter at a time,
+        # exactly like Syllabus -- so the student always reaches real content and
+        # the app never leaves for a website.
+        resource_fields = {
+            "TextBook Solutions": "solution_files",
+            "Quick Summary": "summary_files",
+            "Question bank": "question_files",
+        }
+        if title in resource_fields:
+            field = resource_fields[title]
+            # Show our own illustrated sheet (solution / summary / question set)
+            # when we have one for this subject; otherwise open the chapter's
+            # NCERT textbook pages directly, like Syllabus. No website redirect.
+            has_content = any(
+                book.get(field)
+                for book in BOOKS_BY_CLASS.get(self.current_class_num, {}).get(self.current_subject, [])
+            )
+            if not has_content:
+                App.get_running_app().selected_resource_type = None
+                book_screen.load_book_index(
+                    self.current_class_num, self.current_subject, title
+                )
+                self.manager.transition.direction = 'left'
+                self.manager.current = 'book_detail'
+                return
 
         App.get_running_app().selected_resource_type = card_instance.title_text
 
@@ -6553,7 +7528,7 @@ class WebLinksScreen(Screen):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.root_layout = BoxLayout(orientation='vertical', padding=20, spacing=15)
+        self.root_layout = BoxLayout(orientation='vertical', padding=dp(20), spacing=dp(15))
         with self.root_layout.canvas.before:
             Color(*PAGE_BG)
             self.bg = RoundedRectangle(pos=self.root_layout.pos, size=self.root_layout.size)
@@ -6562,28 +7537,27 @@ class WebLinksScreen(Screen):
 
         top_bar = ScreenHeader("Study Resources", self._go_back)
         self.header_label = top_bar.title_label
-        self.root_layout.add_widget(top_bar)
 
         self.context_label = Label(
             text="", font_name=BREADCRUMB_FONT, font_size='16sp', bold=True,
-            color=TEXT_MUTED, size_hint_y=None, height=56,
+            color=TEXT_MUTED, size_hint_y=None, height=dp(56),
             halign='left', valign='middle',
         )
         self.context_label.bind(size=self.context_label.setter('text_size'))
         self.root_layout.add_widget(self.context_label)
 
-        self.scroll = ScrollView(bar_width=5)
-        self.list_layout = BoxLayout(orientation='vertical', spacing=10, size_hint_y=None)
+        self.scroll = ScrollView(bar_width=dp(5))
+        self.list_layout = BoxLayout(orientation='vertical', spacing=dp(10), size_hint_y=None)
         self.list_layout.bind(minimum_height=self.list_layout.setter('height'))
         self.scroll.add_widget(self.list_layout)
         self.root_layout.add_widget(self.scroll)
-        self.add_widget(self.root_layout)
+        self.add_widget(with_full_width_header(top_bar, self.root_layout))
         self._context = (None, "", "")
         self._busy = None
         set_web_file_handler(self._on_web_file)
         Window.bind(on_keyboard=_on_android_back_key)
 
-    def _note(self, text, height=52):
+    def _note(self, text, height=dp(52)):
         note = Label(text=text, font_size='14sp', color=TEXT_MUTED,
                      halign='left', valign='middle', size_hint_y=None, height=height)
         note.bind(size=note.setter('text_size'))
@@ -6606,7 +7580,7 @@ class WebLinksScreen(Screen):
         if not links:
             self.list_layout.add_widget(self._note(
                 "No websites added for this class yet.\n"
-                "Add them in Assets/web_resources.json.", height=72))
+                "Add them in Assets/web_resources.json.", height=dp(72)))
             return
         for link in links:
             host = link["url"].split("/")[2]
@@ -6618,7 +7592,7 @@ class WebLinksScreen(Screen):
                 details=details,
             ))
         self.list_layout.add_widget(self._note(
-            "Opens the official website inside StudySphere. Internet needed.", height=40))
+            "Opens the official website inside StudySphere. Internet needed.", height=dp(40)))
 
     def _open(self, url, title="StudySphere"):
         if not open_in_app_browser(url, title):
@@ -6692,7 +7666,7 @@ class SubjectTab(Button):
         self.selected = selected
 
         self.size_hint_y = None
-        self.height = 44
+        self.height = dp(44)
 
         self.bold = True
 
@@ -6705,13 +7679,13 @@ class SubjectTab(Button):
 
             self.fill_color = Color(*(ACCENT_TEAL if selected else CARD_BG))
 
-            self.fill = RoundedRectangle(pos=self.pos, size=self.size, radius=[22])
+            self.fill = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(22)])
 
         with self.canvas.after:
 
             self.border_color = Color(*(ACCENT_AMBER if selected else BORDER_COLOR))
 
-            self.border_line = Line(rounded_rectangle=(self.x, self.y, self.width, self.height, 22), width=1.4)
+            self.border_line = Line(rounded_rectangle=(self.x, self.y, self.width, self.height, dp(22)), width=dp(1.4))
 
         self.bind(pos=self._update_shape, size=self._update_shape)
 
@@ -6722,7 +7696,7 @@ class SubjectTab(Button):
 
         self.fill.size = self.size
 
-        self.border_line.rounded_rectangle = (self.x, self.y, self.width, self.height, 22)
+        self.border_line.rounded_rectangle = (self.x, self.y, self.width, self.height, dp(22))
 
 
 class BookCard(ButtonBehavior, BoxLayout):
@@ -6730,13 +7704,18 @@ class BookCard(ButtonBehavior, BoxLayout):
 
     def __init__(self, book, on_click=None, **kwargs):
 
-        super().__init__(orientation='vertical', spacing=0, padding=0, **kwargs)
+        super().__init__(orientation='vertical', spacing=dp(2), padding=[0, 0, 0, dp(8)], **kwargs)
 
         self.on_click_callback = on_click
 
-        self.size_hint = (None, None)
+        # Width fills half the row so two cards always fit on any phone,
+        # instead of a fixed width that clips the second card on narrow screens.
+        # A fixed height keeps every card visible: binding height to a not-yet-
+        # settled minimum_height could leave a card at zero height on a phone,
+        # which made the whole book list look empty.
+        self.size_hint = (1, None)
 
-        self.size = (160, 340)
+        self.height = dp(252)
 
         self.book = book
 
@@ -6745,19 +7724,19 @@ class BookCard(ButtonBehavior, BoxLayout):
 
             Color(*CARD_BG)
 
-            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[18])
+            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(18)])
 
         self.bind(pos=self._update_rect, size=self._update_rect)
 
 
         image_path = book.get('image', '')
-        cover_frame = AnchorLayout(size_hint_y=None, height=205)
+        cover_frame = AnchorLayout(size_hint_y=None, height=dp(172))
         with cover_frame.canvas.before:
             Color(*CARD_BG)
             cover_frame.bg_rect = RoundedRectangle(
                 pos=cover_frame.pos,
                 size=cover_frame.size,
-                radius=[18, 18, 0, 0]
+                radius=[dp(18), dp(18), 0, 0]
             )
         cover_frame.bind(
             pos=lambda instance, value: setattr(cover_frame.bg_rect, 'pos', value),
@@ -6777,7 +7756,7 @@ class BookCard(ButtonBehavior, BoxLayout):
                 bold=True,
                 halign='center',
                 valign='middle',
-                padding=[8, 8]
+                padding=[dp(8), dp(8)]
             ))
             cover_frame.children[0].bind(size=cover_frame.children[0].setter('text_size'))
         self.add_widget(cover_frame)
@@ -6795,22 +7774,30 @@ class BookCard(ButtonBehavior, BoxLayout):
 
             halign='center',
 
-            valign='middle',
+            valign='top',
 
-            padding=[8, 4]
+            size_hint_y=None,
+
+            height=dp(46),
+
+            padding=[dp(8), dp(4)]
 
         )
 
-        title.bind(size=title.setter('text_size'))
+        # Height follows the number of title lines, so a one-line title is not
+        # padded out to two lines and no empty gap is left below it.
+        title.bind(width=lambda inst, w: setattr(inst, 'text_size', (w, None)))
+
+        title.bind(texture_size=lambda inst, ts: setattr(inst, 'height', ts[1] + dp(10)))
 
         self.add_widget(title)
 
-        detail_lines = [line for line in (book.get('meta', ''), book.get('details', '')) if line]
+        detail_lines = [line for line in (book.get('details', ''),) if line]
         if detail_lines:
             details = Label(
                 text="\n".join(detail_lines), font_size='11sp', color=TEXT_MUTED,
-                halign='center', valign='top', size_hint_y=None, height=34,
-                padding=[6, 0],
+                halign='center', valign='top', size_hint_y=None, height=dp(20),
+                padding=[dp(6), 0],
             )
             details.bind(size=details.setter('text_size'))
             self.add_widget(details)
@@ -6830,6 +7817,9 @@ class BookCard(ButtonBehavior, BoxLayout):
 
         self.bg_rect.size = instance.size
 
+        if hasattr(self, "accent_line"):
+            self.accent_line.rounded_rectangle = (self.x, self.y, self.width, self.height, dp(16))
+
 
 class BookDetailScreen(Screen):
 
@@ -6846,7 +7836,7 @@ class BookDetailScreen(Screen):
         self.from_book_index = False
         self.index_subject_filter = None
 
-        self.root_layout = BoxLayout(orientation='vertical', padding=[20, 18, 20, 20], spacing=12)
+        self.root_layout = BoxLayout(orientation='vertical', padding=[dp(20), dp(18), dp(20), dp(20)], spacing=dp(12))
 
 
         with self.root_layout.canvas.before:
@@ -6860,9 +7850,8 @@ class BookDetailScreen(Screen):
                               size=lambda inst, val: setattr(self.bg, 'size', val))
 
 
-        top_bar = ScreenHeader("Select your Book", self._go_back, height=48)
+        top_bar = ScreenHeader("Select your Book", self._go_back)
         self.title_label = top_bar.title_label
-        self.root_layout.add_widget(top_bar)
 
 
         self.context_label = Label(
@@ -6872,7 +7861,7 @@ class BookDetailScreen(Screen):
             bold=True,
             color=TEXT_MUTED,
             size_hint_y=None,
-            height=28,
+            height=dp(28),
             halign='center',
             valign='middle'
         )
@@ -6889,7 +7878,7 @@ class BookDetailScreen(Screen):
 
             size_hint_y=None,
 
-            height=38,
+            height=dp(38),
 
             halign='left',
 
@@ -6910,13 +7899,13 @@ class BookDetailScreen(Screen):
 
             size_hint_y=None,
 
-            height=55,
+            height=dp(55),
 
-            bar_width=5
+            bar_width=dp(5)
 
         )
 
-        self.subject_row = GridLayout(rows=1, spacing=14, size_hint=(None, 1), padding=[4, 5])
+        self.subject_row = GridLayout(rows=1, spacing=dp(14), size_hint=(None, 1), padding=[dp(4), dp(5)])
 
         self.subject_row.bind(minimum_width=self.subject_row.setter('width'))
 
@@ -6928,7 +7917,7 @@ class BookDetailScreen(Screen):
             text="All languages",
             values=("All languages",),
             size_hint_y=None,
-            height=42,
+            height=dp(42),
             background_normal='',
             background_color=BUTTON_BG,
             color=TEXT_PRIMARY,
@@ -6937,9 +7926,9 @@ class BookDetailScreen(Screen):
         self.root_layout.add_widget(self.language_spinner)
 
 
-        self.book_scroll = ScrollView(do_scroll_y=True, bar_width=5)
+        self.book_scroll = ScrollView(do_scroll_y=True, bar_width=dp(5))
 
-        self.book_grid = GridLayout(cols=2, spacing=18, padding=[2, 5], size_hint_y=None)
+        self.book_grid = GridLayout(cols=2, spacing=dp(14), padding=[dp(12), dp(5)], size_hint_y=None)
 
         self.book_grid.bind(minimum_height=self.book_grid.setter('height'))
 
@@ -6947,7 +7936,7 @@ class BookDetailScreen(Screen):
 
         self.root_layout.add_widget(self.book_scroll)
 
-        self.add_widget(self.root_layout)
+        self.add_widget(with_full_width_header(top_bar, self.root_layout))
 
 
     def load_book(self, class_num, subject_name):
@@ -6973,23 +7962,29 @@ class BookDetailScreen(Screen):
 
         self.select_subject(subject_name)
 
-    def load_book_index(self, class_num, subject_name):
+    def load_book_index(self, class_num, subject_name, label="Syllabus"):
         self.current_class_num = class_num
         self.subjects = CBSE_DATA.get(class_num, [])
         self.current_subject = subject_name
         self.from_book_index = True
 
-        self.title_label.text = "Syllabus"
-        show_context(
-            self.context_label,
-            context_path(
+        self.title_label.text = label
+        if label == "Syllabus":
+            crumbs = context_path(
                 display_board_name(App.get_running_app().selected_board),
                 f"Class {class_num}",
-                "Syllabus"
+                "Syllabus",
             )
-        )
+        else:
+            crumbs = context_path(
+                display_board_name(App.get_running_app().selected_board),
+                f"Class {class_num}",
+                subject_name,
+                label,
+            )
+        show_context(self.context_label, crumbs)
         self.subject_label.text = subject_name
-        self.subject_scroll.height = 55
+        self.subject_scroll.height = dp(55)
         self.subject_scroll.opacity = 1
         self.language_spinner.height = 0
         self.language_spinner.opacity = 0
@@ -7004,7 +7999,7 @@ class BookDetailScreen(Screen):
             subject_button = SubjectTab(
                 text=subject,
                 size_hint=(None, None),
-                width=max(105, len(subject) * 10 + 35),
+                width=max(dp(105), len(subject) * dp(10) + dp(35)),
                 selected=subject == self.index_subject_filter,
             )
             subject_button.bind(
@@ -7025,10 +8020,14 @@ class BookDetailScreen(Screen):
         self.current_subject = subject_name
         self.from_book_index = False
         self.index_subject_filter = None
-        self.subject_scroll.height = 55
+        self.subject_scroll.height = dp(55)
         self.subject_scroll.opacity = 1
-        self.language_spinner.height = 42
-        self.language_spinner.opacity = 1
+        # The study cards (solutions, summaries, question sets) list every book
+        # of the subject, so they have no language drop-down.
+        show_languages = getattr(App.get_running_app(), 'selected_resource_type', None) not in RESOURCE_KINDS
+        self.language_spinner.height = dp(42) if show_languages else 0
+        self.language_spinner.opacity = 1 if show_languages else 0
+        self.language_spinner.disabled = not show_languages
 
         self.subject_label.text = subject_name
 
@@ -7043,7 +8042,7 @@ class BookDetailScreen(Screen):
 
                 size_hint=(None, None),
 
-                width=max(105, len(subject) * 10 + 35),
+                width=max(dp(105), len(subject) * dp(10) + dp(35)),
 
                 selected=subject == subject_name
 
@@ -7086,15 +8085,16 @@ class BookDetailScreen(Screen):
         else:
             books = BOOKS_BY_CLASS.get(self.current_class_num, {}).get(self.current_subject, [])
             resource_type = getattr(App.get_running_app(), 'selected_resource_type', None)
-            if resource_type == "TextBook Solutions":
-                books = [solution_view(book) for book in books if book.get("solution_files")]
+            if resource_type in RESOURCE_KINDS:
+                field = RESOURCE_KINDS[resource_type][1] + "_files"
+                books = [solution_view(book, resource_type) for book in books if book.get(field)]
                 if not books:
                     self.book_grid.cols = 1
                     note = Label(
-                        text="No solutions added yet for this subject.\n"
-                             "Paste the solution class folders into Assets/CBSE Solutions.",
+                        text=f"{resource_type} for this subject is being prepared.\n"
+                             "It will appear here as soon as it is ready.",
                         font_size='16sp', bold=True, color=TEXT_MUTED,
-                        halign='left', valign='middle', size_hint_y=None, height=72,
+                        halign='left', valign='middle', size_hint_y=None, height=dp(72),
                     )
                     note.bind(size=note.setter('text_size'))
                     self.book_grid.add_widget(note)
@@ -7106,6 +8106,14 @@ class BookDetailScreen(Screen):
                 if book_language(book, book.get("subject", self.current_subject))
                 == selected_language
             ]
+        # Show the English-medium books first, then the Hindi ones, then any
+        # others. sorted() is stable, so books keep their order within a language.
+        _lang_order = {"English": 0, "Hindi": 1}
+        books = sorted(
+            books,
+            key=lambda b: _lang_order.get(
+                book_language(b, b.get("subject", self.current_subject)), 2)
+        )
         if books:
             self.book_grid.cols = 2
             for book in books:
@@ -7113,6 +8121,10 @@ class BookDetailScreen(Screen):
                     book,
                     on_click=self.open_book
                 ))
+            # Keep a lone card at half width (same size as the others) instead
+            # of letting the grid stretch it across the whole row.
+            if len(books) % 2 == 1:
+                self.book_grid.add_widget(Widget(size_hint=(1, None), height=dp(1)))
             return
         self.book_grid.cols = 1
         subject_placeholder = Label(
@@ -7123,7 +8135,7 @@ class BookDetailScreen(Screen):
             halign='left',
             valign='middle',
             size_hint_y=None,
-            height=48
+            height=dp(48)
         )
         subject_placeholder.bind(size=subject_placeholder.setter('text_size'))
         self.book_grid.add_widget(subject_placeholder)
@@ -7135,7 +8147,8 @@ class BookDetailScreen(Screen):
             *(path for _title, path in book.get("chapter_files", [])),
             *book.get("pages", []),
         ]
-        if not any(path and os.path.isfile(path) for path in sources):
+        if not book.get("chapter_downloads") and not any(
+                path and os.path.isfile(path) for path in sources):
             self._show_book_message(
                 "Book unavailable",
                 "The book files could not be found in the app assets."
@@ -7163,10 +8176,50 @@ class BookDetailScreen(Screen):
 
 def chapter_action_color(action_text):
     return (
-        (0.08, 0.62, 0.20, 1)
+        (0.051, 0.580, 0.533, 1)            # teal: ready, go
         if action_text.lower() == "open"
-        else (0.12, 0.38, 0.82, 1)
+        else (0.145, 0.388, 0.922, 1)        # logo blue
     )
+
+
+def friendly_download_error(error):
+    """A download problem in words a student or parent can act on."""
+    import errno
+    import socket
+    reason = getattr(error, "reason", error)
+    if isinstance(error, urllib.error.HTTPError):
+        if error.code == 404:
+            return "This chapter is not available yet. Please try again later."
+        return f"The book server is busy (code {error.code}). Please try again later."
+    if isinstance(reason, (socket.timeout, TimeoutError)) or "timed out" in str(error):
+        return "The internet connection is too slow. Please try again."
+    if isinstance(reason, ssl.SSLError):
+        return ("A secure connection could not be made. Check the phone's date and time, "
+                "then try again.")
+    if isinstance(reason, socket.gaierror) or isinstance(error, urllib.error.URLError):
+        return "No internet connection. Turn on Wi-Fi or mobile data and try again."
+    if getattr(error, "errno", None) == errno.ENOSPC:
+        return "The phone's storage is full. Delete some chapters or other files and try again."
+    if isinstance(error, ValueError):
+        return str(error)
+    return "The chapter could not be downloaded. Please try again."
+
+
+class _ChapterContentError(Exception):
+    """The downloaded bytes are wrong (not a PDF, too big, wrong fingerprint).
+    Unlike a dropped connection, retrying or resuming will not help, so the
+    half-file is thrown away rather than kept for a resume."""
+
+
+FRONT_MATTER_LABEL = "Preface & Contents"
+
+
+def display_chapter_title(title):
+    """What the reader sees for a chapter. 'Front Matter' is NCERT's name for a
+    book's opening pages (cover, preface, table of contents); it is shown under
+    a friendlier label while the original name stays the key used for the
+    download link and the saved file."""
+    return FRONT_MATTER_LABEL if title == "Front Matter" else title
 
 
 class ContentsChapterCard(BoxLayout):
@@ -7176,45 +8229,73 @@ class ContentsChapterCard(BoxLayout):
         self, title, action_text, on_action, on_delete=None, details="", **kwargs
     ):
         super().__init__(
-            orientation='vertical', spacing=7, padding=[12, 8], **kwargs
+            orientation='vertical', spacing=dp(7), padding=[dp(12), dp(8)], **kwargs
         )
         self.card_color = CARD_BG
         self.muted_text = TEXT_PRIMARY
         self.size_hint_y = None
-        self.height = (120 if callable(on_delete) else 112) + (18 if details else 0)
+        self.height = dp((120 if callable(on_delete) else 112) + (18 if details else 0))
         with self.canvas.before:
             Color(*self.card_color)
-            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[18])
+            self.bg_rect = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(18)])
         self.bind(
             pos=lambda instance, value: setattr(self.bg_rect, 'pos', value),
             size=lambda instance, value: setattr(self.bg_rect, 'size', value)
         )
 
         title_row = BoxLayout(
-            orientation='horizontal', spacing=6,
-            size_hint_y=None, height=26,
+            orientation='horizontal', spacing=dp(6),
+            size_hint_y=None, height=dp(26),
         )
         title_label = Label(
-            text=title, font_size='15sp', bold=True,
+            text=display_chapter_title(title), font_size='15sp', bold=True,
             color=self.muted_text, halign='left', valign='middle',
             shorten=True, shorten_from='right',
         )
         title_label.bind(size=title_label.setter('text_size'))
         title_row.add_widget(title_label)
         if callable(on_delete):
+            # A clear trash-can icon (drawn, so it needs no font/emoji support)
+            # that deletes the saved PDF for this chapter.
             delete_button = Button(
-                text="×", size_hint_x=None, width=30,
+                text="", size_hint_x=None, width=dp(36),
                 background_normal='', background_down='',
                 background_color=(0, 0, 0, 0),
-                color=ACCENT_CORAL, font_size='20sp', bold=True,
             )
+
+            def _draw_trash(button, *_):
+                from kivy.graphics import Color as _Color, Line as _Line
+                button.canvas.after.clear()
+                cx, cy = button.center_x, button.center_y
+                half_w, half_h = dp(6.5), dp(7.5)
+                left, right = cx - half_w, cx + half_w
+                top, bottom = cy + half_h, cy - half_h
+                with button.canvas.after:
+                    _Color(*TEXT_PRIMARY)   # white on the dark theme, black on a light theme
+                    # small handle tab on top of the lid
+                    _Line(points=[cx - dp(4), top + dp(4), cx - dp(4), top,
+                                  cx + dp(4), top, cx + dp(4), top + dp(4),
+                                  cx - dp(4), top + dp(4)], width=dp(1.3))
+                    # lid, a little wider than the bin
+                    _Line(points=[left - dp(3), top, right + dp(3), top],
+                          width=dp(1.8), cap='round')
+                    # tapered bin body
+                    _Line(points=[left, top, left + dp(2), bottom,
+                                  right - dp(2), bottom, right, top],
+                          width=dp(1.6), joint='round')
+                    # three vertical stripes
+                    for offset in (-dp(3.5), 0, dp(3.5)):
+                        _Line(points=[cx + offset, top - dp(3),
+                                      cx + offset, bottom + dp(2.5)], width=dp(1.1))
+
+            delete_button.bind(pos=_draw_trash, size=_draw_trash)
             delete_button.bind(on_release=lambda *_: on_delete())
             title_row.add_widget(delete_button)
         self.add_widget(title_row)
         if details:
             detail_label = Label(
                 text=details, font_size='12sp', color=TEXT_MUTED,
-                halign='left', valign='middle', size_hint_y=None, height=16,
+                halign='left', valign='middle', size_hint_y=None, height=dp(16),
                 shorten=True, shorten_from='right',
             )
             detail_label.bind(size=detail_label.setter('text_size'))
@@ -7239,6 +8320,8 @@ class ContentsChapterCard(BoxLayout):
         self.add_widget(self.action_button)
 
     def set_action(self, text, callback):
+        if hasattr(self, "_progress_fill") and not str(text).startswith("Downloading"):
+            self._progress_fill.size = (0, 0)          # the download is over
         self.action_button.text = text
         self.action_button.set_custom_fill_color(chapter_action_color(text))
         self.action_button.disabled = not callable(callback)
@@ -7247,9 +8330,30 @@ class ContentsChapterCard(BoxLayout):
         if callable(callback):
             self.action_button.bind(on_release=self._on_action)
 
+    def set_progress(self, text, fraction=None):
+        """Show a running download: the percentage as text, and the button
+        filling up from left to right like a progress bar."""
+        button = self.action_button
+        self.set_action(text, None)
+        if not hasattr(self, "_progress_fill"):
+            with button.canvas.after:
+                Color(1, 1, 1, 0.30)
+                self._progress_fill = RoundedRectangle(pos=button.pos, size=(0, button.height), radius=[dp(22)])
+        width = button.width * max(0.0, min(1.0, fraction)) if fraction else 0
+        self._progress_fill.pos = button.pos
+        self._progress_fill.size = (max(width, dp(44)) if width else 0, button.height)
+
     def _on_action(self, *_args):
         if callable(getattr(self, "_action_callback", None)):
             self._action_callback()
+
+
+class _SilentProgress:
+    """A no-op progress sink so background prefetch downloads can reuse the
+    normal downloader without touching any on-screen progress bar."""
+
+    def set_progress(self, *_args, **_kwargs):
+        pass
 
 
 class ChapterScreen(Screen):
@@ -7279,9 +8383,9 @@ class ChapterScreen(Screen):
             ScreenHeader("Chapters", self._go_back)
         )
 
-        self.scroll = ScrollView(bar_width=5)
+        self.scroll = ScrollView(bar_width=dp(5))
         self.contents_layout = BoxLayout(
-            orientation='vertical', spacing=9, padding=[10, 4, 10, 14],
+            orientation='vertical', spacing=dp(9), padding=[dp(10), dp(4), dp(10), dp(14)],
             size_hint_y=None
         )
         self.contents_layout.bind(
@@ -7304,7 +8408,7 @@ class ChapterScreen(Screen):
             bold=True,
             color=TEXT_PRIMARY,
             size_hint_y=None,
-            height=66,
+            height=dp(66),
             halign='center',
             valign='middle'
         )
@@ -7313,8 +8417,8 @@ class ChapterScreen(Screen):
         )
         self.contents_layout.add_widget(self.book_title_label)
 
-        self.list_layout = BoxLayout(orientation='vertical', spacing=12,
-                                     padding=[0, 4], size_hint_y=None)
+        self.list_layout = BoxLayout(orientation='vertical', spacing=dp(12),
+                                     padding=[0, dp(4)], size_hint_y=None)
         self.list_layout.bind(minimum_height=self.list_layout.setter('height'))
         self.contents_layout.add_widget(self.list_layout)
         self.scroll.add_widget(self.contents_layout)
@@ -7327,9 +8431,10 @@ class ChapterScreen(Screen):
 
     def on_leave(self, *args):
         Window.unbind(size=self._resize_cover_frame)
+        self._prefetch_token = getattr(self, "_prefetch_token", 0) + 1   # stop background prefetch
 
     def _resize_cover_frame(self, _window, size):
-        self.cover_frame.height = max(230, min(size[1] * 0.37, 390))
+        self.cover_frame.height = max(dp(230), min(size[1] * 0.37, dp(390)))
 
     def _go_home(self, *_args):
         self.manager.transition.direction = 'right'
@@ -7337,10 +8442,10 @@ class ChapterScreen(Screen):
         self.manager.get_screen('choose_board')._scroll_to_top()
 
     def _open_bookmarks(self, *_args):
-        self.manager.get_screen('choose_board')._open_bookmarks_popup()
+        self.manager.get_screen('choose_board')._open_bookmarks_popup('chapters')
 
     def _open_more(self, *_args):
-        self.manager.get_screen('choose_board')._open_more_popup()
+        self.manager.get_screen('choose_board')._open_more_popup('chapters')
 
     def load_book(self, book, class_num, subject_name):
         self.book = book or {}
@@ -7372,9 +8477,11 @@ class ChapterScreen(Screen):
         }
         self._include_managed_chapters()
         self.render_chapters()
+        self._start_chapter_prefetch()
 
     def _managed_chapter_directory(self):
-        safe_book = re.sub(r"[^A-Za-z0-9._-]+", "_", self.book.get("title", "book"))
+        safe_book = re.sub(r"[^A-Za-z0-9._-]+", "_",
+                           self.book.get("storage_title") or self.book.get("title", "book"))
         app = App.get_running_app()
         data_dir = app.user_data_dir if app else os.path.join(APP_FOLDER, "Downloads")
         return os.path.join(
@@ -7385,18 +8492,29 @@ class ChapterScreen(Screen):
         directory = self._managed_chapter_directory()
         if not os.path.isdir(directory):
             return
-        known_titles = {title.casefold() for title, _page in self.chapters}
+        if not self._chapter_download_in_progress:
+            # left behind when the app was closed in the middle of a download
+            for name in os.listdir(directory):
+                if name.endswith((".download", ".refresh")):
+                    try:
+                        os.remove(os.path.join(directory, name))
+                    except OSError:
+                        pass
+        # A saved chapter is stored under a simplified file name, so compare
+        # file names (not titles) to tell which files belong to listed chapters.
+        known_files = {
+            os.path.basename(self._downloaded_chapter_path(title)).casefold()
+            for title, _page in self.chapters
+        }
         for filename in sorted(os.listdir(directory), key=str.casefold):
-            if not filename.lower().endswith(".pdf"):
+            if not filename.lower().endswith(".pdf") or filename.casefold() in known_files:
                 continue
             title = os.path.splitext(filename)[0]
-            if title.casefold() in known_titles:
-                continue
             if self._chapter_paths is None:
                 self._chapter_paths = {}
             self._chapter_paths[title] = os.path.join(directory, filename)
             self.chapters.append((title, 1))
-            known_titles.add(title.casefold())
+            known_files.add(filename.casefold())
 
     def _chapter_download_spec(self, chapter_title):
         downloads = self.book.get("chapter_downloads", {})
@@ -7432,7 +8550,7 @@ class ChapterScreen(Screen):
             padding=(dp(12), dp(14), dp(12), dp(8)),
         )
         message = Label(
-            text=f"Delete the saved chapter “{chapter_title}”?",
+            text=f"Delete the saved chapter “{display_chapter_title(chapter_title)}”?",
             color=TEXT_PRIMARY, halign='center', valign='middle',
             font_size='17sp', bold=True,
         )
@@ -7505,80 +8623,332 @@ class ChapterScreen(Screen):
                 return
 
         self._chapter_download_in_progress = True
-        card.set_action("Downloading...", None)
+        expected_sha256 = (self.book.get("chapter_sha256") or {}).get(chapter_title, "")
+        card.set_progress("Downloading\u2026 0%", 0)
         self._set_chapter_download_controls()
 
         def download():
-            temporary_path = ""
+            # A persistent ".part" file next to the chapter, so a download cut
+            # off by a dropped connection or a closed app is resumed on the next
+            # tap instead of starting over. The finished file is cached at
+            # ``destination`` and is never downloaded again.
+            partial_path = destination + ".part"
+            discard_partial = False
+            bundled_stamp = None
             try:
                 os.makedirs(os.path.dirname(destination), exist_ok=True)
-                with tempfile.NamedTemporaryFile(
-                    mode="wb", dir=os.path.dirname(destination),
-                    suffix=".download", delete=False
-                ) as temporary_file:
-                    temporary_path = temporary_file.name
-                    if url:
-                        with urllib.request.urlopen(url, timeout=20) as response:
-                            if urllib.parse.urlparse(response.geturl()).scheme != "https":
-                                raise ValueError("The download was redirected to an insecure address.")
-                            copied = 0
-                            while True:
-                                block = response.read(1 << 16)
-                                if not block:
-                                    break
-                                copied += len(block)
-                                if copied > MAX_CHAPTER_DOWNLOAD_BYTES:
-                                    raise ValueError("The chapter file is larger than allowed.")
-                                temporary_file.write(block)
-                    else:
-                        # Bundled chapters are only made available for offline
-                        # reading after the user explicitly downloads them online.
-                        with urllib.request.urlopen(
-                            CONNECTIVITY_CHECK_URL, timeout=8
-                        ) as response:
-                            if response.status < 200 or response.status >= 400:
-                                raise OSError("An active internet connection is required to download.")
-                        with open(source_path, "rb") as source_file:
-                            shutil.copyfileobj(source_file, temporary_file)
-                        bundled_stamp = os.stat(source_path)
-                with open(temporary_path, "rb") as downloaded_file:
+                if url:
+                    self._download_url_resumable(url, partial_path, card, expected_sha256)
+                else:
+                    # Bundled chapters are only made available for offline
+                    # reading after the user explicitly downloads them online.
+                    with open_url(CONNECTIVITY_CHECK_URL, timeout=8) as response:
+                        if response.status < 200 or response.status >= 400:
+                            raise OSError("An active internet connection is required to download.")
+                    with open(partial_path, "wb") as temporary_file, \
+                            open(source_path, "rb") as source_file:
+                        shutil.copyfileobj(source_file, temporary_file)
+                    bundled_stamp = os.stat(source_path)
+                with open(partial_path, "rb") as downloaded_file:
                     if downloaded_file.read(5) != b"%PDF-":
+                        discard_partial = True
                         raise ValueError("The server response is not a valid PDF file.")
-                os.replace(temporary_path, destination)
-                temporary_path = ""
-                if not url:
+                os.replace(partial_path, destination)
+                if bundled_stamp is not None:
                     # Same time stamp as the bundled file (see refresh_saved_chapter).
                     os.utime(destination, (bundled_stamp.st_atime, bundled_stamp.st_mtime))
                 Clock.schedule_once(
                     lambda _dt: self._finish_chapter_download(
-                        chapter_title, destination, card, None
+                        chapter_title, destination, card, None, url
                     )
                 )
-            except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as error:
-                if temporary_path and os.path.isfile(temporary_path):
+            except Exception as error:
+                Logger.warning(f"StudySphere: chapter download failed: {error!r}")
+                # Wrong bytes, or a bundled copy, cannot be resumed, so drop the
+                # part file; a dropped connection keeps it so the next tap resumes.
+                if discard_partial or isinstance(error, _ChapterContentError) or not url:
                     try:
-                        os.remove(temporary_path)
-                    except OSError as cleanup_error:
-                        error = OSError(f"{error}; temporary-file cleanup failed: {cleanup_error}")
+                        os.remove(partial_path)
+                    except OSError:
+                        pass
                 Clock.schedule_once(
-                    lambda _dt, message=str(error): self._finish_chapter_download(
-                        chapter_title, destination, card, message
-                    )
+                    lambda _dt, message=friendly_download_error(error):
+                    self._finish_chapter_download(chapter_title, destination, card, message, url)
                 )
 
         threading.Thread(target=download, daemon=True).start()
 
+    def _start_chapter_prefetch(self):
+        """Quietly download this book's chapters in the background while the
+        reader is still looking at the chapter list, so that tapping one opens
+        it with no wait. Only chapters that have an online source and are not
+        already saved are fetched, one at a time; the run stops the moment the
+        screen is left or the reader starts a download themselves."""
+        token = getattr(self, "_prefetch_token", 0) + 1
+        self._prefetch_token = token
+        chapters = [
+            (title, self._chapter_download_spec(title)[0], self._downloaded_chapter_path(title))
+            for title, _page in self.chapters
+        ]
+        threading.Thread(target=self._prefetch_loop, args=(chapters, token), daemon=True).start()
+
+    def _prefetch_loop(self, chapters, token):
+        silent = _SilentProgress()
+        for chapter_title, url, destination in chapters:
+            if self._prefetch_token != token:
+                return                         # a newer book, or the screen was left
+            if not url or os.path.isfile(destination):
+                continue                       # nothing to fetch, or already saved
+            # Let a reader-started download have the connection to itself.
+            while self._chapter_download_in_progress and self._prefetch_token == token:
+                time.sleep(0.5)
+            if self._prefetch_token != token:
+                return
+            expected_sha256 = (self.book.get("chapter_sha256") or {}).get(chapter_title, "")
+            partial_path = destination + ".part"
+            try:
+                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                self._download_url_resumable(url, partial_path, silent, expected_sha256)
+                with open(partial_path, "rb") as check:
+                    if check.read(5) != b"%PDF-":
+                        os.remove(partial_path)
+                        continue
+                os.replace(partial_path, destination)
+            except Exception as error:         # noqa: BLE001 -- prefetch is best-effort
+                Logger.debug("StudySphere: prefetch skipped %s: %r" % (chapter_title, error))
+                continue                       # any .part is kept for a later resume
+            Clock.schedule_once(lambda _dt, tok=token: self._refresh_if_current(tok))
+
+    def _refresh_if_current(self, token):
+        """A just-prefetched chapter now shows "Open": re-draw the list, unless
+        the reader has left or a manual download is in flight."""
+        if self._prefetch_token != token or self._chapter_download_in_progress:
+            return
+        if self.manager and self.manager.current == 'chapters':
+            self.render_chapters()
+
+    def _download_url_resumable(self, url, partial_path, card, expected_sha256):
+        """Download ``url`` into ``partial_path`` fast AND reliably.
+
+        ncert.nic.in is slow and load-sheds large files: on a single long
+        download it sends a few megabytes and then drops the connection, which
+        is why a plain download is both slow and prone to "Download failed".
+        We beat both at once by splitting the file into small 4 MB windows and
+        fetching a few windows at the SAME TIME. Each window is small enough
+        that the server does not drop it, and because the server throttles each
+        connection separately, several connections together finish a big
+        chapter in a few seconds instead of tens. A window that drops is retried
+        on its own, so nothing already fetched is lost. Falls back to a single
+        streamed download if the server will not report its size / do ranges."""
+        if not trusted_book_download_url(url):
+            raise ValueError("The chapter link is not from a trusted HTTPS source.")
+        total = self._probe_total_size(url)
+        if not total:
+            self._download_streamed(url, partial_path, card, expected_sha256)
+            return
+        if total > MAX_CHAPTER_DOWNLOAD_BYTES:
+            raise _ChapterContentError("The chapter file is larger than allowed.")
+        window = 1 << 22                         # 4 MB per request
+        with open(partial_path, "wb") as fresh:
+            fresh.truncate(total)                # pre-size so each window writes at its own offset
+        spans = [(start, min(start + window, total)) for start in range(0, total, window)]
+        pending = queue.Queue()
+        for span in spans:
+            pending.put(span)
+        done = [0]
+        shown = [-1]
+        failures = []
+        lock = threading.Lock()
+
+        def fetch(start, end):
+            need = end - start
+            problem = None
+            for attempt in range(8):             # retry just this window, many times
+                try:
+                    request = urllib.request.Request(url)
+                    request.add_header("Range", "bytes=%d-%d" % (start, end - 1))
+                    chunk = bytearray()
+                    with open_url(request, timeout=20) as response:
+                        if not trusted_book_download_url(response.geturl()):
+                            raise ValueError("The download was redirected to an untrusted address.")
+                        while len(chunk) < need:
+                            block = response.read(1 << 16)
+                            if not block:
+                                break
+                            chunk += block
+                    if len(chunk) < need:
+                        raise ConnectionError("The chapter download was interrupted.")
+                    with open(partial_path, "r+b") as handle:
+                        handle.seek(start)
+                        handle.write(bytes(chunk[:need]))
+                    with lock:
+                        done[0] += need
+                        step = done[0] * 100 // total
+                        if step != shown[0]:
+                            shown[0] = step
+                            Clock.schedule_once(
+                                lambda _dt, s=step, f=done[0] / total:
+                                card.set_progress("Downloading\u2026 %d%%" % s, f))
+                    return
+                except Exception as exc:         # noqa: BLE001 -- retry any window failure
+                    problem = exc
+                    time.sleep(1.0 * min(attempt + 1, 4))
+            with lock:
+                failures.append(problem)
+
+        def worker():
+            while True:
+                try:
+                    start, end = pending.get_nowait()
+                except queue.Empty:
+                    return
+                try:
+                    fetch(start, end)
+                finally:
+                    pending.task_done()
+
+        threads = [threading.Thread(target=worker, daemon=True)
+                   for _ in range(min(3, len(spans)))]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        if failures:
+            raise failures[0]
+        if os.path.getsize(partial_path) != total:
+            raise ConnectionError("The download was interrupted.")
+        if expected_sha256:
+            digest = hashlib.sha256()
+            with open(partial_path, "rb") as whole:
+                for chunk in iter(lambda: whole.read(1 << 16), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected_sha256:
+                raise _ChapterContentError(
+                    "The downloaded chapter does not match the app's catalog. "
+                    "Please update the app.")
+
+    def _probe_total_size(self, url):
+        """Ask the server how big the file is with a tiny Range request. Returns
+        the total byte count, or 0 if the server will not say or does not
+        support ranges (in which case the caller streams it the old way)."""
+        try:
+            request = urllib.request.Request(url)
+            request.add_header("Range", "bytes=0-0")
+            with open_url(request, timeout=20) as response:
+                if not trusted_book_download_url(response.geturl()):
+                    return 0
+                if getattr(response, "status", 0) != 206:
+                    return 0                     # no range support
+                tail = response.headers.get("Content-Range", "").rsplit("/", 1)[-1]
+                if tail.isdigit():
+                    return int(tail)
+        except Exception:
+            Logger.debug("StudySphere: size probe failed", exc_info=True)
+        return 0
+
+    def _download_streamed(self, url, partial_path, card, expected_sha256):
+        """One plain download, in 4 MB-friendly windows, with patient resume --
+        the fallback for a server that will not report its size or do ranges."""
+        window = 1 << 22
+        total = 0
+        stalls = 0
+        max_stalls = 15
+        shown = -1
+        while True:
+            have = os.path.getsize(partial_path) if os.path.isfile(partial_path) else 0
+            if total and have >= total:
+                break
+            try:
+                request = urllib.request.Request(url)
+                request.add_header("Range", "bytes=%d-%d" % (have, have + window - 1))
+                with open_url(request, timeout=20) as response:
+                    if not trusted_book_download_url(response.geturl()):
+                        raise ValueError("The download was redirected to an untrusted address.")
+                    status = getattr(response, "status", 0)
+                    tail = response.headers.get("Content-Range", "").rsplit("/", 1)[-1]
+                    if tail.isdigit():
+                        total = int(tail)
+                    if status == 206 and have:
+                        mode = "ab"
+                    else:
+                        mode, have = "wb", 0
+                        length = response.headers.get("Content-Length", "") or ""
+                        if status != 206 and length.isdigit():
+                            total = int(length)
+                    before = have
+                    with open(partial_path, mode) as part_file:
+                        while True:
+                            block = response.read(1 << 16)
+                            if not block:
+                                break
+                            have += len(block)
+                            if have > MAX_CHAPTER_DOWNLOAD_BYTES:
+                                raise _ChapterContentError("The chapter file is larger than allowed.")
+                            part_file.write(block)
+                            if total:
+                                step, fraction = have * 100 // total, have / total
+                                label = "Downloading\u2026 %d%%" % step
+                            else:
+                                step, fraction = have // 102400, None
+                                label = "Downloading\u2026 %.1f MB" % (have / 1048576)
+                            if step != shown:
+                                shown = step
+                                Clock.schedule_once(
+                                    lambda _dt, text=label, part=fraction:
+                                    card.set_progress(text, part))
+                    if status != 206:
+                        if not total or os.path.getsize(partial_path) >= total:
+                            break
+                        stalls += 1
+                        if stalls > max_stalls:
+                            raise ConnectionError("The download was interrupted.")
+                        time.sleep(1.5)
+                        continue
+                    if os.path.getsize(partial_path) <= before:
+                        stalls += 1
+                        if stalls > max_stalls:
+                            raise ConnectionError("The download keeps being interrupted.")
+                        time.sleep(1.5)
+                    else:
+                        stalls = 0
+            except _ChapterContentError:
+                raise
+            except urllib.error.HTTPError as error:
+                if error.code == 416:
+                    break
+                stalls += 1
+                if stalls > max_stalls:
+                    raise
+                time.sleep(1.5 * min(stalls, 4))
+            except (urllib.error.URLError, ConnectionError, ssl.SSLError,
+                    OSError, http.client.IncompleteRead):
+                stalls += 1
+                if stalls > max_stalls:
+                    raise
+                time.sleep(1.5 * min(stalls, 4))
+        if total and os.path.getsize(partial_path) != total:
+            raise ConnectionError("The download was interrupted.")
+        if expected_sha256:
+            digest = hashlib.sha256()
+            with open(partial_path, "rb") as whole:
+                for chunk in iter(lambda: whole.read(1 << 16), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected_sha256:
+                raise _ChapterContentError(
+                    "The downloaded chapter does not match the app's catalog. "
+                    "Please update the app.")
+
     def _set_chapter_download_controls(self):
         for chapter_card in self._chapter_cards:
             chapter_card.action_button.disabled = (
-                self._chapter_download_in_progress
-                or not callable(chapter_card._action_callback)
+                not callable(chapter_card._action_callback)
+                or (self._chapter_download_in_progress
+                    and chapter_card.action_button.text != "Open")
             )
 
-    def _finish_chapter_download(self, chapter_title, destination, card, error):
+    def _finish_chapter_download(self, chapter_title, destination, card, error, url=""):
         self._chapter_download_in_progress = False
         if error:
-            url, _configured_path = self._chapter_download_spec(chapter_title)
             card.set_action(
                 "Download",
                 lambda: self._begin_chapter_download(
@@ -7587,7 +8957,7 @@ class ChapterScreen(Screen):
                 )
             )
             self._set_chapter_download_controls()
-            open_alert_popup("Download failed", error)
+            open_alert_popup("Download failed", f"{display_chapter_title(chapter_title)}\n\n{error}")
             return
 
         card.chapter_source = destination
@@ -7897,12 +9267,28 @@ class AnnotationLayer(Widget):
         self.on_history_change = None
         self.on_text_selected = None
         self.on_text_deselected = None
+        self.on_empty_tap = None        # a plain tap on the page while a pen tool is armed
+        self._text_handle = None        # which handle of the selected text box is being dragged
+        self._text_handle_start = None
+        self._tool_touch_start = None
         self.page_bounds_getter = None
         self.bind(pos=self._redraw, size=self._redraw)
 
+    REFERENCE_PAGE_WIDTH = 400.0
+
+    def content_scale(self):
+        """Screen pixels per annotation unit.
+
+        Pen widths and text sizes are stored for a page 400 units wide, so a
+        note keeps the same size *on the page* on every screen: a phone's
+        dense screen no longer shrinks it to a hairline or to tiny letters.
+        """
+        return max(0.25, self._frame()[2] / self.REFERENCE_PAGE_WIDTH)
+
     def _live_width(self):
-        """Pen width in pixels. The old highlight tool multiplied by 6; the
-        Canva draw bar sets ``highlight_scale`` to 1 and passes real sizes."""
+        """Pen width in annotation units (see content_scale). The old
+        highlight tool multiplied by 6; the Canva draw bar sets
+        ``highlight_scale`` to 1 and passes real sizes."""
         return self.active_width if self.mode == 'draw' else self.active_width * self.highlight_scale
 
     def set_mode(self, mode, color=None, width=None):
@@ -7966,7 +9352,7 @@ class AnnotationLayer(Widget):
             if self.mode is not None:
                 left, bottom, right, top = self._page_bounds()
                 Color(*CANVA_PURPLE)
-                Line(rectangle=(left, bottom, right - left, top - bottom), width=1.15)
+                Line(rectangle=(left, bottom, right - left, top - bottom), width=dp(1.15))
             for stroke in self.strokes:
                 Color(*stroke.get("color", (0, 0, 0, 1)))
                 if stroke.get("kind") == "text":
@@ -7974,7 +9360,8 @@ class AnnotationLayer(Widget):
                 else:
                     points = self._to_widget_points(stroke.get("points", []))
                     if len(points) >= 4:
-                        Line(points=points, width=stroke.get("width", 3), cap='round', joint='round')
+                        Line(points=points, width=stroke.get("width", 3) * self.content_scale(),
+                             cap='round', joint='round')
             if (
                 self.mode == 'text'
                 and self._selected_text_index is not None
@@ -8001,7 +9388,7 @@ class AnnotationLayer(Widget):
                         for point in (*corners, corners[0])
                         for coordinate in point
                     ]
-                    Line(points=selection_points, width=1.6)
+                    Line(points=selection_points, width=dp(1.6))
                     handles = [
                         *corners,
                         (
@@ -8015,42 +9402,41 @@ class AnnotationLayer(Widget):
                     ]
                     Color(0.72, 0.73, 0.77, 1)
                     for handle_x, handle_y in handles:
-                        Ellipse(pos=(handle_x - 7, handle_y - 7), size=(14, 14))
+                        Ellipse(pos=(handle_x - dp(7), handle_y - dp(7)), size=(dp(14), dp(14)))
                     Color(1, 1, 1, 1)
                     for handle_x, handle_y in handles:
-                        Ellipse(pos=(handle_x - 5.5, handle_y - 5.5), size=(11, 11))
+                        Ellipse(pos=(handle_x - dp(5.5), handle_y - dp(5.5)), size=(dp(11), dp(11)))
 
                     bottom_center = (
                         (corners[2][0] + corners[3][0]) / 2,
                         (corners[2][1] + corners[3][1]) / 2,
                     )
-                    rotate_center = (bottom_center[0], bottom_center[1] - 58)
+                    rotate_center = (bottom_center[0], bottom_center[1] - dp(58))
                     Color(0.72, 0.73, 0.77, 1)
                     Ellipse(
-                        pos=(rotate_center[0] - 14, rotate_center[1] - 14),
-                        size=(28, 28),
+                        pos=(rotate_center[0] - dp(14), rotate_center[1] - dp(14)),
+                        size=(dp(28), dp(28)),
                     )
                     Color(1, 1, 1, 1)
                     Ellipse(
-                        pos=(rotate_center[0] - 12, rotate_center[1] - 12),
-                        size=(24, 24),
+                        pos=(rotate_center[0] - dp(12), rotate_center[1] - dp(12)),
+                        size=(dp(24), dp(24)),
                     )
-                    rotate_label = CoreLabel(
-                        text="\u21bb", font_size=18, color=(0.25, 0.25, 0.28, 1),
-                    )
-                    rotate_label.refresh()
-                    Rectangle(
-                        texture=rotate_label.texture,
-                        pos=(
-                            rotate_center[0] - rotate_label.texture.size[0] / 2,
-                            rotate_center[1] - rotate_label.texture.size[1] / 2,
-                        ),
-                        size=rotate_label.texture.size,
-                    )
+                    # Circular arrow, drawn with lines so it shows on every phone.
+                    Color(0.25, 0.25, 0.28, 1)
+                    icon_r = dp(6.5)
+                    Line(circle=(rotate_center[0], rotate_center[1], icon_r, 40, 330),
+                         width=dp(1.2), cap='round')
+                    tip_angle = math.radians(330)
+                    tip_x = rotate_center[0] + icon_r * math.sin(tip_angle)
+                    tip_y = rotate_center[1] + icon_r * math.cos(tip_angle)
+                    Line(points=[tip_x - dp(4.6), tip_y + dp(0.6), tip_x, tip_y,
+                                 tip_x - dp(0.6), tip_y - dp(4.6)],
+                         width=dp(1.2), cap='round', joint='round')
 
                     right_top_x, right_top_y = corners[1]
                     if selected.get("comment"):
-                        Ellipse(pos=(right_top_x - 4, right_top_y - 4), size=(10, 10))
+                        Ellipse(pos=(right_top_x - dp(4), right_top_y - dp(4)), size=(dp(10), dp(10)))
 
     @staticmethod
     def _rotate_point(point, origin, angle):
@@ -8103,7 +9489,7 @@ class AnnotationLayer(Widget):
             markup = f"[s]{markup}[/s]"
         return CoreLabel(
             text=markup,
-            font_size=stroke.get("font_size", 22),
+            font_size=stroke.get("font_size", 22) * self.content_scale(),
             font_name=resolve_text_font(stroke.get("font_family", "Sans")),
             markup=True,
             halign=stroke.get("alignment", "left"),
@@ -8115,7 +9501,7 @@ class AnnotationLayer(Widget):
         label = self._create_text_label(stroke)
         label.refresh()
         width, height = label.texture.size
-        return max(40, width), max(24, height)
+        return max(dp(40), width), max(dp(24), height)
 
     # Annotations are stored relative to the *page* (0-1 across the page
     # image), not to the stage. Showing or hiding a toolbar therefore never
@@ -8205,8 +9591,11 @@ class AnnotationLayer(Widget):
         stroke.update(copy.deepcopy(style))
         stroke["page_rel"] = True
         text_width, text_height = self._text_dimensions(stroke)
+        # Upper part of the page: on a phone the keyboard opens straight away
+        # and covers the lower half of the screen.
         x, y = self._clamp_to_page(
-            (left + right - text_width) / 2, (bottom + top + text_height) / 2
+            (left + right - text_width) / 2,
+            bottom + (top - bottom) * 0.72 + text_height / 2,
         )
         stroke["pos"] = list(self._to_norm(x, y))
         self._record_undo()
@@ -8339,11 +9728,12 @@ class AnnotationLayer(Widget):
             self.on_change()
 
     def _erase_at(self, x, y):
-        eraser_radius = max(4, self.active_width / 2)
+        scale = self.content_scale()
+        eraser_radius = max(dp(4), self.active_width * scale / 2)
         remaining = []
         removed = False
         for stroke in self.strokes:
-            stroke_radius = eraser_radius + max(0, stroke.get("width", 0)) / 2
+            stroke_radius = eraser_radius + max(0, stroke.get("width", 0)) * scale / 2
             if self._stroke_near_point(stroke, x, y, stroke_radius):
                 removed = True
             else:
@@ -8397,32 +9787,32 @@ class AnnotationLayer(Widget):
                 and self._selected_text_index < len(self.strokes)
             ):
                 selected = self.strokes[self._selected_text_index]
-                if selected.get("kind") == "text":
-                    left, top = self._to_widget_point(selected["pos"])
-                    text_width, text_height = self._text_dimensions(selected)
-                    handle = self._rotate_point(
-                        (left + text_width, top - text_height),
-                        (left + text_width / 2, top - text_height / 2),
-                        selected.get("rotation", 0),
-                    )
-                    handle_x, handle_y = handle
-                    if (
-                        not selected.get("locked", False)
-                        and math.hypot(touch.x - handle_x, touch.y - handle_y) <= 14
-                    ):
+                if selected.get("kind") == "text" and not selected.get("locked", False):
+                    grabbed = self._text_handle_at(selected, touch.x, touch.y)
+                    if grabbed is not None:
+                        left, top = self._to_widget_point(selected["pos"])
+                        text_width, text_height = self._text_dimensions(selected)
+                        center = (left + text_width / 2, top - text_height / 2)
+                        self._text_handle = grabbed
+                        self._text_handle_start = {
+                            "touch": touch.pos, "left": left, "top": top,
+                            "width": text_width, "height": text_height, "center": center,
+                            "font_size": selected.get("font_size", 22),
+                            "rotation": selected.get("rotation", 0),
+                            "distance": max(1.0, math.hypot(touch.x - center[0], touch.y - center[1])),
+                            "angle": math.atan2(touch.y - center[1], touch.x - center[0]),
+                        }
                         self._moving_text_index = self._selected_text_index
                         self._text_drag_snapshot = copy.deepcopy(self.strokes)
                         self._text_drag_changed = False
                         self._resizing_text = True
-                        self._text_resize_start_y = touch.y
-                        self._text_resize_font_size = selected.get("font_size", 22)
                         touch.grab(self)
                         return True
             for index in range(len(self.strokes) - 1, -1, -1):
                 stroke = self.strokes[index]
                 if (
                     stroke.get("kind") == "text"
-                    and self._stroke_near_point(stroke, touch.x, touch.y, 0)
+                    and self._stroke_near_point(stroke, touch.x, touch.y, dp(6))
                 ):
                     self._selected_text_index = index
                     self._moving_text_index = index
@@ -8442,22 +9832,93 @@ class AnnotationLayer(Widget):
             return True
         if self.mode in ('draw', 'highlight', 'erase'):
             touch.grab(self)
+            self._tool_touch_start = touch.pos
             self._erase_changed = False
             if self.mode == 'erase':
                 self._erase_snapshot = copy.deepcopy(self.strokes)
                 self._erase_at(touch.x, touch.y)
                 return True
-            stroke_width = self._live_width()
+            stroke_width = self._live_width() * self.content_scale()
             self._live_padding = stroke_width / 2
             self._live_points = list(
                 self._clamp_to_page(touch.x, touch.y, self._live_padding)
             )
-            width = self._live_width()
             with self.canvas:
                 Color(*self.active_color)
-                self._live_line = Line(points=self._live_points, width=width, cap='round', joint='round')
+                self._live_line = Line(points=self._live_points, width=stroke_width,
+                                       cap='round', joint='round')
             return True
         return False
+
+    # ---- handles of the selected text box --------------------------------
+    # Corners: drag away from / towards the middle to make the text bigger or
+    # smaller (the opposite corner stays put). Side handles: make the box
+    # narrower or wider, so the text wraps. Round arrow underneath: rotate.
+
+    def _text_handle_at(self, stroke, x, y):
+        left, top = self._to_widget_point(stroke["pos"])
+        width, height = self._text_dimensions(stroke)
+        center = (left + width / 2, top - height / 2)
+        rotation = stroke.get("rotation", 0)
+        spots = [
+            (("corner", 0.0, 0.0), (left, top)),
+            (("corner", 1.0, 0.0), (left + width, top)),
+            (("corner", 1.0, 1.0), (left + width, top - height)),
+            (("corner", 0.0, 1.0), (left, top - height)),
+            (("side", 0.0), (left, top - height / 2)),
+            (("side", 1.0), (left + width, top - height / 2)),
+        ]
+        best, best_distance = None, dp(22)
+        for name, point in spots:
+            px, py = self._rotate_point(point, center, rotation)
+            distance = math.hypot(x - px, y - py)
+            if distance <= best_distance:
+                best, best_distance = name, distance
+        bottom_x, bottom_y = self._rotate_point((left + width / 2, top - height), center, rotation)
+        if math.hypot(x - bottom_x, y - (bottom_y - dp(58))) <= dp(22):
+            best = ("rotate",)
+        return best
+
+    def _drag_text_handle(self, stroke, touch):
+        """Apply a handle drag. Returns True when the text box changed."""
+        handle, start = self._text_handle, self._text_handle_start
+        if handle is None or start is None:
+            return False
+        center = start["center"]
+        if handle[0] == "rotate":
+            angle = math.atan2(touch.y - center[1], touch.x - center[0])
+            rotation = (start["rotation"] + math.degrees(angle - start["angle"])) % 360
+            rotation = round(rotation)
+            if rotation > 180:
+                rotation -= 360
+            if abs(rotation) < 4:
+                rotation = 0                       # snaps back to straight
+            if stroke.get("rotation", 0) == rotation:
+                return False
+            stroke["rotation"] = rotation
+            return True
+        before = (stroke.get("font_size"), stroke.get("wrap_width"), list(stroke["pos"]))
+        if handle[0] == "corner":
+            distance = math.hypot(touch.x - center[0], touch.y - center[1])
+            stroke["font_size"] = int(max(MIN_FONT_SIZE, min(
+                MAX_FONT_SIZE, round(start["font_size"] * distance / start["distance"]))))
+            keep_x, keep_y = 1.0 - handle[1], 1.0 - handle[2]     # the opposite corner
+        else:
+            frame_width = self._frame()[2]
+            moved = touch.x - start["touch"][0]
+            wanted = start["width"] + (moved if handle[1] else -moved)
+            stroke["wrap_width"] = round(max(MIN_WRAP_WIDTH, min(
+                MAX_WRAP_WIDTH, wanted / frame_width)), 2)
+            keep_x, keep_y = 1.0 - handle[1], 0.0
+        width, height = self._text_dimensions(stroke)
+        anchor_x = start["left"] + start["width"] * keep_x
+        anchor_y = start["top"] - start["height"] * keep_y
+        left, top = anchor_x - width * keep_x, anchor_y + height * keep_y
+        page_left, page_bottom, page_right, page_top = self._page_bounds()
+        left = max(page_left, min(left, max(page_left, page_right - width)))
+        top = min(page_top, max(top, min(page_top, page_bottom + height)))
+        stroke["pos"] = list(self._to_norm(left, top))
+        return before != (stroke.get("font_size"), stroke.get("wrap_width"), list(stroke["pos"]))
 
     def on_touch_move(self, touch):
         if touch.grab_current is not self:
@@ -8467,15 +9928,7 @@ class AnnotationLayer(Widget):
                 return True
             stroke = self.strokes[self._moving_text_index]
             if self._resizing_text:
-                font_size = max(
-                    8,
-                    min(
-                        96,
-                        round(self._text_resize_font_size + (self._text_resize_start_y - touch.y) / 2),
-                    ),
-                )
-                if stroke["font_size"] != font_size:
-                    stroke["font_size"] = font_size
+                if self._drag_text_handle(stroke, touch):
                     self._text_drag_changed = True
                     self._redraw()
                 return True
@@ -8528,17 +9981,36 @@ class AnnotationLayer(Widget):
             self._text_drag_snapshot = None
             self._text_drag_changed = False
             self._resizing_text = False
+            self._text_handle = None
+            self._text_handle_start = None
             self._text_resize_start_y = None
             self._text_resize_font_size = None
             self._locked_text_selection = False
             return True
+        start, self._tool_touch_start = self._tool_touch_start, None
+        tapped = (
+            start is not None
+            and math.hypot(touch.x - start[0], touch.y - start[1]) < dp(10)
+        )
         if self.mode == 'erase':
             if self._erase_changed:
                 self._record_undo(self._erase_snapshot)
                 if self.on_change:
                     self.on_change()
+            elif tapped and self.on_empty_tap:
+                self._erase_snapshot = None
+                self.on_empty_tap()         # tapped where there was nothing to erase
+                return True
             self._erase_changed = False
             self._erase_snapshot = None
+            return True
+        if tapped and self.on_empty_tap:
+            # A tap, not a stroke: put the tool away instead of leaving a dot.
+            self._live_line = None
+            self._live_points = []
+            self._live_padding = 0
+            self._redraw()
+            self.on_empty_tap()
             return True
         if self._live_line is not None and len(self._live_points) >= 4:
             width = self._live_width()
@@ -8591,6 +10063,14 @@ class PinchZoomStage(StencilView, FloatLayout):
             touch.grab(self)
             return True
         if self.reader_screen.annotation.mode in ('draw', 'highlight', 'erase', 'text'):
+            toolbar = getattr(self.reader_screen, "text_context_toolbar", None)
+            if (
+                toolbar is not None and toolbar.parent is not None
+                and toolbar.opacity > 0 and not toolbar.disabled
+                and toolbar.collide_point(*touch.pos)
+            ):
+                toolbar.on_touch_down(touch)
+                return True                 # never falls through to the page
             return self.reader_screen.annotation.on_touch_down(touch)
         self._touch_points[touch.uid] = touch.pos
         if len(self._touch_points) == 1:
@@ -8639,9 +10119,9 @@ class PinchZoomStage(StencilView, FloatLayout):
             dy = end_pos[1] - self._swipe_start[1]
             if self.reader_screen.live_scale > 1.001:
                 pass  # dragging pans the zoomed page; it never turns it
-            elif abs(dx) > 60 and abs(dx) > abs(dy) * 1.5:
+            elif abs(dx) > dp(60) and abs(dx) > abs(dy) * 1.5:
                 self.reader_screen.turn_page(1 if dx < 0 else -1)
-            elif abs(dx) < 12 and abs(dy) < 12:
+            elif abs(dx) < dp(12) and abs(dy) < dp(12):
                 self.reader_screen.select_text_at(end_pos)
         if not self._touch_points:
             self._swipe_start = None
@@ -8649,16 +10129,22 @@ class PinchZoomStage(StencilView, FloatLayout):
         return True
 
 
-PAGE_DOTS_H = 26
+PAGE_DOTS_H = dp(26)
 
 
 class PageDotsPill(Widget):
-    """Canva-style page indicator: a small pill of dots, current one long."""
-    MAX_DOTS = 4
+    """A small pill of three dots that shows roughly where you are in the
+    chapter (start / middle / end), with the active one drawn as a longer pill.
+    Press it and drag left or right to flip through pages quickly: the finger
+    maps across the whole bottom bar, so a short drag turns many pages.
+    """
+    DOTS = 3
 
     def __init__(self, **kwargs):
-        super().__init__(size_hint=(None, None), size=(76, 20), **kwargs)
+        super().__init__(size_hint=(None, None), size=(dp(76), dp(20)), **kwargs)
         self._index, self._count = 0, 0
+        self.on_scrub = None          # callback(page_index) set by the reader
+        self._scrubbing = False
         self.bind(pos=lambda *_: self._draw(), size=lambda *_: self._draw())
 
     def update(self, index, count):
@@ -8666,20 +10152,58 @@ class PageDotsPill(Widget):
         self.opacity = 1 if count > 1 else 0
         self._draw()
 
+    def _active_dot(self):
+        """Which of the three dots lights up for the current page."""
+        if self._count < 2:
+            return 0
+        frac = self._index / (self._count - 1)
+        return int(round(frac * (self.DOTS - 1)))
+
+    # ---- drag-to-scrub -------------------------------------------------
+    def _grab_area(self, touch):
+        """A generous hit area around the pill, so it is easy to grab."""
+        pad = dp(18)
+        return (self.x - pad <= touch.x <= self.right + pad
+                and self.y - pad <= touch.y <= self.top + pad)
+
+    def on_touch_down(self, touch):
+        if self._count > 1 and self.on_scrub and self._grab_area(touch):
+            touch.grab(self)
+            self._scrubbing = True
+            self._scrub(touch)
+            return True
+        return super().on_touch_down(touch)
+
+    def on_touch_move(self, touch):
+        if touch.grab_current is self:
+            self._scrub(touch)
+            return True
+        return super().on_touch_move(touch)
+
+    def on_touch_up(self, touch):
+        if touch.grab_current is self:
+            touch.ungrab(self)
+            self._scrubbing = False
+            return True
+        return super().on_touch_up(touch)
+
+    def _scrub(self, touch):
+        """Map the finger across the full bottom bar to a page."""
+        track = self.parent
+        if track is None or self._count < 2 or not self.on_scrub:
+            return
+        width = track.width or 1
+        frac = (touch.x - track.x) / width
+        frac = max(0.0, min(1.0, frac))
+        self.on_scrub(int(round(frac * (self._count - 1))))
+
     def _draw(self):
         self.canvas.clear()
-        n = min(self.MAX_DOTS, self._count)
-        if n < 2:
+        if self._count < 2:
             return
-        # Window of dots follows the current page.
-        pos = min(n - 1, max(0, self._index if self._index < n - 1 else n - 1))
-        if self._index == 0:
-            pos = 0
-        elif self._index >= self._count - 1:
-            pos = n - 1
-        else:
-            pos = min(n - 2, max(1, self._index))
-        small, big, gap, pad = 7, 20, 7, 12
+        n = self.DOTS
+        active = self._active_dot()
+        small, big, gap, pad = dp(7), dp(20), dp(7), dp(12)
         total = pad * 2 + (n - 1) * small + big + (n - 1) * gap
         self.width = total
         with self.canvas:
@@ -8688,7 +10212,7 @@ class PageDotsPill(Widget):
             x = self.x + pad
             cy = self.center_y - small / 2
             for i in range(n):
-                if i == pos:
+                if i == active:
                     Color(0.45, 0.47, 0.53, 1)
                     RoundedRectangle(pos=(x, cy), size=(big, small), radius=[small / 2])
                     x += big + gap
@@ -8706,7 +10230,7 @@ class ReaderScreen(Screen):
     offers to open the file in the system PDF viewer instead of crashing.
     """
 
-    READER_BUTTON_WIDTH = 40
+    READER_BUTTON_WIDTH = dp(40)
     READER_ICON_SCALE = 0.55
 
     def __init__(self, **kwargs):
@@ -8716,6 +10240,11 @@ class ReaderScreen(Screen):
         self.pdf_path = ""
         self.page_paths = []
         self.doc = None
+        self._doc_lock = threading.RLock()   # guards self.doc against the prefetch thread
+        self._doc_token = 0                  # changes whenever another document is opened
+        self._prefetch_queue = None
+        self._warm_event = None
+        self._warmed_pages = set()
         self.page_count = 0
         self.page_index = 0
         self.live_scale = 1.0
@@ -8731,7 +10260,7 @@ class ReaderScreen(Screen):
         self.draw_color = DRAW_COLORS[0][1]
         self.highlight_width = 3
 
-        self.root_layout = BoxLayout(orientation='vertical', padding=0, spacing=4)
+        self.root_layout = BoxLayout(orientation='vertical', padding=0, spacing=dp(4))
         with self.root_layout.canvas.before:
             Color(*PAGE_BG)
             self.bg = RoundedRectangle(pos=self.root_layout.pos, size=self.root_layout.size)
@@ -8742,14 +10271,14 @@ class ReaderScreen(Screen):
 
         # Keep the controls at their original left, center, and right positions,
         # with each control's visual center aligned on the same row.
-        top_bar = BoxLayout(orientation='horizontal', size_hint_y=None, height=52)
+        top_bar = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(52))
 
-        self.back_btn = RoundedBackButton(size_hint=(None, None), width=42, height=42)
+        self.back_btn = RoundedBackButton(size_hint=(None, None), width=dp(42), height=dp(42))
         self.back_btn.bind(on_release=self._go_back)
 
         left_controls = BoxLayout(
-            orientation='horizontal', size_hint=(None, 1), spacing=12,
-            width=42
+            orientation='horizontal', size_hint=(None, 1), spacing=dp(12),
+            width=dp(42)
         )
         left_controls.add_widget(self.back_btn)
         left_placeholder = AnchorLayout(anchor_x='left', anchor_y='center', size_hint_x=1)
@@ -8768,7 +10297,7 @@ class ReaderScreen(Screen):
         self.right_cluster = AnchorLayout(anchor_x='right', anchor_y='center', size_hint_x=1)
         self.fullscreen_btn = IconButton(
             'fullscreen', icon_scale=self.READER_ICON_SCALE,
-            size_hint=(None, None), size=(42, 42)
+            size_hint=(None, None), size=(dp(42), dp(42))
         )
         self.fullscreen_btn.bind(on_release=self._toggle_fullscreen)
 
@@ -8781,17 +10310,17 @@ class ReaderScreen(Screen):
         # ---- breadcrumb ------------------------------------------------
         self.title_label = Label(
             text="Reader", font_size='18sp', bold=True, halign='center', valign='middle',
-            size_hint_y=None, height=22, shorten=True, shorten_from='right'
+            size_hint_y=None, height=dp(22), shorten=True, shorten_from='right'
         )
         self.title_label.bind(size=self.title_label.setter('text_size'))
         self.root_layout.add_widget(self.title_label)
 
         # ---- centered reader toolbar -----------------------------------
-        tool_bar = AnchorLayout(size_hint_y=None, height=44)
+        tool_bar = AnchorLayout(size_hint_y=None, height=dp(44))
         tool_controls = BoxLayout(
             orientation='horizontal', size_hint=(None, 1),
-            width=4 * self.READER_BUTTON_WIDTH + 2 * 40 + 6 * 8,
-            spacing=8
+            width=4 * self.READER_BUTTON_WIDTH + dp(2 * 40 + 6 * 8),
+            spacing=dp(8)
         )
         self.tool_controls = tool_controls
         tool_bar.add_widget(tool_controls)
@@ -8819,7 +10348,7 @@ class ReaderScreen(Screen):
 
         self.undo_btn = HistoryButton(
             'undo', text="",
-            size_hint=(None, 1), width=40,
+            size_hint=(None, 1), width=dp(40),
             background_normal='', background_color=BUTTON_BG, color=TEXT_PRIMARY,
             font_size='11sp', opacity=0.35, disabled=True
         )
@@ -8828,7 +10357,7 @@ class ReaderScreen(Screen):
 
         self.redo_btn = HistoryButton(
             'redo', text="",
-            size_hint=(None, 1), width=40,
+            size_hint=(None, 1), width=dp(40),
             background_normal='', background_color=BUTTON_BG, color=TEXT_PRIMARY,
             font_size='11sp', opacity=0.35, disabled=True
         )
@@ -8837,7 +10366,7 @@ class ReaderScreen(Screen):
 
         self.bookmark_btn = IconButton(
             'bookmark', icon_scale=self.READER_ICON_SCALE,
-            size_hint=(None, None), size=(36, 42),
+            size_hint=(None, None), size=(dp(36), dp(42)),
         )
         self.bookmark_btn.bind(on_release=lambda *_: self._add_bookmark())
 
@@ -8864,6 +10393,7 @@ class ReaderScreen(Screen):
         )
         self.bottom_bar = bottom_bar
         self.page_dots = PageDotsPill()
+        self.page_dots.on_scrub = self.scrub_to_page
         bottom_bar.add_widget(self.page_dots)
         self.root_layout.add_widget(bottom_bar)
 
@@ -8871,7 +10401,7 @@ class ReaderScreen(Screen):
         self.page_area = AnchorLayout(anchor_x='center', anchor_y='center')
         with self.page_area.canvas.before:
             Color(*PAGE_BG)
-            self.page_bg = RoundedRectangle(pos=self.page_area.pos, size=self.page_area.size, radius=[14])
+            self.page_bg = RoundedRectangle(pos=self.page_area.pos, size=self.page_area.size, radius=[dp(14)])
         self.page_area.bind(
             pos=lambda inst, val: setattr(self.page_bg, 'pos', val),
             size=lambda inst, val: setattr(self.page_bg, 'size', val)
@@ -8891,6 +10421,7 @@ class ReaderScreen(Screen):
         self.annotation = AnnotationLayer(size_hint=(1, 1))
         self.annotation.on_text_selected = self._open_selected_text_options
         self.annotation.on_text_deselected = self._finish_text_editing
+        self.annotation.on_empty_tap = self._leave_tools
         self.annotation.on_change = self._on_annotations_changed
         self.annotation.on_history_change = self._update_history_controls
         self.annotation.page_bounds_getter = self._visible_page_bounds
@@ -8919,8 +10450,8 @@ class ReaderScreen(Screen):
 
         # ---- left chapter sidebar (added/removed on demand, overlays root) -
         self.sidebar_panel = BoxLayout(
-            orientation='vertical', size_hint=(None, 1), width=250,
-            pos_hint={'x': 0, 'y': 0}, padding=[10, 10, 10, 10], spacing=8
+            orientation='vertical', size_hint=(None, 1), width=dp(250),
+            pos_hint={'x': 0, 'y': 0}, padding=[dp(10), dp(10), dp(10), dp(10)], spacing=dp(8)
         )
         with self.sidebar_panel.canvas.before:
             Color(*SIDEBAR_BG)
@@ -8930,10 +10461,10 @@ class ReaderScreen(Screen):
             size=lambda inst, val: setattr(self._sidebar_bg, 'size', val)
         )
 
-        sidebar_header = BoxLayout(size_hint_y=None, height=40)
+        sidebar_header = BoxLayout(size_hint_y=None, height=dp(40))
         sidebar_header.add_widget(Label(text="PDF", bold=True, color=TEXT_PRIMARY, font_size='17sp'))
         close_sidebar_btn = TTButton(
-            text="\u2715", size_hint=(None, 1), width=36, background_normal='',
+            text="\u2715", size_hint=(None, 1), width=dp(36), background_normal='',
             background_color=BUTTON_BG, color=TEXT_PRIMARY, bold=True
         )
         close_sidebar_btn.bind(on_release=lambda *_: self._close_sidebar())
@@ -8941,7 +10472,7 @@ class ReaderScreen(Screen):
         self.sidebar_panel.add_widget(sidebar_header)
 
         sidebar_scroll = ScrollView()
-        self.sidebar_list = BoxLayout(orientation='vertical', size_hint_y=None, spacing=4)
+        self.sidebar_list = BoxLayout(orientation='vertical', size_hint_y=None, spacing=dp(4))
         self.sidebar_list.bind(minimum_height=self.sidebar_list.setter('height'))
         sidebar_scroll.add_widget(self.sidebar_list)
         self.sidebar_panel.add_widget(sidebar_scroll)
@@ -8958,22 +10489,22 @@ class ReaderScreen(Screen):
         with an icon + caption for every tool (scrolls sideways on small phones).
         The same widgets and callbacks are reused, so every feature keeps working.
         """
-        self._toolbar_h = 74
+        self._toolbar_h = dp(74)
         self.root_layout.clear_widgets()
         self.root_layout.spacing = 0
         self.tool_controls.clear_widgets()
         self.right_cluster.clear_widgets()
 
         # ---- gradient top bar: back | title | home + fullscreen -------------
-        header = BoxLayout(orientation='horizontal', size_hint_y=None, height=58,
-                           padding=[8, 0, 8, 0], spacing=6)
+        header = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(58),
+                           padding=[dp(8), 0, dp(8), 0], spacing=dp(6))
         add_gradient_background(header, radius=0)
         header.skip_theme = True          # keep white icons on the gradient
 
         back = RoundedBackButton()
         self.back_btn = back
         back.bind(on_release=self._go_back)
-        back_wrap = AnchorLayout(size_hint=(None, 1), width=46)
+        back_wrap = AnchorLayout(size_hint=(None, 1), width=dp(46))
         back_wrap.add_widget(back)
         header.add_widget(back_wrap)
 
@@ -8986,28 +10517,28 @@ class ReaderScreen(Screen):
         # editing controls, and no longer take up space in the bottom dock.
         for history_button in (self.undo_btn, self.redo_btn):
             history_button.size_hint = (None, None)
-            history_button.size = (36, 42)
+            history_button.size = (dp(36), dp(42))
             history_button.background_normal = ''
             history_button.background_down = ''
             history_button.background_color = (0, 0, 0, 0)
             history_button.color = (1, 1, 1, 1)
             history_button.opacity = 0.35 if history_button.disabled else 1
-            history_wrap = AnchorLayout(size_hint=(None, 1), width=36)
+            history_wrap = AnchorLayout(size_hint=(None, 1), width=dp(36))
             history_wrap.add_widget(history_button)
             header.add_widget(history_wrap)
 
         self.bookmark_btn.size_hint = (None, None)
-        self.bookmark_btn.size = (36, 42)
+        self.bookmark_btn.size = (dp(36), dp(42))
         self.bookmark_btn.background_color = (0, 0, 0, 0)
-        bookmark_wrap = AnchorLayout(size_hint=(None, 1), width=40)
+        bookmark_wrap = AnchorLayout(size_hint=(None, 1), width=dp(40))
         bookmark_wrap.add_widget(self.bookmark_btn)
         header.add_widget(bookmark_wrap)
 
         for btn in (self.home_btn, self.fullscreen_btn):
             btn.size_hint = (None, None)
-            btn.size = (42, 42)
+            btn.size = (dp(42), dp(42))
             btn.background_color = (0, 0, 0, 0)
-            wrap = AnchorLayout(size_hint=(None, 1), width=44)
+            wrap = AnchorLayout(size_hint=(None, 1), width=dp(44))
             wrap.add_widget(btn)
             header.add_widget(wrap)
         self.top_bar = header
@@ -9016,61 +10547,61 @@ class ReaderScreen(Screen):
         # ---- bottom Canva-style toolbar -------------------------------------
         bar = BoxLayout(
             size_hint_y=None, height=self._toolbar_h,
-            padding=(5, 1, 5, 3),
+            padding=(dp(5), dp(1), dp(5), dp(3)),
         )
         with bar.canvas.before:
             Color(*CARD_BG)
-            bar_bg = RoundedRectangle(pos=bar.pos, size=bar.size, radius=[18])
+            bar_bg = RoundedRectangle(pos=bar.pos, size=bar.size, radius=[dp(18)])
             Color(*BORDER_COLOR)
             bar_line = Line(
-                rounded_rectangle=(bar.x, bar.y, bar.width, bar.height, 18),
-                width=1,
+                rounded_rectangle=(bar.x, bar.y, bar.width, bar.height, dp(18)),
+                width=dp(1),
             )
 
         def sync_bar(*_):
             bar_bg.pos, bar_bg.size = bar.pos, bar.size
-            bar_line.rounded_rectangle = (bar.x, bar.y, bar.width, bar.height, 18)
+            bar_line.rounded_rectangle = (bar.x, bar.y, bar.width, bar.height, dp(18))
         bar.bind(pos=sync_bar, size=sync_bar)
 
         scroller = ScrollView(do_scroll_x=True, do_scroll_y=False, bar_width=0)
-        row = BoxLayout(size_hint_x=None, padding=[6, 0, 6, 0], spacing=2)
+        row = BoxLayout(size_hint_x=None, padding=[dp(6), 0, dp(6), 0], spacing=dp(2))
         row.bind(minimum_width=row.setter('width'))
 
-        def tool_cell(widget, caption, width=66):
+        def tool_cell(widget, caption, width=dp(72)):
+            """One tool: a purple pill with a white icon, and a caption below.
+            Every tool gets exactly the same pill; the tool in use turns teal
+            (see _update_tool_state)."""
             cell = BoxLayout(orientation='vertical', size_hint=(None, 1), width=width,
-                             padding=[0, 8, 0, 3], spacing=2)
+                             padding=[0, dp(8), 0, dp(3)], spacing=dp(2))
             holder = AnchorLayout()
             widget.size_hint = (None, None)
-            widget.size = (52, 38)
+            widget.size = (dp(52), dp(38))
+            widget.background_color = (0, 0, 0, 0)     # only the pill shows
+            widget.skip_theme = True                   # keep the icon white
+            with holder.canvas.before:
+                widget.pill_color = Color(*CANVA_PURPLE)
+                pill = RoundedRectangle(radius=[dp(19)])
+
+            def place_pill(*_):
+                pill.size = (dp(52), dp(38))
+                pill.pos = (holder.center_x - dp(26), holder.center_y - dp(19))
+            holder.bind(pos=place_pill, size=place_pill)
+            place_pill()
             holder.add_widget(widget)
             cell.add_widget(holder)
             cell.add_widget(Label(text=caption, font_size='11sp', color=TEXT_PRIMARY,
-                                  size_hint_y=None, height=16))
+                                  size_hint_y=None, height=dp(16)))
             row.add_widget(cell)
 
-        # Canva's mobile editor gives its main "Text" action a filled purple
-        # rounded button; Draw and Highlight stay as plain icons.
-        self.add_text_btn.background_color = (0, 0, 0, 0)
-        self.add_text_btn.skip_theme = True
-        tool_cell(self.add_text_btn, "Text", 72)
-        text_holder = row.children[0].children[-1]
-        with text_holder.canvas.before:
-            Color(*CANVA_PURPLE)
-            text_pill = RoundedRectangle(radius=[19])
-
-        def place_text_pill(*_):
-            text_pill.size = (52, 38)
-            text_pill.pos = (text_holder.center_x - 26, text_holder.center_y - 19)
-        text_holder.bind(pos=place_text_pill, size=place_text_pill)
-        place_text_pill()
-        tool_cell(self.draw_btn, "Draw", 72)
-        tool_cell(self.highlight_btn, "Highlight", 72)
+        tool_cell(self.add_text_btn, "Text")
+        tool_cell(self.draw_btn, "Draw")
+        tool_cell(self.highlight_btn, "Highlight")
         scroller.add_widget(row)
         bar.add_widget(scroller)
         self.tool_bar = bar
 
         # ---- page navigation row + page "canvas" -----------------------------
-        self.page_area.padding = [10, 8, 10, 4]
+        self.page_area.padding = [dp(10), dp(8), dp(10), dp(4)]
         self.root_layout.add_widget(header)
         self.root_layout.add_widget(self.page_area)
         self.root_layout.add_widget(self.bottom_bar)
@@ -9080,9 +10611,14 @@ class ReaderScreen(Screen):
 
     def on_pre_enter(self, *args):
         Window.bind(on_key_down=self._on_key_down)
+        if self._warm_event is None:
+            self._warm_event = Clock.schedule_interval(self._warm_pages, 0.4)
 
     def on_leave(self, *args):
         Window.unbind(on_key_down=self._on_key_down)
+        if self._warm_event is not None:
+            self._warm_event.cancel()
+            self._warm_event = None
         if self.draw_tool.is_active():
             self.draw_tool.close()
         if self.annotation.mode == 'text':
@@ -9107,13 +10643,78 @@ class ReaderScreen(Screen):
         return False
 
     def _close_document(self):
-        if self.doc is not None:
+        with self._doc_lock:                 # never while a page is being rendered
+            self._doc_token += 1
+            if self.doc is not None:
+                try:
+                    self.doc.close()
+                except Exception:
+                    Logger.debug("StudySphere: ignored error", exc_info=True)
+            self.doc = None
+
+    # ---- page rendering -------------------------------------------------
+    # The page on screen is rendered when needed; the pages next to it are
+    # rendered in the background straight afterwards, so turning the page
+    # only has to show a picture that is already there.
+
+    def _render_to_cache(self, index, cache_file):
+        """Render one page into the page cache. Call with _doc_lock held."""
+        partial = cache_file[:-4] + ".part.png"
+        pixmap = self.doc[index].get_pixmap(matrix=fitz.Matrix(1.6, 1.6), alpha=False)
+        pixmap.save(partial)
+        os.replace(partial, cache_file)      # never show a half-written page
+
+    def _prefetch_pages(self):
+        if self.doc is None or self.page_paths:
+            return
+        if self._prefetch_queue is None:
+            import queue
+            self._prefetch_queue = queue.Queue()
+            threading.Thread(target=self._prefetch_loop, daemon=True).start()
+        # Neighbours (for page turns) plus the first and last pages, so jumping
+        # to the start or end of the chapter with the scrubber is instant.
+        wanted = [self.page_index + 1, self.page_index - 1, self.page_index + 2,
+                  0, self.page_count - 1]
+        seen = set()
+        for index in wanted:
+            if 0 <= index < self.page_count and index not in seen:
+                seen.add(index)
+                self._prefetch_queue.put((self._doc_token, index))
+
+    def _warm_pages(self, _dt):
+        """Keep the pictures of the next and previous page loaded and ready,
+        so a page turn only has to slide them in. Runs a few times a second;
+        it does real work only once per page."""
+        if self.doc is None or self.page_paths:
+            return
+        for index in (self.page_index + 1, self.page_index - 1):
+            if not 0 <= index < self.page_count:
+                continue
+            path = page_cache_path(self.pdf_path, index, 1.0)
+            if not os.path.exists(path):
+                continue                      # still being rendered in the background
             try:
-                self.doc.close()
+                CoreImage(path).texture       # loads once; later calls keep it in memory
             except Exception:
-                Logger.debug("StudySphere: ignored error", exc_info=True)
-                pass
-        self.doc = None
+                Logger.debug("StudySphere: page warm-up failed", exc_info=True)
+            if path not in self._warmed_pages:
+                self._warmed_pages = {path} | set(list(self._warmed_pages)[-3:])
+                return                        # one new picture per tick keeps the screen smooth
+
+    def _prefetch_loop(self):
+        # Runs for the life of the app (it never returns, so the thread never
+        # has to be detached from Android's Java side).
+        while True:
+            token, index = self._prefetch_queue.get()
+            try:
+                with self._doc_lock:
+                    if token != self._doc_token or self.doc is None:
+                        continue
+                    cache_file = page_cache_path(self.pdf_path, index, 1.0)
+                    if not os.path.exists(cache_file):
+                        self._render_to_cache(index, cache_file)
+            except Exception:
+                Logger.debug("StudySphere: page prefetch failed", exc_info=True)
 
     # ------------------------------------------------------------- loading
 
@@ -9143,7 +10744,7 @@ class ReaderScreen(Screen):
         self.back_screen = back_screen
         self.page_index = max(0, int(start_page))
         title = self.book.get("title", "Textbook")
-        self.title_label.text = chapter_title or title
+        self.title_label.text = display_chapter_title(chapter_title or title)
         if not self.pdf_path and not self.page_paths:
             self._show_status(
                 "This book is not downloaded yet.\n\n"
@@ -9200,10 +10801,11 @@ class ReaderScreen(Screen):
         thumbnail_path = page_cache_path(self.pdf_path, index, 0.24)
         if not os.path.isfile(thumbnail_path):
             try:
-                pixmap = self.doc[index].get_pixmap(
-                    matrix=fitz.Matrix(0.38, 0.38), alpha=False,
-                )
-                pixmap.save(thumbnail_path)
+                with self._doc_lock:        # not while a page renders in the background
+                    pixmap = self.doc[index].get_pixmap(
+                        matrix=fitz.Matrix(0.38, 0.38), alpha=False,
+                    )
+                    pixmap.save(thumbnail_path)
             except Exception:
                 Logger.debug("StudySphere: ignored error", exc_info=True)
                 return ""
@@ -9236,15 +10838,14 @@ class ReaderScreen(Screen):
             zoom = 1.0
             cache_file = page_cache_path(self.pdf_path, self.page_index, zoom)
 
-            if not os.path.exists(cache_file):
-                try:
-                    page = self.doc[self.page_index]
-                    matrix = fitz.Matrix(zoom * 1.6, zoom * 1.6)
-                    pixmap = page.get_pixmap(matrix=matrix, alpha=False)
-                    pixmap.save(cache_file)
-                except Exception as error:
-                    self._show_status(f"Could not render page {self.page_index + 1}.\n\n{error}")
-                    return
+            try:
+                with self._doc_lock:
+                    if not os.path.exists(cache_file):
+                        self._render_to_cache(self.page_index, cache_file)
+            except Exception as error:
+                self._show_status(f"Could not render page {self.page_index + 1}.\n\n{error}")
+                return
+            self._prefetch_pages()
 
         if slide_direction:
             self.viewer.transition_to(cache_file, direction=slide_direction)
@@ -9258,7 +10859,7 @@ class ReaderScreen(Screen):
         self.annotation.set_mode(None)
         self._flush_annotation_save()
         self.annotation.load_strokes(load_page_annotations(
-            self.book.get("title", ""), self.class_num, self.subject_name, self.page_index
+            self._annotation_title(), self.class_num, self.subject_name, self.page_index
         ))
         self._update_toolbar_state()
 
@@ -9272,6 +10873,37 @@ class ReaderScreen(Screen):
             self._finish_text_editing()
         self.page_index = target
         self.render_page(slide_direction=1 if step > 0 else -1)
+
+    def scrub_to_page(self, index):
+        """Jump straight to a page while dragging the page-dots scrubber.
+
+        No slide animation, so flipping through the chapter stays fast and
+        smooth. Rendering is throttled so a quick drag does not queue up a
+        render for every page it passes over.
+        """
+        if self.doc is None and not self.page_paths:
+            return
+        index = max(0, min(int(index), self.page_count - 1))
+        if index == self.page_index:
+            return
+        now = time.monotonic()
+        last = getattr(self, "_last_scrub_time", 0.0)
+        if now - last < 0.05:
+            self._pending_scrub = index
+            Clock.unschedule(self._apply_pending_scrub)
+            Clock.schedule_once(self._apply_pending_scrub, 0.05)
+            return
+        self._last_scrub_time = now
+        if self.annotation.mode == 'text':
+            self._finish_text_editing()
+        self.page_index = index
+        self.render_page(slide_direction=0)
+
+    def _apply_pending_scrub(self, *_args):
+        index = getattr(self, "_pending_scrub", None)
+        if index is not None and index != self.page_index:
+            self._pending_scrub = None
+            self.scrub_to_page(index)
 
     def _go_back(self, *_args):
         if self.immersive:
@@ -9355,7 +10987,7 @@ class ReaderScreen(Screen):
 
         # Collapse (rather than just hide) the rows that surround the page,
         # so the page image actually grows to fill the freed-up space.
-        self.title_label.height = 0 if on else 22
+        self.title_label.height = 0 if on else dp(22)
         self.title_label.opacity = 0 if on else 1
         self.tool_bar.height = 0 if on else self._toolbar_h
         self.tool_bar.opacity = 0 if on else 1
@@ -9393,18 +11025,18 @@ class ReaderScreen(Screen):
         if not chapters:
             message = Label(
                 text="No chapter bookmarks in this book.", font_size='13sp', color=TEXT_MUTED,
-                size_hint_y=None, height=60, halign='center', valign='middle'
+                size_hint_y=None, height=dp(60), halign='center', valign='middle'
             )
             message.bind(size=message.setter('text_size'))
             self.sidebar_list.add_widget(message)
             return
         for title, page_number in chapters:
             btn = Button(
-                text=title, size_hint_y=None, height=44, background_normal='',
+                text=title, size_hint_y=None, height=dp(44), background_normal='',
                 background_color=CARD_BG, color=TEXT_PRIMARY, halign='left', valign='middle',
                 font_size='14sp'
             )
-            btn.bind(size=lambda inst, val: setattr(inst, 'text_size', (val[0] - 16, None)))
+            btn.bind(size=lambda inst, val: setattr(inst, 'text_size', (val[0] - dp(16), None)))
             btn.bind(on_release=lambda _b, p=page_number: self._jump_from_sidebar(p))
             self.sidebar_list.add_widget(btn)
 
@@ -9419,28 +11051,28 @@ class ReaderScreen(Screen):
         """Create Canva's floating horizontal swatch palette and custom picker."""
         has_size = base_colors is HIGHLIGHT_COLORS
         has_settings = base_colors is DRAW_COLORS
-        palette_width = len(base_colors) * 44 + 54 + (56 if has_size else 0) + (48 if has_settings else 0) + 18
+        palette_width = dp(len(base_colors) * 44 + 54 + (56 if has_size else 0) + (48 if has_settings else 0) + 18)
         dropdown = DropDown(auto_width=False, width=palette_width)
         dropdown.container.cols = len(base_colors) + 1 + int(has_size) + int(has_settings)
-        dropdown.container.spacing = 2
-        dropdown.container.padding = (4, 4)
+        dropdown.container.spacing = dp(2)
+        dropdown.container.padding = (dp(4), dp(4))
 
         if has_size:
             size_btn = Button(
                 text=f"{self.highlight_width}px", size_hint=(None, None),
-                size=(54, 44), background_normal='', background_down='',
+                size=(dp(54), dp(44)), background_normal='', background_down='',
                 background_color=(0.95, 0.94, 0.98, 1), color=CANVA_PURPLE,
                 bold=True, font_size='11sp',
             )
             def open_size_picker(*_events):
                 slider = Slider(min=1, max=10, step=1, value=self.highlight_width)
-                value = Label(text=f"{self.highlight_width}px", size_hint_y=None, height=24)
+                value = Label(text=f"{self.highlight_width}px", size_hint_y=None, height=dp(24))
                 slider.bind(value=lambda _slider, v: setattr(value, 'text', f"{int(v)}px"))
-                panel = BoxLayout(orientation='vertical', spacing=8, padding=12)
+                panel = BoxLayout(orientation='vertical', spacing=dp(8), padding=dp(12))
                 panel.add_widget(value)
                 panel.add_widget(slider)
                 apply = Button(
-                    text="Apply", size_hint_y=None, height=42,
+                    text="Apply", size_hint_y=None, height=dp(42),
                     background_normal='', background_color=CANVA_PURPLE,
                     color=(1, 1, 1, 1), bold=True,
                 )
@@ -9459,25 +11091,25 @@ class ReaderScreen(Screen):
 
         for name, color in base_colors:
             swatch = Button(
-                text="", size_hint=(None, None), size=(44, 44),
+                text="", size_hint=(None, None), size=(dp(44), dp(44)),
                 background_normal='', background_down='',
                 background_color=(1, 1, 1, 1),
             )
             with swatch.canvas.after:
                 Color(*BORDER_COLOR)
-                border_disc = Ellipse(pos=(swatch.x + 7, swatch.y + 7), size=(30, 30))
+                border_disc = Ellipse(pos=(swatch.x + dp(7), swatch.y + dp(7)), size=(dp(30), dp(30)))
                 Color(*color)
-                disc = Ellipse(pos=(swatch.x + 8, swatch.y + 8), size=(28, 28))
+                disc = Ellipse(pos=(swatch.x + dp(8), swatch.y + dp(8)), size=(dp(28), dp(28)))
             def place_disc(widget, _value, ellipse=disc, outline=border_disc):
-                outline.pos = (widget.x + 7, widget.y + 7)
-                ellipse.pos = (widget.x + 8, widget.y + 8)
+                outline.pos = (widget.x + dp(7), widget.y + dp(7))
+                ellipse.pos = (widget.x + dp(8), widget.y + dp(8))
             swatch.bind(pos=place_disc, size=place_disc)
             swatch.bind(on_release=lambda _b, c=color: (on_pick(c), dropdown.dismiss()))
             dropdown.add_widget(swatch)
 
         if has_settings:
             settings_btn = Button(
-                text="•••", size_hint=(None, None), size=(48, 44),
+                text="•••", size_hint=(None, None), size=(dp(48), dp(44)),
                 background_normal='', background_down='',
                 background_color=(0.95, 0.94, 0.98, 1), color=CANVA_PURPLE,
                 bold=True, font_size='14sp',
@@ -9486,7 +11118,7 @@ class ReaderScreen(Screen):
             dropdown.add_widget(settings_btn)
 
         add_btn = TTButton(
-            text="+", size_hint=(None, None), size=(54, 44),
+            text="+", size_hint=(None, None), size=(dp(54), dp(44)),
             background_normal='', background_down='',
             background_color=(0.95, 0.94, 0.98, 1),
             color=CANVA_PURPLE, bold=True, font_size='24sp',
@@ -9495,10 +11127,10 @@ class ReaderScreen(Screen):
         def _open_picker(_btn):
             dropdown.dismiss()
             picker = HSVColorPicker(color=(1, 1, 1, 1))
-            content = BoxLayout(orientation='vertical', spacing=8, padding=10)
+            content = BoxLayout(orientation='vertical', spacing=dp(8), padding=dp(10))
             content.add_widget(picker)
             confirm_btn = Button(
-                text="Use colour", size_hint_y=None, height=44, background_normal='',
+                text="Use colour", size_hint_y=None, height=dp(44), background_normal='',
                 background_color=CANVA_PURPLE, color=(1, 1, 1, 1), bold=True
             )
             content.add_widget(confirm_btn)
@@ -9553,7 +11185,7 @@ class ReaderScreen(Screen):
         )
         main = BoxLayout(
             orientation='vertical', size_hint_y=None,
-            padding=[16, 10, 16, 10], spacing=8,
+            padding=[dp(16), dp(10), dp(16), dp(10)], spacing=dp(8),
         )
         main.bind(minimum_height=main.setter('height'))
         with main.canvas.before:
@@ -9568,50 +11200,50 @@ class ReaderScreen(Screen):
             spacing=cm(1),
         )
         color_palette.bind(minimum_height=color_palette.setter('height'))
-        color_row = BoxLayout(orientation='horizontal', spacing=12, size_hint_y=None, height=224)
+        color_row = BoxLayout(orientation='horizontal', spacing=dp(12), size_hint_y=None, height=dp(224))
         spectrum.size_hint = (1, 1)
         color_row.add_widget(spectrum)
         preview = ColorSquareButton(
-            text="", size_hint=(None, 1), width=44,
+            text="", size_hint=(None, 1), width=dp(44),
             background_color=(*self.draw_color[:3], 1),
         )
         color_row.add_widget(preview)
         value_strip.size_hint = (None, 1)
-        value_strip.width = 18
+        value_strip.width = dp(18)
         color_row.add_widget(value_strip)
 
         side = BoxLayout(
-            orientation='vertical', size_hint_x=None, width=172,
-            padding=[0, 0, 0, cm(0.8)], spacing=4,
+            orientation='vertical', size_hint_x=None, width=dp(172),
+            padding=[0, 0, 0, cm(0.8)], spacing=dp(4),
         )
         hex_input = TextInput(
             text="#" + "".join(f"{channel:02X}" for channel in rgb),
-            multiline=False, size_hint_y=None, height=30, font_size='12sp',
+            multiline=False, size_hint_y=None, height=dp(30), font_size='12sp',
             background_normal='', background_color=(1, 1, 1, 1),
-            foreground_color=text_color, cursor_color=ACCENT_TEAL, padding=[7, 5, 7, 4],
+            foreground_color=text_color, cursor_color=ACCENT_TEAL, padding=[dp(7), dp(5), dp(7), dp(4)],
         )
         side.add_widget(hex_input)
         mode_spinner = ThemedSpinner(
-            text="RGB", values=("RGB",), size_hint_y=None, height=30,
+            text="RGB", values=("RGB",), size_hint_y=None, height=dp(30),
             background_normal='', background_color=(1, 1, 1, 1),
             color=text_color, font_size='12sp',
         )
         side.add_widget(mode_spinner)
         channel_inputs = []
         for label_text, index in (("Red", 0), ("Green", 1), ("Blue", 2)):
-            channel_row = BoxLayout(size_hint_y=None, height=32, spacing=6)
+            channel_row = BoxLayout(size_hint_y=None, height=dp(32), spacing=dp(6))
             field = TextInput(
                 text=str(rgb[index]), input_filter='int', multiline=False,
-                size_hint_x=None, width=76, halign='center',
+                size_hint_x=None, width=dp(76), halign='center',
                 background_normal='atlas://data/images/defaulttheme/textinput',
                 background_active='atlas://data/images/defaulttheme/textinput_active',
                 background_color=(1, 1, 1, 1),
                 foreground_color=(0, 0, 0, 1), cursor_color=ACCENT_TEAL,
-                padding=[5, 5, 5, 4], font_size='14sp',
+                padding=[dp(5), dp(5), dp(5), dp(4)], font_size='14sp',
             )
             channel_row.add_widget(field)
             channel_row.add_widget(Label(
-                text=label_text, size_hint_x=None, width=56, color=(0, 0, 0, 1),
+                text=label_text, size_hint_x=None, width=dp(56), color=(0, 0, 0, 1),
                 font_size='13sp', bold=True, halign='left'
             ))
             side.add_widget(channel_row)
@@ -9672,10 +11304,10 @@ class ReaderScreen(Screen):
         hex_input.bind(on_text_validate=update_from_hex)
         hex_input.bind(focus=lambda _field, focused: None if focused else update_from_hex())
 
-        palette_row = BoxLayout(orientation='horizontal', size_hint_y=None, height=124)
-        basic_section = BoxLayout(orientation='vertical', spacing=4)
+        palette_row = BoxLayout(orientation='horizontal', size_hint_y=None, height=dp(124))
+        basic_section = BoxLayout(orientation='vertical', spacing=dp(4))
         basic_section.add_widget(Label(
-            text="Basic colors", size_hint_y=None, height=20, color=text_color,
+            text="Basic colors", size_hint_y=None, height=dp(20), color=text_color,
             font_size='12sp', halign='left'
         ))
         basic_colors = [
@@ -9684,12 +11316,12 @@ class ReaderScreen(Screen):
             for hue in range(12)
         ]
         basic_grid = GridLayout(
-            cols=12, spacing=4, size_hint_y=None, height=4 * 20 + 3 * 4,
-            row_default_height=20, row_force_default=True,
+            cols=12, spacing=dp(4), size_hint_y=None, height=dp(4 * 20 + 3 * 4),
+            row_default_height=dp(20), row_force_default=True,
         )
         for color in basic_colors:
             swatch = ColorSquareButton(
-                text="", size_hint=(1, None), height=20,
+                text="", size_hint=(1, None), height=dp(20),
                 background_color=(*color, 1),
             )
             swatch.bind(on_release=lambda _button, value=color: (
@@ -9702,36 +11334,36 @@ class ReaderScreen(Screen):
         color_palette.add_widget(palette_row)
         main.add_widget(color_palette)
 
-        tools_row = BoxLayout(size_hint_y=None, height=36, spacing=8)
+        tools_row = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(8))
         brush_size = Slider(min=1, max=15, value=self.draw_width, step=1)
         eraser_size = Slider(min=1, max=15, value=self.erase_width, step=1)
         brush_value = Label(
-            text=str(round(brush_size.value)), size_hint_x=None, width=24,
+            text=str(round(brush_size.value)), size_hint_x=None, width=dp(24),
             color=text_color, font_size='11sp'
         )
         eraser_value = Label(
-            text=str(round(eraser_size.value)), size_hint_x=None, width=24,
+            text=str(round(eraser_size.value)), size_hint_x=None, width=dp(24),
             color=text_color, font_size='11sp'
         )
         brush_size.bind(value=lambda _slider, value: setattr(brush_value, 'text', str(round(value))))
         eraser_size.bind(value=lambda _slider, value: setattr(eraser_value, 'text', str(round(value))))
-        tools_row.add_widget(Label(text="Brush", size_hint_x=None, width=42, color=text_color, font_size='11sp'))
+        tools_row.add_widget(Label(text="Brush", size_hint_x=None, width=dp(42), color=text_color, font_size='11sp'))
         tools_row.add_widget(brush_size)
         tools_row.add_widget(brush_value)
-        tools_row.add_widget(Label(text="Erase", size_hint_x=None, width=42, color=text_color, font_size='11sp'))
+        tools_row.add_widget(Label(text="Erase", size_hint_x=None, width=dp(42), color=text_color, font_size='11sp'))
         tools_row.add_widget(eraser_size)
         tools_row.add_widget(eraser_value)
         main.add_widget(tools_row)
 
-        intensity_row = BoxLayout(size_hint_y=None, height=36, spacing=8)
+        intensity_row = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(8))
         intensity_row.add_widget(Label(
-            text="Color intensity", size_hint_x=None, width=92,
+            text="Color intensity", size_hint_x=None, width=dp(92),
             color=text_color, font_size='11sp'
         ))
         opacity_slider = Slider(min=0.15, max=1, value=self.draw_opacity, step=0.05)
         opacity_value = Label(
             text=f"{round(self.draw_opacity * 100)}%", size_hint_x=None,
-            width=38, color=text_color, font_size='11sp'
+            width=dp(38), color=text_color, font_size='11sp'
         )
         opacity_slider.bind(
             value=lambda _slider, value: setattr(opacity_value, 'text', f"{round(value * 100)}%")
@@ -9740,7 +11372,7 @@ class ReaderScreen(Screen):
         intensity_row.add_widget(opacity_value)
         main.add_widget(intensity_row)
 
-        tools_actions = BoxLayout(size_hint_y=None, height=36, spacing=6)
+        tools_actions = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(6))
         with tools_actions.canvas.before:
             Color(*background)
             actions_bg = Rectangle(pos=tools_actions.pos, size=tools_actions.size)
@@ -9749,23 +11381,23 @@ class ReaderScreen(Screen):
             size=lambda _widget, value: setattr(actions_bg, 'size', value),
         )
         brush_btn = RoundedActionButton(
-            text="Brush mode", size_hint_x=None, width=84,
+            text="Brush mode", size_hint_x=None, width=dp(84),
             background_color=CANVA_PURPLE, color=(1, 1, 1, 1), font_size='11sp'
         )
         eraser_btn = RoundedActionButton(
-            text="Eraser", size_hint_x=None, width=62,
+            text="Eraser", size_hint_x=None, width=dp(62),
             background_color=BUTTON_BG, color=TEXT_PRIMARY, font_size='11sp'
         )
         clear_btn = RoundedActionButton(
-            text="Clear", size_hint_x=None, width=48,
+            text="Clear", size_hint_x=None, width=dp(48),
             background_color=ACCENT_CORAL, color=TEXT_PRIMARY, font_size='11sp'
         )
         cancel_btn = RoundedActionButton(
-            text="Cancel", size_hint_x=None, width=66,
+            text="Cancel", size_hint_x=None, width=dp(66),
             background_color=(1, 1, 1, 1), color=text_color,
         )
         ok_btn = RoundedActionButton(
-            text="OK", size_hint_x=None, width=66,
+            text="OK", size_hint_x=None, width=dp(66),
             background_color=CANVA_PURPLE, color=(1, 1, 1, 1),
         )
         tools_actions.add_widget(brush_btn)
@@ -9818,12 +11450,12 @@ class ReaderScreen(Screen):
         self._update_toolbar_state()
 
     def _confirm_clear_annotations(self, *_args):
-        confirm_content = BoxLayout(orientation='vertical', spacing=12, padding=14)
+        confirm_content = BoxLayout(orientation='vertical', spacing=dp(12), padding=dp(14))
         confirm_content.add_widget(Label(
             text="Delete all annotations on this page?",
             color=TEXT_PRIMARY, halign='center', valign='middle'
         ))
-        confirm_actions = BoxLayout(size_hint_y=None, height=42, spacing=8)
+        confirm_actions = BoxLayout(size_hint_y=None, height=dp(42), spacing=dp(8))
         cancel_btn = RoundedActionButton(
             text="Cancel", background_color=BUTTON_BG, color=TEXT_PRIMARY
         )
@@ -9857,7 +11489,7 @@ class ReaderScreen(Screen):
     def _build_text_context_toolbar(self):
         self.text_context_toolbar = BoxLayout(
             orientation='vertical', size_hint=(None, None),
-            width=620, height=84, spacing=3, padding=4,
+            width=dp(620), height=dp(84), spacing=dp(3), padding=dp(4),
             opacity=0, disabled=True,
         )
         with self.text_context_toolbar.canvas.before:
@@ -9865,7 +11497,7 @@ class ReaderScreen(Screen):
             self._text_context_background = RoundedRectangle(
                 pos=self.text_context_toolbar.pos,
                 size=self.text_context_toolbar.size,
-                radius=[8],
+                radius=[dp(8)],
             )
         self.text_context_toolbar.bind(
             pos=lambda _widget, value: setattr(self._text_context_background, 'pos', value),
@@ -9873,35 +11505,35 @@ class ReaderScreen(Screen):
         )
 
         font_row = BoxLayout(
-            orientation='horizontal', size_hint_y=None, height=34, spacing=4,
-            size_hint_x=None, width=660,
+            orientation='horizontal', size_hint_y=None, height=dp(34), spacing=dp(4),
+            size_hint_x=None, width=dp(660),
         )
         self.text_font_spinner = ThemedSpinner(
             text="Canva Sans", values=TEXT_FONT_FAMILIES,
-            size_hint=(None, 1), width=96,
+            size_hint=(None, 1), width=dp(96),
         )
         font_row.add_widget(self.text_font_spinner)
         self.text_style_preset_spinner = ThemedSpinner(
             text="Custom", values=("Custom", *TEXT_STYLE_PRESETS),
-            size_hint=(None, 1), width=132,
+            size_hint=(None, 1), width=dp(132),
         )
         font_row.add_widget(self.text_style_preset_spinner)
         self.text_size_minus = RoundedActionButton(
-            text="\u2212", size_hint=(None, 1), width=30,
+            text="\u2212", size_hint=(None, 1), width=dp(30),
             background_color=BUTTON_BG, color=TEXT_PRIMARY,
         )
         self.text_size_value = Label(
-            text="18", size_hint=(None, 1), width=30, color=TEXT_PRIMARY,
+            text="18", size_hint=(None, 1), width=dp(30), color=TEXT_PRIMARY,
         )
         self.text_size_plus = RoundedActionButton(
-            text="+", size_hint=(None, 1), width=30,
+            text="+", size_hint=(None, 1), width=dp(30),
             background_color=BUTTON_BG, color=TEXT_PRIMARY,
         )
         font_row.add_widget(self.text_size_minus)
         font_row.add_widget(self.text_size_value)
         font_row.add_widget(self.text_size_plus)
         self.text_color_button = RoundedActionButton(
-            text="A", size_hint=(None, 1), width=34,
+            text="A", size_hint=(None, 1), width=dp(34),
             background_color=BUTTON_BG, color=TEXT_PRIMARY, bold=True,
         )
         font_row.add_widget(self.text_color_button)
@@ -9913,54 +11545,54 @@ class ReaderScreen(Screen):
             ("strikethrough", "S", {}),
         ):
             toggle = ToggleButton(
-                text=caption, size_hint=(None, 1), width=32,
+                text=caption, size_hint=(None, 1), width=dp(32),
                 background_normal='', background_down='',
                 background_color=BUTTON_BG, color=TEXT_PRIMARY, **kwargs,
             )
             self.text_style_toggles[key] = toggle
             font_row.add_widget(toggle)
         self.text_bullet_toggle = ToggleButton(
-            text="\u2022 List", size_hint=(None, 1), width=54,
+            text="\u2022 List", size_hint=(None, 1), width=dp(54),
             background_normal='', background_down='',
             background_color=BUTTON_BG, color=TEXT_PRIMARY,
         )
         font_row.add_widget(self.text_bullet_toggle)
         self.text_alignment_button = RoundedActionButton(
-            text="Align: Left", size_hint=(None, 1), width=78,
+            text="Align: Left", size_hint=(None, 1), width=dp(78),
             background_color=BUTTON_BG, color=TEXT_PRIMARY,
             font_size='11sp',
         )
         font_row.add_widget(self.text_alignment_button)
         self.text_spacing_spinner = ThemedSpinner(
             text="1.0", values=("1.0", "1.2", "1.5", "2.0"),
-            size_hint=(None, 1), width=62,
+            size_hint=(None, 1), width=dp(62),
         )
         font_row.add_widget(self.text_spacing_spinner)
         font_scroll = ScrollView(
-            size_hint=(1, None), height=35, do_scroll_x=True, do_scroll_y=False,
+            size_hint=(1, None), height=dp(35), do_scroll_x=True, do_scroll_y=False,
             bar_width=0,
         )
         font_scroll.add_widget(font_row)
         self.text_context_toolbar.add_widget(font_scroll)
 
         action_row = BoxLayout(
-            orientation='horizontal', size_hint_y=None, height=34, spacing=4,
-            size_hint_x=None, width=740,
+            orientation='horizontal', size_hint_y=None, height=dp(34), spacing=dp(4),
+            size_hint_x=None, width=dp(740),
         )
         self.text_inline_input = TextInput(
             text="", hint_text="Edit text", multiline=True,
-            size_hint=(None, 1), width=150, font_size='12sp',
-            padding=[6, 4], background_color=PAGE_INPUT_BG,
+            size_hint=(None, 1), width=dp(150), font_size='12sp',
+            padding=[dp(6), dp(4)], background_color=PAGE_INPUT_BG,
             foreground_color=TEXT_PRIMARY, cursor_color=ACCENT_TEAL,
         )
         action_row.add_widget(self.text_inline_input)
         self.text_case_button = RoundedActionButton(
-            text="aA", size_hint=(None, 1), width=38,
+            text="aA", size_hint=(None, 1), width=dp(38),
             background_color=BUTTON_BG, color=TEXT_PRIMARY,
         )
         action_row.add_widget(self.text_case_button)
         self.text_width_button = RoundedActionButton(
-            text="Width", size_hint=(None, 1), width=50,
+            text="Width", size_hint=(None, 1), width=dp(50),
             background_color=BUTTON_BG, color=TEXT_PRIMARY, font_size='10sp',
         )
         action_row.add_widget(self.text_width_button)
@@ -9981,7 +11613,7 @@ class ReaderScreen(Screen):
             setattr(self, f"text_{name}_button", button)
             action_row.add_widget(button)
         action_scroll = ScrollView(
-            size_hint=(1, None), height=35, do_scroll_x=True, do_scroll_y=False,
+            size_hint=(1, None), height=dp(35), do_scroll_x=True, do_scroll_y=False,
             bar_width=0,
         )
         action_scroll.add_widget(action_row)
@@ -9995,14 +11627,14 @@ class ReaderScreen(Screen):
         self._text_color_dropdown = self._build_color_dropdown(
             TEXT_COLORS, self._set_selected_text_color,
         )
-        self._text_more_dropdown = DropDown(auto_width=False, width=160)
+        self._text_more_dropdown = DropDown(auto_width=False, width=dp(160))
         for caption, action in (
             ("Bring to front", lambda index: self.annotation.reorder_text_stroke(index, True)),
             ("Send to back", lambda index: self.annotation.reorder_text_stroke(index, False)),
             ("Remove comment", self._remove_selected_text_comment),
         ):
             option = RoundedActionButton(
-                text=caption, size_hint_y=None, height=36,
+                text=caption, size_hint_y=None, height=dp(36),
                 background_color=BUTTON_BG, color=TEXT_PRIMARY,
                 font_size='11sp',
             )
@@ -10049,40 +11681,40 @@ class ReaderScreen(Screen):
 
         self.text_context_toolbar.clear_widgets()
         self.text_context_toolbar.orientation = 'horizontal'
-        self.text_context_toolbar.width = 160
-        self.text_context_toolbar.height = 42
-        self.text_context_toolbar.spacing = 4
-        self.text_context_toolbar.padding = (6, 4)
+        self.text_context_toolbar.width = dp(160)
+        self.text_context_toolbar.height = dp(42)
+        self.text_context_toolbar.spacing = dp(4)
+        self.text_context_toolbar.padding = (dp(6), dp(4))
         self.text_context_toolbar.canvas.before.clear()
         with self.text_context_toolbar.canvas.before:
             Color(1, 1, 1, 1)
             self._text_context_background = RoundedRectangle(
                 pos=self.text_context_toolbar.pos,
                 size=self.text_context_toolbar.size,
-                radius=[21],
+                radius=[dp(21)],
             )
             Color(0.88, 0.88, 0.91, 1)
             self._text_context_border = Line(
                 rounded_rectangle=(
                     *self.text_context_toolbar.pos,
                     *self.text_context_toolbar.size,
-                    21,
+                    dp(21),
                 ),
-                width=1,
+                width=dp(1),
             )
         self.text_context_toolbar.bind(
             pos=lambda _widget, value: (
                 setattr(self._text_context_background, "pos", value),
                 setattr(
                     self._text_context_border, "rounded_rectangle",
-                    (*value, *self.text_context_toolbar.size, 21),
+                    (*value, *self.text_context_toolbar.size, dp(21)),
                 ),
             ),
             size=lambda _widget, value: (
                 setattr(self._text_context_background, "size", value),
                 setattr(
                     self._text_context_border, "rounded_rectangle",
-                    (*self.text_context_toolbar.pos, *value, 21),
+                    (*self.text_context_toolbar.pos, *value, dp(21)),
                 ),
             ),
         )
@@ -10121,7 +11753,7 @@ class ReaderScreen(Screen):
             background_normal="", background_active="",
             background_color=(1, 1, 1, 0),
             foreground_color=(0.05, 0.05, 0.08, 1),
-            cursor_color=ACCENT_TEAL, padding=(2, 1),
+            cursor_color=ACCENT_TEAL, padding=(dp(2), dp(1)),
             opacity=0, disabled=True,
         )
         self.text_edit_overlay.bind(text=self._on_page_text_changed)
@@ -10183,12 +11815,12 @@ class ReaderScreen(Screen):
             size_hint=(None, None),
             width=toolbar_width,
             height=toolbar_height,
-            spacing=3 if compact_layout else 5,
-            padding=(6, 4),
+            spacing=dp(3) if compact_layout else dp(5),
+            padding=(dp(6), dp(4)),
         )
         if compact_layout:
             toolbar_rows = [
-                BoxLayout(orientation='horizontal', spacing=5)
+                BoxLayout(orientation='horizontal', spacing=dp(5))
                 for _ in range(2)
             ]
             for row in toolbar_rows:
@@ -10201,11 +11833,11 @@ class ReaderScreen(Screen):
         with toolbar.canvas.before:
             Color(1, 1, 1, 1)
             toolbar_bg = RoundedRectangle(
-                pos=toolbar.pos, size=toolbar.size, radius=[14],
+                pos=toolbar.pos, size=toolbar.size, radius=[dp(14)],
             )
             Color(0.68, 0.70, 0.76, 1)
             toolbar_border = Line(
-                rounded_rectangle=(*toolbar.pos, *toolbar.size, 14), width=1.25,
+                rounded_rectangle=(*toolbar.pos, *toolbar.size, dp(14)), width=dp(1.25),
             )
         toolbar.bind(
             pos=lambda _widget, value: (
@@ -10224,13 +11856,13 @@ class ReaderScreen(Screen):
             ),
         )
 
-        def outlined(widget, radius=8):
+        def outlined(widget, radius=dp(8)):
             with widget.canvas.before:
                 Color(1, 1, 1, 1)
                 bg = RoundedRectangle(pos=widget.pos, size=widget.size, radius=[radius])
                 Color(0.68, 0.70, 0.76, 1)
                 border = Line(
-                    rounded_rectangle=(*widget.pos, *widget.size, radius), width=1.25,
+                    rounded_rectangle=(*widget.pos, *widget.size, radius), width=dp(1.25),
                 )
             widget.bind(
                 pos=lambda _widget, value: (
@@ -10246,7 +11878,7 @@ class ReaderScreen(Screen):
         font_spinner = ThemedSpinner(
             text=selected.get("font_family", "Canva Sans"),
             values=TEXT_FONT_FAMILIES, size_hint=(None, 1),
-            width=min(146, toolbar_width - 178) if compact_layout else 146,
+            width=min(146, toolbar_width - 178) if compact_layout else dp(146),
             background_normal='', background_color=(1, 1, 1, 1),
             color=(0.08, 0.08, 0.1, 1), font_size='14sp',
         )
@@ -10255,21 +11887,21 @@ class ReaderScreen(Screen):
 
         size_stepper = BoxLayout(
             orientation='horizontal', size_hint=(None, 1),
-            width=120, spacing=0, padding=(4, 0),
+            width=dp(120), spacing=0, padding=(dp(4), 0),
         )
-        outlined(size_stepper, radius=12)
+        outlined(size_stepper, radius=dp(12))
         size_minus = Button(
-            text="\u2212", size_hint=(None, 1), width=32,
+            text="\u2212", size_hint=(None, 1), width=dp(32),
             background_normal='', background_down='',
             background_color=(0, 0, 0, 0),
             color=(0.08, 0.08, 0.1, 1), font_size='18sp',
         )
         size_label = Label(
             text=str(selected.get("font_size", 18)),
-            size_hint=(None, 1), width=42, color=(0.08, 0.08, 0.1, 1),
+            size_hint=(None, 1), width=dp(42), color=(0.08, 0.08, 0.1, 1),
         )
         size_plus = Button(
-            text="+", size_hint=(None, 1), width=32,
+            text="+", size_hint=(None, 1), width=dp(32),
             background_normal='', background_down='',
             background_color=(0, 0, 0, 0),
             color=(0.08, 0.08, 0.1, 1), font_size='20sp',
@@ -10282,14 +11914,14 @@ class ReaderScreen(Screen):
             pass
 
         color_control = ColorFormatButton(
-            orientation='vertical', size_hint=(None, 1), width=36, spacing=0,
+            orientation='vertical', size_hint=(None, 1), width=dp(36), spacing=0,
         )
         color_label = Label(
             text="A", color=(0.08, 0.08, 0.1, 1), bold=True, font_size='18sp',
             size_hint_y=1,
         )
         color_control.add_widget(color_label)
-        rainbow = Widget(size_hint_y=None, height=4)
+        rainbow = Widget(size_hint_y=None, height=dp(4))
         with rainbow.canvas:
             rainbow_colors = (
                 (0.98, 0.20, 0.25, 1), (1, 0.62, 0.16, 1),
@@ -10305,7 +11937,7 @@ class ReaderScreen(Screen):
             segment_width = rainbow.width / len(rainbow_rects)
             for index, rect in enumerate(rainbow_rects):
                 rect.pos = (rainbow.x + index * segment_width, rainbow.y)
-                rect.size = (segment_width + 1, rainbow.height)
+                rect.size = (segment_width + dp(1), rainbow.height)
 
         rainbow.bind(pos=layout_rainbow, size=layout_rainbow)
         color_control.add_widget(rainbow)
@@ -10320,7 +11952,7 @@ class ReaderScreen(Screen):
             ("strikethrough", "S", {}),
         ):
             toggle = ToggleButton(
-                text=caption, size_hint=(None, 1), width=32,
+                text=caption, size_hint=(None, 1), width=dp(32),
                 state='down' if selected.get(key, False) else 'normal',
                 background_normal='', background_down='',
                 background_color=(1, 1, 1, 1), color=(0.08, 0.08, 0.1, 1),
@@ -10331,7 +11963,7 @@ class ReaderScreen(Screen):
             toggles[key] = toggle
 
         case_button = Button(
-            text="aA", size_hint=(None, 1), width=40,
+            text="aA", size_hint=(None, 1), width=dp(40),
             background_normal='', background_color=(0.94, 0.91, 1, 1),
             color=(0.25, 0.16, 0.46, 1), font_size='16sp',
         )
@@ -10339,7 +11971,7 @@ class ReaderScreen(Screen):
         add_toolbar_control(case_button, 1)
 
         done_button = Button(
-            text="Done", size_hint=(None, 1), width=58,
+            text="Done", size_hint=(None, 1), width=dp(58),
             background_normal='', background_color=CANVA_PURPLE,
             color=(1, 1, 1, 1), bold=True, font_size='13sp',
         )
@@ -10412,9 +12044,18 @@ class ReaderScreen(Screen):
         toolbar = getattr(self, "_text_format_popup", None)
         if toolbar is None or toolbar.parent is not self:
             return
-        toolbar.width = min(max(260, self.width - 20), 520)
+        toolbar.width = min(max(dp(260), self.width - dp(20)), dp(520))
         toolbar.x = (self.width - toolbar.width) / 2
-        toolbar.y = 8
+        toolbar.y = dp(8)
+
+    def _leave_tools(self, *_args):
+        """A tap on the page with Draw / Highlight / Eraser armed: put the tool
+        away and bring back the normal Text / Draw / Highlight row."""
+        if self.draw_tool.is_active():
+            self.draw_tool.close()
+        if self.annotation.mode is not None:
+            self.annotation.set_mode(None)
+        self._update_toolbar_state()
 
     def _finish_text_editing(self, *_args):
         """Commit the current text and leave Canva's text-editing state."""
@@ -10446,7 +12087,8 @@ class ReaderScreen(Screen):
         width, height = self.annotation._text_dimensions(stroke)
         self.text_edit_overlay.pos = (left, top - height)
         self.text_edit_overlay.size = (width, height)
-        self.text_edit_overlay.font_size = stroke.get("font_size", 18)
+        self.text_edit_overlay.font_size = (
+            stroke.get("font_size", 18) * self.annotation.content_scale())
         self.text_edit_overlay.font_name = resolve_text_font(
             stroke.get("font_family", "Sans")
         )
@@ -10517,7 +12159,7 @@ class ReaderScreen(Screen):
         if not self.book:
             return
         pending = (
-            self.book.get("title", ""), self.class_num, self.subject_name,
+            self._annotation_title(), self.class_num, self.subject_name,
             self.page_index, copy.deepcopy(self.annotation.strokes),
         )
         if self._pending_annotation_save and self._pending_annotation_save[:4] != pending[:4]:
@@ -10542,7 +12184,7 @@ class ReaderScreen(Screen):
             return
         self._flush_annotation_save()
         save_page_annotations(
-            self.book.get("title", ""), self.class_num, self.subject_name,
+            self._annotation_title(), self.class_num, self.subject_name,
             self.page_index, self.annotation.strokes
         )
 
@@ -10586,7 +12228,9 @@ class ReaderScreen(Screen):
             (self.highlight_btn, ('highlight',)),
             (self.draw_btn, ('draw', 'erase')),
         ):
-            btn.background_color = CANVA_PURPLE if self.annotation.mode in modes else BUTTON_BG
+            pill_color = getattr(btn, "pill_color", None)
+            if pill_color is not None:
+                pill_color.rgba = CANVA_CYAN if self.annotation.mode in modes else CANVA_PURPLE
 
     def _open_selected_text_options(self, stroke_index):
         if not 0 <= stroke_index < len(self.annotation.strokes):
@@ -10618,7 +12262,7 @@ class ReaderScreen(Screen):
         for index in range(len(annotation.strokes) - 1, -1, -1):
             stroke = annotation.strokes[index]
             if stroke.get("kind") == "text" and annotation._stroke_near_point(
-                stroke, pos[0], pos[1], 6
+                stroke, pos[0], pos[1], dp(10)
             ):
                 annotation.set_mode('text')
                 annotation._selected_text_index = index
@@ -10749,14 +12393,14 @@ class ReaderScreen(Screen):
         stage = self.page_stage
         left, top = self.annotation._to_widget_point(stroke.get("pos", [0.0, 0.0]))
         text_width, text_height = self.annotation._text_dimensions(stroke)
-        toolbar_width = min(180, max(154, stage.width - 12))
+        toolbar_width = min(dp(180), max(dp(154), stage.width - dp(12)))
         self.text_context_toolbar.width = toolbar_width
         x = left + text_width / 2 - toolbar_width / 2
-        y = top + 8
+        y = top + dp(8)
         if y + self.text_context_toolbar.height > stage.top:
-            y = top - text_height - self.text_context_toolbar.height - 8
-        x = max(stage.x + 4, min(x, stage.right - toolbar_width - 4))
-        y = max(stage.y + 4, min(y, stage.top - self.text_context_toolbar.height - 4))
+            y = top - text_height - self.text_context_toolbar.height - dp(8)
+        x = max(stage.x + dp(4), min(x, stage.right - toolbar_width - dp(4)))
+        y = max(stage.y + dp(4), min(y, stage.top - self.text_context_toolbar.height - dp(4)))
         self.text_context_toolbar.pos = (x, y)
         self.text_context_toolbar.opacity = 1
         self.text_context_toolbar.disabled = False
@@ -10906,13 +12550,13 @@ class ReaderScreen(Screen):
             return
         stroke = self.annotation.strokes[stroke_index]
         original = copy.deepcopy(self.annotation.strokes)
-        content = BoxLayout(orientation='vertical', spacing=8, padding=10)
+        content = BoxLayout(orientation='vertical', spacing=dp(8), padding=dp(10))
         comment_input = TextInput(
             text=stroke.get("comment", ""), hint_text="Add a comment",
             multiline=True,
         )
         content.add_widget(comment_input)
-        actions = BoxLayout(size_hint_y=None, height=40, spacing=8)
+        actions = BoxLayout(size_hint_y=None, height=dp(40), spacing=dp(8))
         cancel_btn = Button(
             text="Cancel", background_normal='', background_color=BUTTON_BG,
             color=TEXT_PRIMARY,
@@ -10940,6 +12584,15 @@ class ReaderScreen(Screen):
         popup.open()
 
 
+    def _annotation_title(self):
+        """The name notes are stored under: one set per chapter for books made
+        of separate chapter files, so page 2 of one chapter never shows the
+        notes written on page 2 of another."""
+        title = self.book.get("title", "")
+        if self.chapter_title and self.book.get("chapter_files"):
+            return f"{title}|{self.chapter_title}"
+        return title
+
     def _add_bookmark(self):
         if not self.book:
             return
@@ -10950,6 +12603,8 @@ class ReaderScreen(Screen):
             "image": self.book.get("image", ""),
             "page_index": self.page_index,
             "chapter_title": self.chapter_title or self.book.get("title", ""),
+            # the saved chapter file this page belongs to (books read chapter by chapter)
+            "pdf_path": self.pdf_path if self.back_screen == 'chapters' else "",
         }
         save_bookmark(entry)
         original_color = self.bookmark_btn.background_color
@@ -10960,6 +12615,278 @@ class ReaderScreen(Screen):
         )
 
 
+SPLASH_BG = (0.031, 0.043, 0.149, 1)
+
+
+class LogoSplashScreen(Screen):
+    """Opening animation: a double S on a globe unfolds into "StudySphere".
+
+    Colours: indigo night sky (calm, focus), teal-to-blue globe (growth,
+    trust), amber S and orbit (energy, curiosity), green planet (progress).
+    Tapping the screen skips it.
+    """
+
+    skip_theme = True               # keep the logo colours in every theme
+    DURATION = 2.8                  # seconds of movement
+    HOLD = 0.7                      # seconds the finished logo stays on screen
+    GLYPH_PX = 160                  # size the letters are rendered at
+    WORD = "StudySphere"
+    AMBER = (0.984, 0.749, 0.141)
+    GREEN = (0.204, 0.827, 0.600)
+    SHADOW = (0.031, 0.043, 0.149)
+
+    def __init__(self, on_done=None, **kwargs):
+        super().__init__(**kwargs)
+        self._on_done = on_done
+        self.hold = False               # True: stay open (the app is still loading)
+        self._art = Widget()            # the animation is drawn on this, under the status line
+        self.add_widget(self._art)
+        self._status = Label(
+            text="", font_size='15sp', color=(1, 1, 1, 0.85), halign='center',
+            size_hint=(1, None), height=dp(48), pos_hint={'x': 0, 'y': 0.16})
+        self.add_widget(self._status)
+        self._elapsed = 0.0
+        self._event = None
+        self._finished = False
+        branding = os.path.join(APP_FOLDER, "Assets", "App_Branding")
+        self._background = CoreImage(os.path.join(branding, "splash_bg.png")).texture
+        self._sphere = CoreImage(os.path.join(branding, "splash_sphere.png")).texture
+        self._glyphs = {}
+        for character in set(self.WORD):
+            label = CoreLabel(text=character, font_size=self.GLYPH_PX, bold=True)
+            label.refresh()
+            self._glyphs[character] = label.texture
+        measure = CoreLabel(font_size=self.GLYPH_PX, bold=True)
+        self._offsets = [measure.get_extents(self.WORD[:index])[0] if index else 0
+                         for index in range(len(self.WORD) + 1)]
+        self.bind(size=self._redraw, pos=self._redraw)
+
+    def on_enter(self, *args):
+        if self._event is None and not self._finished:
+            self._event = Clock.schedule_interval(self._tick, 1 / 60)
+
+    def on_touch_down(self, touch):
+        self.finish()
+        return True
+
+    def set_status(self, text):
+        self._status.text = text
+
+    def release(self):
+        """The app has finished loading: close as soon as the animation is done."""
+        self.hold = False
+        self._status.text = ""
+
+    def _tick(self, dt):
+        self._elapsed += min(dt, 0.1)
+        self._redraw()
+        if not self.hold and self._elapsed >= self.DURATION + self.HOLD:
+            self.finish()
+
+    def finish(self):
+        if self.hold:
+            return                      # nothing to show yet
+        if self._event is not None:
+            self._event.cancel()
+            self._event = None
+        if not self._finished:
+            self._finished = True
+            if callable(self._on_done):
+                self._on_done()
+
+    @staticmethod
+    def _ease(value):
+        value = max(0.0, min(1.0, value))
+        return value * value * (3 - 2 * value)
+
+    @staticmethod
+    def _orbit_point(cx, cy, radius, angle):
+        x, y = 1.52 * radius * math.cos(angle), 0.40 * radius * math.sin(angle)
+        tilt = math.radians(18)
+        return (cx + x * math.cos(tilt) - y * math.sin(tilt),
+                cy + x * math.sin(tilt) + y * math.cos(tilt))
+
+    def _glyph(self, character, x, y, scale, color, alpha):
+        """Draw one letter (with a soft shadow); (x, y) is its box's lower-left corner."""
+        texture = self._glyphs[character]
+        size = (texture.width * scale, texture.height * scale)
+        offset = self.GLYPH_PX * scale * 0.035
+        Color(*self.SHADOW, 0.45 * alpha)
+        Rectangle(texture=texture, pos=(x + offset, y - offset), size=size)
+        Color(*color, alpha)
+        Rectangle(texture=texture, pos=(x, y), size=size)
+
+    def _redraw(self, *_args):
+        width, height = self.size
+        if width <= 0 or height <= 0:
+            return
+        progress = min(1.0, self._elapsed / self.DURATION)
+        appear = self._ease(progress / 0.20)
+        move = self._ease((progress - 0.30) / 0.24)
+        reveal = max(0.0, min(1.0, (progress - 0.52) / 0.30))
+
+        def blend(start, end, amount):
+            return start + (end - start) * amount
+
+        radius = blend(blend(0.17 * width, 0.30 * width, appear), 0.16 * width, move)
+        cx, cy = width / 2, blend(0.54 * height, 0.63 * height, move)
+        # the planet keeps circling for as long as the screen is shown
+        angle = math.radians(28) - (self._elapsed / self.DURATION) * math.tau * 1.25
+        planet_in_front = math.sin(angle) < 0
+        planet_x, planet_y = self._orbit_point(cx, cy, radius, angle)
+        planet_r = radius * 0.13
+        ring_width = max(1.2, radius * 0.0375)
+
+        def ring_half(front):
+            start = math.pi if front else 0.0
+            points = []
+            for step in range(41):
+                points.extend(self._orbit_point(cx, cy, radius, start + math.pi * step / 40))
+            Color(*self.AMBER, appear)
+            Line(points=points, width=ring_width, cap='round', joint='round')
+
+        def planet():
+            Color(*self.GREEN, appear)
+            Ellipse(pos=(planet_x - planet_r, planet_y - planet_r),
+                    size=(2 * planet_r, 2 * planet_r))
+
+        # where each letter of the finished word sits
+        word_scale = 0.80 * width / self._offsets[-1]
+        word_x = (width - self._offsets[-1] * word_scale) / 2
+        glyph_height = self._glyphs["S"].height
+        word_y = 0.36 * height - glyph_height * word_scale / 2
+
+        self._art.canvas.clear()
+        with self._art.canvas:
+            Color(1, 1, 1, 1)
+            Rectangle(texture=self._background, pos=(0, 0), size=(width, height))
+            ring_half(front=False)
+            if not planet_in_front:
+                planet()
+            Color(1, 1, 1, appear)
+            Rectangle(texture=self._sphere, pos=(cx - radius, cy - radius),
+                      size=(2 * radius, 2 * radius))
+
+            # the two S letters travel from the globe to the start of each word
+            emblem_scale = 1.32 * radius / self.GLYPH_PX
+            s_width = self._glyphs["S"].width
+            for index, side, color in ((0, -1, self.AMBER), (5, 1, (1, 1, 1))):
+                box_w, box_h = s_width * emblem_scale, glyph_height * emblem_scale
+                start_x = cx + side * 0.25 * radius - box_w / 2
+                start_y = cy - side * 0.06 * radius - box_h * 0.56
+                end_x = word_x + self._offsets[index] * word_scale
+                self._glyph("S", blend(start_x, end_x, move), blend(start_y, word_y, move),
+                            blend(emblem_scale, word_scale, move), color, appear)
+
+            ring_half(front=True)
+            if planet_in_front:
+                planet()
+
+            # the rest of each word unfolds after its S
+            for index, step in ((1, 0), (2, 1), (3, 2), (4, 3),
+                                (6, 0), (7, 1), (8, 2), (9, 3), (10, 4)):
+                alpha = self._ease(reveal * 5.2 - step * 0.85)
+                if alpha <= 0:
+                    continue
+                color = self.AMBER if index < 5 else (1, 1, 1)
+                x = word_x + self._offsets[index] * word_scale - (1 - alpha) * 0.035 * width
+                self._glyph(self.WORD[index], x, word_y, word_scale, color, alpha)
+
+
+class SkeletonScreen(Screen):
+    """A YouTube-style loading skeleton shown after the opening animation while
+    the app finishes building: a feed of placeholder cards (a big thumbnail, a
+    round avatar and two text lines) with a soft highlight that sweeps across."""
+
+    skip_theme = True        # fixed look, independent of the colour theme
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self._t = 0.0
+        self._event = None
+        self.bind(size=lambda *_: self._redraw(), pos=lambda *_: self._redraw())
+
+    def on_enter(self, *_a):
+        if self._event is None:
+            self._event = Clock.schedule_interval(self._tick, 1 / 30.0)
+        self._redraw()
+
+    def on_leave(self, *_a):
+        if self._event is not None:
+            self._event.cancel()
+            self._event = None
+
+    def _tick(self, dt):
+        self._t += dt
+        self._redraw()
+
+    def _redraw(self, *_a):
+        """Mirror the board (home) screen: a header, a breadcrumb line and the
+        five board tiles. Soft grey placeholders that gently pulse (no sweeping
+        highlight, no bottom bar)."""
+        width, height = self.size
+        if width <= 0 or height <= 0:
+            return
+        pulse = 0.5 + 0.5 * math.sin(self._t * 2.2)
+        shade = 0.16 + 0.035 * pulse
+        grey = (shade, shade, shade + 0.02, 1)
+
+        def block(x, yy, w, h, radius):
+            Color(*grey)
+            RoundedRectangle(pos=(x, yy), size=(w, h), radius=[radius])
+
+        self.canvas.clear()
+        with self.canvas:
+            Color(*PAGE_BG)
+            Rectangle(pos=self.pos, size=self.size)
+            top = self.y + height
+            # full-width header bar ("Select your Board")
+            header_h = dp(58)
+            block(self.x, top - header_h, width, header_h, 0)
+            top -= header_h + dp(16)
+            pad = dp(20)
+            grid_w = width - 2 * pad
+            # breadcrumb line (centred)
+            block(self.x + width * 0.22, top - dp(16), width * 0.56, dp(16), dp(8))
+            top -= dp(16) + dp(16)
+            # 2-column grid of five board tiles (CBSE/ICSE, State/NIOS, IB)
+            spacing = dp(8)
+            card_w = (grid_w - spacing) / 2
+            card_h = dp(108)
+            for i in range(5):
+                col, row = i % 2, i // 2
+                cx = self.x + pad + col * (card_w + spacing)
+                cy = top - (row + 1) * card_h - row * spacing
+                block(cx, cy, card_w, card_h, dp(16))
+
+
+def system_bar_insets():
+    """Pixels of the window covered by the status bar and navigation bar.
+
+    Returns ``(top, bottom)``. From Android 15 an app is drawn edge to edge,
+    underneath those bars, so the screens must be kept clear of them. Returns
+    ``(0, 0)`` where the system keeps the app clear by itself (older Android,
+    desktop) and ``None`` while the Android window is not attached yet.
+    """
+    from kivy.utils import platform as kivy_platform
+    if kivy_platform != "android":
+        return 0, 0
+    try:
+        from jnius import autoclass
+        if autoclass("android.os.Build$VERSION").SDK_INT < 35:
+            return 0, 0
+        activity = autoclass("org.kivy.android.PythonActivity").mActivity
+        insets = activity.getWindow().getDecorView().getRootWindowInsets()
+        if insets is None:
+            return None
+        insets_type = autoclass("android.view.WindowInsets$Type")
+        bars = insets.getInsets(insets_type.systemBars() | insets_type.displayCutout())
+        return int(bars.top), int(bars.bottom)
+    except Exception as error:
+        Logger.warning(f"StudySphere: could not read system bar insets: {error}")
+        return 0, 0
+
+
 class EducationApp(App):
 
     title = "StudySphere"
@@ -10967,7 +12894,7 @@ class EducationApp(App):
     icon = os.path.join(APP_FOLDER, "Assets", "App_Branding", "app_icon.png")
 
     def build_config(self, config):
-        config.setdefaults("appearance", {"color_theme": "Canva"})
+        config.setdefaults("appearance", {"color_theme": "Dark", "palette_version": "2", "sounds": "1"})
 
     def build(self):
 
@@ -10975,24 +12902,152 @@ class EducationApp(App):
 
         self.selected_resource_type = None
 
-        sm = ScreenManager()
-        sm.add_widget(BoardScreen(name='choose_board'))
-        sm.add_widget(ClassScreen(name='choose_class'))
-        sm.add_widget(SubjectScreen(name='choose_subject'))
-        sm.add_widget(ResourceTypeScreen(name='choose_resource'))
-        sm.add_widget(WebLinksScreen(name='web_links'))
-        sm.add_widget(BookDetailScreen(name='book_detail'))
-        sm.add_widget(ChapterScreen(name='chapters'))
-        sm.add_widget(ReaderScreen(name='reader'))
+        self._screens_ready = False
+        self._waiting_for_app = False
 
-        sm.current = 'choose_board'
-        # The saved theme (education.ini) is restored; "Canva" is the default.
+        sm = ScreenManager()
+        splash = LogoSplashScreen(name='splash', on_done=self._leave_splash)
+        sm.add_widget(splash)
+        sm.add_widget(SkeletonScreen(name='loading'))
+
+        # The heavy main screens are built AFTER the animation is on screen (a
+        # few per frame), so the opening animation starts straight away instead
+        # of waiting for them. If the animation finishes before they are ready,
+        # the skeleton loading screen fills the gap.
+        if bundled_books_pending():
+            # First launch after an install: unpack the packed books behind the
+            # animation, then build the screens.
+            self._unpack_timer = Clock.schedule_interval(self._show_unpack_progress, 0.4)
+            unpack_bundled_books(self._books_unpacked)
+        else:
+            Clock.schedule_once(lambda _dt: self._build_screens_deferred(sm), 0)
+
+        sm.current = 'splash'
+
+        # Plain black strip behind the phone's status bar (clock, battery),
+        # like the phone's own bar, so the app's header starts below it. It
+        # stays empty unless the app is drawn under that bar; see
+        # _fit_root_to_safe_area. (Drawn on the window because the screen
+        # manager clips its own canvas.) The strip behind the navigation bar
+        # simply shows the window's page colour.
+        self._bar_insets = (0, 0)
+        with Window.canvas.before:
+            Color(0, 0, 0, 1)
+            self._status_bar_fill = Rectangle(pos=(0, 0), size=(0, 0))
+
+        # The saved theme (education.ini) is restored. "Dark" (the night-sky
+        # look of the logo) is the default; an install saved before the
+        # logo-based colours existed is moved to it once.
+        if self.config.getdefault("appearance", "palette_version", "1") != "2":
+            self.config.set("appearance", "color_theme", "Dark")
+            self.config.set("appearance", "palette_version", "2")
+            self.config.write()
         theme_name = self.config.get("appearance", "color_theme")
         if theme_name not in THEME_PALETTES:
-            theme_name = "Canva"
+            theme_name = "Dark"
         apply_color_theme(theme_name, sm, extra_roots=sm.screens)
+        globals()["SOUND_ENABLED"] = self.config.getdefault("appearance", "sounds", "1") != "0"
         prune_page_cache()
+        Window.clearcolor = SPLASH_BG       # until the opening animation ends
         return sm
+
+    @staticmethod
+    def _add_main_screens(manager):
+        manager.add_widget(BoardScreen(name='choose_board'))
+        manager.add_widget(BookmarksScreen(name='bookmarks'))
+        manager.add_widget(MoreScreen(name='more'))
+        manager.add_widget(ClassScreen(name='choose_class'))
+        manager.add_widget(SubjectScreen(name='choose_subject'))
+        manager.add_widget(ResourceTypeScreen(name='choose_resource'))
+        manager.add_widget(WebLinksScreen(name='web_links'))
+        manager.add_widget(BookDetailScreen(name='book_detail'))
+        manager.add_widget(ChapterScreen(name='chapters'))
+        manager.add_widget(ReaderScreen(name='reader'))
+
+    def _show_unpack_progress(self, _dt):
+        # Kept for compatibility; the skeleton now shows the loading state.
+        return
+
+    def _books_unpacked(self, ok, message):
+        """Background unpacking finished: build the app's screens and go on."""
+        if getattr(self, "_unpack_timer", None) is not None:
+            self._unpack_timer.cancel()
+        manager = self.root
+        if manager is not None:
+            self._build_screens_deferred(manager)
+        if not ok:
+            Logger.warning(f"StudySphere: books were not unpacked: {message}")
+            Clock.schedule_once(lambda _dt: open_alert_popup(
+                "Books not ready",
+                "The books could not be prepared on this phone.\n" + (message or "")), 1.0)
+
+    # ---- build the main screens behind the animation / skeleton -----------
+    def _build_screens_deferred(self, manager):
+        self._screen_builders = iter((
+            lambda: BoardScreen(name='choose_board'),
+            lambda: BookmarksScreen(name='bookmarks'),
+            lambda: MoreScreen(name='more'),
+            lambda: ClassScreen(name='choose_class'),
+            lambda: SubjectScreen(name='choose_subject'),
+            lambda: ResourceTypeScreen(name='choose_resource'),
+            lambda: WebLinksScreen(name='web_links'),
+            lambda: BookDetailScreen(name='book_detail'),
+            lambda: ChapterScreen(name='chapters'),
+            lambda: ReaderScreen(name='reader'),
+        ))
+        Clock.schedule_once(self._build_one_screen, 0)
+
+    def _build_one_screen(self, _dt):
+        manager = self.root
+        if manager is None:
+            return
+        try:
+            builder = next(self._screen_builders)
+        except StopIteration:
+            self._finish_screen_build(manager)
+            return
+        try:
+            screen = builder()
+            if not manager.has_screen(screen.name):
+                manager.add_widget(screen)
+        except Exception:
+            Logger.warning("StudySphere: a screen failed to build", exc_info=True)
+        Clock.schedule_once(self._build_one_screen, 0)
+
+    def _finish_screen_build(self, manager):
+        theme_name = self.config.get("appearance", "color_theme")
+        if theme_name not in THEME_PALETTES:
+            theme_name = "Dark"
+        apply_color_theme(theme_name, manager, extra_roots=manager.screens)
+        self._screens_ready = True
+        if self._waiting_for_app:
+            self._go_to_home()
+
+    def _go_to_home(self):
+        manager = self.root
+        if manager is None or not manager.has_screen('choose_board'):
+            return
+        Window.clearcolor = PAGE_BG
+        usual_transition = manager.transition
+        manager.transition = FadeTransition(duration=0.35)
+        manager.current = 'choose_board'
+        Clock.schedule_once(
+            lambda _dt: setattr(manager, 'transition', usual_transition), 0.6)
+
+    def _leave_splash(self):
+        """The opening animation finished (or was tapped)."""
+        manager = self.root
+        if manager is None or manager.current != 'splash':
+            return
+        if self._screens_ready:
+            self._go_to_home()
+        else:
+            # The animation is done but the app is still building: show the
+            # skeleton loading screen until the real screens are ready.
+            self._waiting_for_app = True
+            Window.clearcolor = PAGE_BG
+            manager.transition = FadeTransition(duration=0.3)
+            manager.current = 'loading'
 
     def on_stop(self):
         if self.root is not None and self.root.has_screen("reader"):
@@ -11005,7 +13060,56 @@ class EducationApp(App):
         return True
 
     def on_resume(self):
-        pass
+        self._refresh_bar_insets()
+
+    def on_start(self):
+        Window.bind(size=self._fit_root_to_safe_area)
+        Window.bind(on_keyboard=self._on_back_key)
+        self._refresh_bar_insets()
+
+    def _on_back_key(self, _window, key, *_args):
+        """Phone back button (Esc on a computer): go one step back inside the
+        app. Only the first screen lets it close the app."""
+        if key != 27:
+            return False
+        if web_view_is_open():
+            return False                  # the in-app website handles it itself
+        for child in list(Window.children):
+            if isinstance(child, ModalView):
+                child.dismiss()           # an open popup closes first
+                return True
+        screen = self.root.current_screen if self.root is not None else None
+        if screen is None:
+            return False
+        if screen.name == 'splash':
+            screen.finish()
+            return True
+        go_back = getattr(screen, '_go_back', None)
+        if callable(go_back):
+            go_back()
+            return True
+        return False
+
+    def _refresh_bar_insets(self, *_args):
+        insets = system_bar_insets()
+        if insets is None:      # the Android window is not attached yet
+            Clock.schedule_once(self._refresh_bar_insets, 0.2)
+            return
+        self._bar_insets = insets
+        self._fit_root_to_safe_area()
+
+    def _fit_root_to_safe_area(self, *_args):
+        """Keep the screens clear of the status and navigation bars."""
+        top, bottom = self._bar_insets
+        root = self.root
+        if root is None or not (top or bottom):
+            return
+        width, height = Window.size
+        root.size_hint = (None, None)
+        root.pos = (0, bottom)
+        root.size = (width, max(0, height - top - bottom))
+        self._status_bar_fill.pos = (0, height - top)
+        self._status_bar_fill.size = (width, top)
 
     def set_color_theme(self, theme_name, extra_roots=()):
         screens = self.root.screens if self.root is not None else ()
