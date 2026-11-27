@@ -28,7 +28,7 @@ import urllib.parse
 
 project, library, base_url = (os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]),
                               sys.argv[3].rstrip("/") + "/")
-LIBRARY_FOLDERS = ("Books", "CBSE Solutions", "CBSE Summaries", "CBSE Question Bank")
+LIBRARY_FOLDERS = ("Books", "CBSE Solutions", "CBSE Summaries", "CBSE Question Bank", "CBSE Question Papers")
 COVER_WIDTH = 270
 
 
@@ -195,7 +195,7 @@ def main():
                     # matches how official NCERT textbooks are handled and avoids
                     # a hash drifting out of date and blocking a valid download.
                     chapters += len(solutions)
-                for prefix in ("summary", "question"):
+                for prefix in ("summary", "question", "paper"):
                     extra = links(book.get(prefix + "_files"))
                     if extra:
                         item[prefix + "_downloads"] = extra

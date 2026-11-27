@@ -5013,11 +5013,12 @@ RESOURCE_KINDS = {
     "TextBook Solutions": ("CBSE Solutions", "solution", "chapter solution", "chapter solutions"),
     "Quick Summary": ("CBSE Summaries", "summary", "chapter summary", "chapter summaries"),
     "Question bank": ("CBSE Question Bank", "question", "question set", "question sets"),
+    "Question Papers": ("CBSE Question Papers", "paper", "question paper", "question papers"),
 }
 # Each card saves its downloads in its own folder, so a summary can never be
 # mistaken for the textbook chapter or the solution of the same name.
 RESOURCE_STORAGE = {"TextBook Solutions": "Solutions", "Quick Summary": "Quick Summary",
-                    "Question bank": "Question Bank"}
+                    "Question bank": "Question Bank", "Question Papers": "Question Papers"}
 
 
 def discover_solution_books():
@@ -5636,7 +5637,7 @@ def load_online_library():
             converted = []
             for book in books:
                 book = local(book)
-                for field in ("chapter_files", "solution_files", "summary_files", "question_files"):
+                for field in ("chapter_files", "solution_files", "summary_files", "question_files", "paper_files"):
                     if field in book:
                         book[field] = [tuple(pair) for pair in book[field]]
                 converted.append(book)
@@ -5650,7 +5651,7 @@ load_online_library()
 # --- Books packed separately in the phone app (see p4a_hook.py) --------------
 BOOK_BUNDLE_INFO = os.path.join(APP_FOLDER, "books_bundle.json")
 BOOK_BUNDLE_READY = os.path.join(APP_FOLDER, "Assets", ".books_ready")
-BOOK_BUNDLE_FOLDERS = ("Books", "CBSE Solutions", "CBSE Summaries", "CBSE Question Bank")
+BOOK_BUNDLE_FOLDERS = ("Books", "CBSE Solutions", "CBSE Summaries", "CBSE Question Bank", "CBSE Question Papers")
 _BOOK_UNPACK_JAVA = {}
 
 
@@ -7699,6 +7700,7 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions",
             "Quick Summary",
             "Question bank",
+            "Question Papers",
         ]
         # Board-exam papers only exist for CBSE Class 10 and 12.
         if previous_papers_available(App.get_running_app().selected_board, class_num):
@@ -7710,6 +7712,7 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions": "resource_solutions",
             "Quick Summary": "resource_summary",
             "Question bank": "resource_questions",
+            "Question Papers": "resource_papers",
             PREVIOUS_PAPERS_CARD: "resource_papers",
         }
 
@@ -7761,6 +7764,7 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions": "solution_files",
             "Quick Summary": "summary_files",
             "Question bank": "question_files",
+            "Question Papers": "paper_files",
         }
         if title in resource_fields:
             field = resource_fields[title]

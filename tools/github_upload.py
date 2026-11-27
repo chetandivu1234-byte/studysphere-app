@@ -30,7 +30,8 @@ import time
 
 GH = shutil.which("gh") or r"C:\Program Files\GitHub CLI\gh.exe"
 FOLDERS = {"Books": "books", "CBSE Solutions": "solutions",
-           "CBSE Summaries": "summaries", "CBSE Question Bank": "questions"}
+           "CBSE Summaries": "summaries", "CBSE Question Bank": "questions",
+           "CBSE Question Papers": "papers"}
 BATCH = 20
 
 
