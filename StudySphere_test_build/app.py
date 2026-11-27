@@ -7702,8 +7702,13 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions",
             "Quick Summary",
             "Question bank",
-            "Previous Year Papers",
         ]
+        # Previous-year / practice papers: show the card only where we actually
+        # have papers for this subject, so it never falls through to the chapter
+        # index (the syllabus) for a subject that has none.
+        if any(book.get("paper_files")
+               for book in BOOKS_BY_CLASS.get(class_num, {}).get(subject_name, [])):
+            resource_cards.append("Previous Year Papers")
 
         palette = generate_distinct_colors(len(resource_cards), offset=8)
         resource_icons = {
