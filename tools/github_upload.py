@@ -59,65 +59,112 @@ def plan(library):
     return releases
 
 
+# GitHub allows at most 1000 assets per release; leave headroom so a release
+# never silently truncates. When a class's files (or leftover assets from an
+# earlier rename) would exceed this, spill into <tag>b, <tag>c, ...
+RELEASE_CAP = 950
+
+
+def _subtag(base, i):
+    return base if i == 0 else base + chr(ord("a") + i)   # papers-class-10, -10b, -10c
+
+
+def _release_assets(tag, repo):
+    """{asset name: size} for an existing release, or None if it does not exist."""
+    view = run(["release", "view", tag, "--repo", repo, "--json", "assets"], check=False)
+    if view.returncode != 0:
+        return None
+    return {a["name"]: a.get("size", 0) for a in json.loads(view.stdout).get("assets", [])}
+
+
+def _url(repo, tag, asset):
+    return "https://github.com/%s/releases/download/%s/%s" % (repo, tag, asset)
+
+
 def main():
     library, repo = os.path.abspath(sys.argv[1]), sys.argv[2]
     releases = plan(library)
     total = sum(len(files) for files in releases.values())
+    plan_only = "--plan-only" in sys.argv
     links = {}
-    for tag, files in releases.items():
-        if len(files) > 1000:
-            sys.exit("%s has %d files; GitHub allows 1000 per release" % (tag, len(files)))
-        for relative, asset in files:
-            links[relative] = "https://github.com/%s/releases/download/%s/%s" % (repo, tag, asset)
-    with open(os.path.join(library, "download_links.json"), "w", encoding="utf-8") as handle:
-        json.dump(links, handle, ensure_ascii=False, indent=0)
-    print("planned %d files in %d releases" % (total, len(releases)), flush=True)
-    if "--plan-only" in sys.argv:
-        return
-
     staging = tempfile.mkdtemp(prefix="studysphere_upload_", dir=os.path.dirname(library))
     done = 0
     try:
-        for tag in sorted(releases):
-            files = releases[tag]
-            view = run(["release", "view", tag, "--repo", repo, "--json", "assets"], check=False)
-            if view.returncode != 0:
-                run(["release", "create", tag, "--repo", repo, "--title", tag,
-                     "--notes", "StudySphere library files."])
-                existing = {}
-            else:
-                existing = {a["name"]: a.get("size", 0) for a in json.loads(view.stdout).get("assets", [])}
-            todo = []
+        for base in sorted(releases):
+            files = releases[base]                       # [(relative, asset)]
+            # Learn where assets already live (across base, baseb, basec, ...) so
+            # an asset that is already uploaded (correct size) is never re-sent,
+            # and so a full release pushes its overflow to the next sub-release.
+            placed, counts = {}, {}
+            i = 0
+            while True:
+                sub = _subtag(base, i)
+                existing = _release_assets(sub, repo)
+                if existing is None:
+                    break
+                counts[sub] = len(existing)
+                for relative, asset in files:
+                    source = os.path.join(library, *relative.split("/"))
+                    if existing.get(asset) == os.path.getsize(source):
+                        placed[asset] = sub
+                i += 1
+
+            def _room_sub(cur):
+                """The lowest sub-release index that still has room, creating it if needed."""
+                while True:
+                    sub = _subtag(base, cur)
+                    if sub not in counts:
+                        if not plan_only:
+                            run(["release", "create", sub, "--repo", repo, "--title", sub,
+                                 "--notes", "StudySphere library files."])
+                        counts[sub] = 0
+                    if counts[sub] < RELEASE_CAP:
+                        return cur, sub
+                    cur += 1
+
+            todo_by_sub, cur_i = {}, 0
             for relative, asset in files:
-                source = os.path.join(library, *relative.split("/"))
-                if existing.get(asset) == os.path.getsize(source):
+                if asset in placed:                      # already on GitHub, correct size
+                    links[relative] = _url(repo, placed[asset], asset)
                     done += 1
                     continue
-                link = os.path.join(staging, asset)
-                if os.path.exists(link):
-                    os.remove(link)
-                try:
-                    os.link(source, link)              # no extra disk space
-                except OSError:
-                    shutil.copyfile(source, link)
-                todo.append(link)
-            for start in range(0, len(todo), BATCH):
-                batch = todo[start:start + BATCH]
-                for attempt in range(8):
-                    result = run(["release", "upload", tag, "--repo", repo, "--clobber"] + batch, check=False)
-                    if result.returncode == 0:
-                        break
-                    print("  retry %s: %s" % (tag, result.stderr.strip()[:200]), flush=True)
-                    # GitHub allows a set number of requests per hour: wait it out
-                    time.sleep(600 if "rate limit" in result.stderr.lower() else 20)
-                else:
-                    raise RuntimeError("upload failed for " + tag)
-                for link in batch:
-                    os.remove(link)
-                done += len(batch)
-                print("%d/%d uploaded (%s)" % (done, total, tag), flush=True)
+                cur_i, sub = _room_sub(cur_i)
+                counts[sub] += 1
+                links[relative] = _url(repo, sub, asset)
+                todo_by_sub.setdefault(sub, []).append((relative, asset))
+
+            if plan_only:
+                continue
+            for sub, items in todo_by_sub.items():
+                todo = []
+                for relative, asset in items:
+                    source = os.path.join(library, *relative.split("/"))
+                    link = os.path.join(staging, asset)
+                    if os.path.exists(link):
+                        os.remove(link)
+                    try:
+                        os.link(source, link)            # no extra disk space
+                    except OSError:
+                        shutil.copyfile(source, link)
+                    todo.append(link)
+                for start in range(0, len(todo), BATCH):
+                    batch = todo[start:start + BATCH]
+                    for attempt in range(8):
+                        result = run(["release", "upload", sub, "--repo", repo, "--clobber"] + batch, check=False)
+                        if result.returncode == 0:
+                            break
+                        print("  retry %s: %s" % (sub, result.stderr.strip()[:200]), flush=True)
+                        time.sleep(600 if "rate limit" in result.stderr.lower() else 20)
+                    else:
+                        raise RuntimeError("upload failed for " + sub)
+                    for link in batch:
+                        os.remove(link)
+                    done += len(batch)
+                    print("%d/%d uploaded (%s)" % (done, total, sub), flush=True)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
+    with open(os.path.join(library, "download_links.json"), "w", encoding="utf-8") as handle:
+        json.dump(links, handle, ensure_ascii=False, indent=0)
     print("DONE: %d files on GitHub" % done, flush=True)
 
 
