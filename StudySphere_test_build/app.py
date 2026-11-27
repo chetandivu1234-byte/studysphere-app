@@ -4724,8 +4724,10 @@ def _label_chapter_files(pdf_files, book_path):
     front_matter = sorted(f for f in pdf_files if re.search(r"ps\.pdf$", f, re.IGNORECASE))
     numbered = sorted(f for f in pdf_files if f not in front_matter)
     chapters = [("Front Matter", os.path.join(book_path, f)) for f in front_matter]
+    # Files with meaningful names (e.g. question papers "2022 Set A.pdf") show
+    # their own name; truly unnamed PDFs fall back to "Chapter 1", "Chapter 2".
     chapters += [
-        (f"Chapter {i}", os.path.join(book_path, f))
+        (os.path.splitext(os.path.basename(f))[0] or f"Chapter {i}", os.path.join(book_path, f))
         for i, f in enumerate(numbered, start=1)
     ]
     return chapters
@@ -5013,12 +5015,12 @@ RESOURCE_KINDS = {
     "TextBook Solutions": ("CBSE Solutions", "solution", "chapter solution", "chapter solutions"),
     "Quick Summary": ("CBSE Summaries", "summary", "chapter summary", "chapter summaries"),
     "Question bank": ("CBSE Question Bank", "question", "question set", "question sets"),
-    "Question Papers": ("CBSE Question Papers", "paper", "question paper", "question papers"),
+    "Previous Year Papers": ("CBSE Question Papers", "paper", "question paper", "question papers"),
 }
 # Each card saves its downloads in its own folder, so a summary can never be
 # mistaken for the textbook chapter or the solution of the same name.
 RESOURCE_STORAGE = {"TextBook Solutions": "Solutions", "Quick Summary": "Quick Summary",
-                    "Question bank": "Question Bank", "Question Papers": "Question Papers"}
+                    "Question bank": "Question Bank", "Previous Year Papers": "Question Papers"}
 
 
 def discover_solution_books():
@@ -7700,11 +7702,8 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions",
             "Quick Summary",
             "Question bank",
-            "Question Papers",
+            "Previous Year Papers",
         ]
-        # Board-exam papers only exist for CBSE Class 10 and 12.
-        if previous_papers_available(App.get_running_app().selected_board, class_num):
-            resource_cards.append(PREVIOUS_PAPERS_CARD)
 
         palette = generate_distinct_colors(len(resource_cards), offset=8)
         resource_icons = {
@@ -7712,8 +7711,7 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions": "resource_solutions",
             "Quick Summary": "resource_summary",
             "Question bank": "resource_questions",
-            "Question Papers": "resource_papers",
-            PREVIOUS_PAPERS_CARD: "resource_papers",
+            "Previous Year Papers": "resource_papers",
         }
 
         for idx, resource_name in enumerate(resource_cards):
@@ -7764,7 +7762,7 @@ class ResourceTypeScreen(Screen):
             "TextBook Solutions": "solution_files",
             "Quick Summary": "summary_files",
             "Question bank": "question_files",
-            "Question Papers": "paper_files",
+            "Previous Year Papers": "paper_files",
         }
         if title in resource_fields:
             field = resource_fields[title]
