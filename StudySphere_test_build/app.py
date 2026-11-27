@@ -346,6 +346,22 @@ def save_bookmark(entry):
     return data["bookmarks"]
 
 
+def delete_bookmark(entry):
+    """Remove the saved place that matches ``entry`` (same book + chapter)."""
+    data = load_json_store(bookmarks_path())
+    data["bookmarks"] = [
+        item for item in data.get("bookmarks", [])
+        if not (
+            item.get("class_num") == entry.get("class_num")
+            and item.get("subject") == entry.get("subject")
+            and item.get("title") == entry.get("title")
+            and item.get("chapter_title") == entry.get("chapter_title")
+        )
+    ]
+    save_json_store(bookmarks_path(), data)
+    return data["bookmarks"]
+
+
 # ---------------------------------------------------------------- annotations
 
 def _book_id(book_title, class_num, subject):
@@ -3615,6 +3631,12 @@ def play_ui_sound(name):
 # Point this at your own server if you do not want to depend on Google.
 MAX_CHAPTER_DOWNLOAD_BYTES = 300 * 1024 * 1024  # refuse anything bigger than this
 BOOK_DOWNLOAD_HOSTS = ("ncert.nic.in", "github.com", "githubusercontent.com", "jsdelivr.net")
+# A global cap on how many chapter-download connections are open at once, across
+# ALL chapters downloading together (probes included). ncert.nic.in serves a
+# rate-limit web page once too many connections come from one IP, so several
+# downloads at once must still share a small pool. Four keeps a single download
+# fast while letting many download together without tripping the limit.
+_DOWNLOAD_SLOTS = threading.Semaphore(4)
 
 
 def trusted_book_download_url(url):
@@ -6811,7 +6833,48 @@ class BookmarksScreen(_TabPage):
             '13sp', TEXT_MUTED))
         board = self.manager.get_screen('choose_board')
         for entry in bookmarks:
-            self.body.add_widget(BookmarkRow(entry, on_open=board._open_bookmark))
+            self.body.add_widget(BookmarkRow(
+                entry, on_open=board._open_bookmark,
+                on_delete=self._confirm_delete_bookmark))
+
+    def _confirm_delete_bookmark(self, entry):
+        content = BoxLayout(
+            orientation='vertical', spacing=dp(16),
+            padding=(dp(14), dp(16), dp(14), dp(10)),
+        )
+        where = str(entry.get("chapter_title") or entry.get("title") or "this bookmark")
+        message = Label(
+            text="Remove the bookmark for “%s”?" % where,
+            color=TEXT_PRIMARY, halign='center', valign='middle', font_size='17sp', bold=True,
+        )
+        message.bind(size=message.setter('text_size'))
+        content.add_widget(message)
+        actions = BoxLayout(size_hint_y=None, height=dp(52), spacing=dp(12))
+        cancel_button = RoundedActionButton(
+            text="Cancel", corner_radius=dp(26), custom_background=True,
+            background_color=_popup_palette()["BUTTON_BG"], color=TEXT_PRIMARY, bold=True,
+        )
+        delete_button = RoundedActionButton(
+            text="Remove", corner_radius=dp(26), custom_background=True,
+            background_color=(0.93, 0.26, 0.30, 1), color=(1, 1, 1, 1), bold=True,
+        )
+        actions.add_widget(cancel_button)
+        actions.add_widget(delete_button)
+        content.add_widget(actions)
+        popup = Popup(
+            title="Remove bookmark?", content=content,
+            size_hint=(0.86, None), height=dp(240), title_size='18sp',
+            separator_color=ACCENT_CORAL, blur_background=True,
+        )
+        cancel_button.bind(on_release=popup.dismiss)
+
+        def remove(*_button_args):
+            delete_bookmark(entry)
+            popup.dismiss()
+            self.refresh()
+
+        delete_button.bind(on_release=remove)
+        popup.open()
 
 
 class MoreScreen(_TabPage):
@@ -6862,18 +6925,6 @@ class MoreScreen(_TabPage):
             _two_way_switch(((True, "On"), (False, "Off")), bool(SOUND_ENABLED), self._set_sounds)))
         self.body.add_widget(card)
 
-        # ---- where the books come from -----------------------------------
-        card = _section_card()
-        card.add_widget(_wrapped_label("About the books", '16sp', TEXT_PRIMARY, bold=True))
-        card.add_widget(_wrapped_label(
-            "Textbook chapters open straight from the official NCERT website (ncert.nic.in) and are saved "
-            "on your phone after the first download, so you can read them without the internet.",
-            '12.5sp', TEXT_MUTED))
-        card.add_widget(_wrapped_label(
-            "Textbook solutions are StudySphere's own explanations and pictures, made to be used with the "
-            "NCERT books.", '12.5sp', TEXT_MUTED))
-        self.body.add_widget(card)
-
     def _setting_row(self, title, hint, control):
         row = BoxLayout(orientation='horizontal', spacing=dp(10), size_hint_y=None, height=dp(48))
         words = BoxLayout(orientation='vertical')
@@ -6905,13 +6956,44 @@ class MoreScreen(_TabPage):
         self.refresh()
 
 
+def _trash_icon_button(on_press, width=dp(36)):
+    """A drawn trash-can icon button (no font/emoji needed): white on the dark
+    theme, black on a light theme. Matches the chapter-card delete icon."""
+    button = Button(
+        text="", size_hint_x=None, width=width,
+        background_normal='', background_down='', background_color=(0, 0, 0, 0),
+    )
+
+    def _draw(btn, *_):
+        from kivy.graphics import Color as _Color, Line as _Line
+        btn.canvas.after.clear()
+        cx, cy = btn.center_x, btn.center_y
+        half_w, half_h = dp(6.5), dp(7.5)
+        left, right = cx - half_w, cx + half_w
+        top, bottom = cy + half_h, cy - half_h
+        with btn.canvas.after:
+            _Color(*TEXT_PRIMARY)
+            _Line(points=[cx - dp(4), top + dp(4), cx - dp(4), top,
+                          cx + dp(4), top, cx + dp(4), top + dp(4),
+                          cx - dp(4), top + dp(4)], width=dp(1.3))
+            _Line(points=[left - dp(3), top, right + dp(3), top], width=dp(1.8), cap='round')
+            _Line(points=[left, top, left + dp(2), bottom, right - dp(2), bottom, right, top],
+                  width=dp(1.6), joint='round')
+            for offset in (-dp(3.5), 0, dp(3.5)):
+                _Line(points=[cx + offset, top - dp(3), cx + offset, bottom + dp(2.5)], width=dp(1.1))
+
+    button.bind(pos=_draw, size=_draw)
+    button.bind(on_release=lambda *_: on_press())
+    return button
+
+
 class BookmarkRow(ButtonBehavior, BoxLayout):
     """One saved place: cover, book and chapter, and the page to return to."""
 
-    def __init__(self, entry, on_open=None, **kwargs):
+    def __init__(self, entry, on_open=None, on_delete=None, **kwargs):
         super().__init__(orientation='horizontal', spacing=dp(10), padding=[dp(8), dp(7), dp(10), dp(7)],
                          size_hint_y=None, height=dp(78), **kwargs)
-        self._entry, self._on_open = entry, on_open
+        self._entry, self._on_open, self._on_delete = entry, on_open, on_delete
         with self.canvas.before:
             Color(*BUTTON_BG)
             self._bg = RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(14)])
@@ -6936,8 +7018,9 @@ class BookmarkRow(ButtonBehavior, BoxLayout):
             f"Class {entry.get('class_num')}" if entry.get("class_num") else "",
             str(entry.get("subject") or "")) if part)
         text = BoxLayout(orientation='vertical', spacing=dp(1))
+        chapter_line = entry.get("chapter_title") or ""
         for value, size, colour, bold in ((title, '14sp', TEXT_PRIMARY, True),
-                                          (str(entry.get("chapter_title") or ""), '12sp', TEXT_MUTED, False),
+                                          (display_chapter_title(chapter_line) if chapter_line else "", '12sp', TEXT_MUTED, False),
                                           (where, '11sp', TEXT_MUTED, False)):
             if not value:
                 continue
@@ -6956,6 +7039,10 @@ class BookmarkRow(ButtonBehavior, BoxLayout):
         page.bind(pos=lambda w, v: setattr(w._bg, 'pos', v), size=lambda w, v: setattr(w._bg, 'size', v))
         holder.add_widget(page)
         self.add_widget(holder)
+
+        if callable(self._on_delete):
+            self.add_widget(_trash_icon_button(
+                lambda: self._on_delete(self._entry), width=dp(34)))
 
     def _sync(self, *_args):
         self._bg.pos, self._bg.size = self.pos, self.size
@@ -7108,27 +7195,221 @@ class BoardScreen(Screen):
     def _open_bookmark(self, entry):
         saved = entry.get("pdf_path", "")
         book = find_book_by_title(entry.get("class_num"), entry.get("subject"), entry.get("title"))
-        if not book and saved:
-            book = {"title": entry.get("title", "")}      # e.g. a "Solutions" book
         if not book:
+            book = {"title": entry.get("title", "")}      # e.g. a "Solutions" book
+        chapter_title = entry.get("chapter_title", "")
+        class_num = entry.get("class_num")
+
+        # 1. Already saved on the device (at the managed download path)? Open it
+        #    straight away -- never ask to download a chapter that is already
+        #    here. This is keyed off the book+chapter, so it works even for a
+        #    bookmark that stored no pdf_path.
+        if chapter_title:
+            _url, configured_path = self._bookmark_download_spec(book, chapter_title)
+            destination = self._bookmark_chapter_path(book, class_num, chapter_title, configured_path)
+            if os.path.isfile(destination):
+                self._open_bookmark_file(entry, book, destination)
+                return
+        # 2. The bookmark's own saved file is still present.
+        if saved and os.path.isfile(saved):
+            self._open_bookmark_file(entry, book, saved)
             return
-        if (saved and not os.path.isfile(saved)) or (not saved and book.get("chapter_downloads")):
-            open_alert_popup(
-                "Chapter not downloaded",
-                "Open the book and download this chapter again to use this bookmark.")
+        # 3. Not here yet, but it can be downloaded: offer it once.
+        if chapter_title and self._bookmark_download_url(book, chapter_title):
+            self._confirm_bookmark_download(entry, book)
             return
+        # 4. A fully bundled book with real content: open it as it is.
+        if not saved and (book.get("pdf") or book.get("pages") or book.get("chapter_files")):
+            self._open_bookmark_file(entry, book, None)
+            return
+        # 5. Nothing we can open.
+        open_alert_popup(
+            "Chapter not downloaded",
+            "Open the book and download this chapter again to use this bookmark.")
+
+    def _open_bookmark_file(self, entry, book, override):
         reader = self.manager.get_screen('reader')
         reader.load_pdf(
-            dict(book, pages=[]) if saved else book,
+            dict(book, pages=[]) if override else book,
             entry.get("class_num"),
             entry.get("subject"),
             start_page=entry.get("page_index", 0),
             chapter_title=entry.get("chapter_title", ""),
-            pdf_override=saved or None,
+            pdf_override=override,
             back_screen='choose_board'
         )
         self.manager.transition.direction = 'left'
         self.manager.current = 'reader'
+
+    def _bookmark_download_spec(self, book, chapter_title):
+        spec = (book.get("chapter_downloads") or {}).get(chapter_title)
+        if isinstance(spec, str):
+            return spec, ""
+        if isinstance(spec, dict):
+            return spec.get("url", ""), spec.get("path", "")
+        return "", ""
+
+    def _bookmark_download_url(self, book, chapter_title):
+        return self._bookmark_download_spec(book, chapter_title)[0]
+
+    def _bookmark_chapter_path(self, book, class_num, chapter_title, configured_path):
+        # Exactly where ChapterScreen caches a downloaded chapter, so the saved
+        # file is shared: downloading here also makes the chapter list show "Open".
+        if configured_path:
+            return os.path.abspath(configured_path)
+        safe_book = re.sub(r"[^A-Za-z0-9._-]+", "_",
+                           book.get("storage_title") or book.get("title", "book"))
+        app = App.get_running_app()
+        data_dir = app.user_data_dir if app else os.path.join(APP_FOLDER, "Downloads")
+        safe_chapter = re.sub(r"[^A-Za-z0-9._-]+", "_", chapter_title)
+        return os.path.join(
+            data_dir, "chapter_downloads", f"class_{class_num}", safe_book,
+            f"{safe_chapter}.pdf")
+
+    def _confirm_bookmark_download(self, entry, book):
+        chapter_title = entry.get("chapter_title", "")
+        content = BoxLayout(
+            orientation='vertical', spacing=dp(16),
+            padding=(dp(14), dp(16), dp(14), dp(10)),
+        )
+        message = Label(
+            text=("“%s” isn’t saved on your device yet.\n\n"
+                  "Download it to open your bookmark?"
+                  % display_chapter_title(chapter_title)),
+            color=TEXT_PRIMARY, halign='center', valign='middle', font_size='17sp',
+        )
+        message.bind(size=message.setter('text_size'))
+        content.add_widget(message)
+        actions = BoxLayout(size_hint_y=None, height=dp(52), spacing=dp(12))
+        cancel_button = RoundedActionButton(
+            text="Cancel", corner_radius=dp(26), custom_background=True,
+            background_color=_popup_palette()["BUTTON_BG"], color=TEXT_PRIMARY, bold=True,
+        )
+        download_button = RoundedActionButton(
+            text="Download", corner_radius=dp(26), custom_background=True,
+            background_color=CANVA_CYAN, color=(1, 1, 1, 1), bold=True,
+        )
+        actions.add_widget(cancel_button)
+        actions.add_widget(download_button)
+        content.add_widget(actions)
+        popup = Popup(
+            title="Download this chapter?", content=content,
+            size_hint=(0.88, None), height=dp(300), title_size='18sp',
+            separator_color=ACCENT_TEAL, blur_background=True,
+        )
+        cancel_button.bind(on_release=popup.dismiss)
+
+        def start(*_button_args):
+            popup.dismiss()
+            self._start_bookmark_download(entry, book)
+
+        download_button.bind(on_release=start)
+        popup.open()
+
+    def _start_bookmark_download(self, entry, book):
+        chapter_title = entry.get("chapter_title", "")
+        class_num = entry.get("class_num")
+        url, configured_path = self._bookmark_download_spec(book, chapter_title)
+        destination = self._bookmark_chapter_path(book, class_num, chapter_title, configured_path)
+        if os.path.isfile(destination):
+            self._open_bookmark_file(entry, book, destination)
+            return
+        if not url:
+            open_alert_popup("Download unavailable",
+                             "This chapter has no online download.")
+            return
+        # Downloading drives the SAME cache ChapterScreen uses. Pause any prefetch
+        # it may be running so the two never fight over the .part file.
+        chapters = self.manager.get_screen('chapters')
+
+        from kivy.uix.progressbar import ProgressBar
+        content = BoxLayout(
+            orientation='vertical', spacing=dp(14),
+            padding=(dp(18), dp(18), dp(18), dp(12)),
+        )
+        label = Label(
+            text="Starting download…", color=TEXT_PRIMARY,
+            halign='center', valign='middle', font_size='15sp', bold=True,
+            size_hint_y=None, height=dp(24),
+        )
+        label.bind(size=label.setter('text_size'))
+        content.add_widget(label)
+        # A single thin progress line (not the big button-fill used on the
+        # chapter list), that creeps up smoothly from 1% to 100%.
+        bar = ProgressBar(max=1.0, value=0.0, size_hint_y=None, height=dp(12))
+        content.add_widget(bar)
+        cancel_button = RoundedActionButton(
+            text="Cancel", corner_radius=dp(26), custom_background=True,
+            background_color=_popup_palette()["BUTTON_BG"], color=TEXT_PRIMARY, bold=True,
+            size_hint_y=None, height=dp(48),
+        )
+        content.add_widget(cancel_button)
+        popup = Popup(
+            title=display_chapter_title(chapter_title), content=content,
+            size_hint=(0.82, None), height=dp(230), title_size='17sp',
+            separator_color=ACCENT_TEAL, blur_background=True, auto_dismiss=False,
+        )
+        ui = {"cancelled": False}
+
+        def cancel(*_button_args):
+            # Let the reader back out of a slow download. The bytes already
+            # fetched stay on disk, so a later tap resumes instead of restarting.
+            ui["cancelled"] = True
+            popup.dismiss()
+
+        cancel_button.bind(on_release=cancel)
+        popup.open()
+
+        class _PopupProgress:
+            def set_progress(self, text, fraction=None):
+                def apply(_dt, t=text, f=fraction):
+                    label.text = t
+                    if f:
+                        bar.value = max(0.0, min(1.0, f))
+                Clock.schedule_once(apply)
+
+        expected_sha256 = (book.get("chapter_sha256") or {}).get(chapter_title, "")
+
+        def work():
+            partial_path = destination + ".part"
+            chapters._active_downloads.add("\x00bookmark")   # pause prefetch during this
+            try:
+                os.makedirs(os.path.dirname(destination), exist_ok=True)
+                chapters._download_url_resumable(
+                    url, partial_path, _PopupProgress(), expected_sha256)
+                with open(partial_path, "rb") as check:
+                    if check.read(5) != b"%PDF-":
+                        try:
+                            os.remove(partial_path)
+                        except OSError:
+                            pass
+                        raise ValueError("The server response is not a valid PDF file.")
+                os.replace(partial_path, destination)
+                Clock.schedule_once(
+                    lambda _dt: self._finish_bookmark_download(popup, ui, entry, book, destination))
+            except Exception as error:         # noqa: BLE001 -- any failure -> friendly alert
+                Logger.warning("StudySphere: bookmark download failed: %r" % (error,))
+                Clock.schedule_once(
+                    lambda _dt, m=friendly_download_error(error):
+                    self._fail_bookmark_download(popup, ui, chapter_title, m))
+            finally:
+                chapters._active_downloads.discard("\x00bookmark")
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _finish_bookmark_download(self, popup, ui, entry, book, destination):
+        if ui.get("cancelled"):
+            return                              # reader left; file is cached for next time
+        popup.dismiss()
+        self._open_bookmark_file(entry, book, destination)
+
+    def _fail_bookmark_download(self, popup, ui, chapter_title, message):
+        if ui.get("cancelled"):
+            return
+        popup.dismiss()
+        open_alert_popup(
+            "Download failed",
+            "%s\n\n%s" % (display_chapter_title(chapter_title), message))
 
 
 class ClassScreen(Screen):
@@ -8357,8 +8638,26 @@ class _SilentProgress:
         pass
 
 
+class _CardProgressSink:
+    """Routes a download's progress to the CURRENT card for its chapter, looked
+    up by title each time -- so progress keeps showing even after the chapter
+    list is rebuilt (which replaces the card objects) while other downloads run."""
+
+    def __init__(self, screen, chapter_title):
+        self._screen = screen
+        self._title = chapter_title
+
+    def set_progress(self, text, fraction=None):
+        for card in self._screen._chapter_cards:
+            if getattr(card, "chapter_title", None) == self._title:
+                card.set_progress(text, fraction)
+                return
+
+
 class ChapterScreen(Screen):
     """Book contents page with direct access to bundled chapter PDFs."""
+
+    MAX_ACTIVE_DOWNLOADS = 2                     # how many chapters download at once
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -8368,7 +8667,8 @@ class ChapterScreen(Screen):
         self.chapters = []
         self._chapter_paths = None
         self._chapter_cards = []
-        self._chapter_download_in_progress = False
+        self._active_downloads = set()          # chapters downloading right now (supports several at once)
+        self._download_queue = []               # chapters waiting their turn to download
         self._source_chapter_titles = set()
 
         self.root_layout = BoxLayout(orientation='vertical', spacing=0)
@@ -8478,7 +8778,10 @@ class ChapterScreen(Screen):
         }
         self._include_managed_chapters()
         self.render_chapters()
-        self._start_chapter_prefetch()
+        # Background prefetch is intentionally OFF: it made some cards jump
+        # straight to "Open" (already fetched in the background) and competed with
+        # the reader's own downloads for the connection. Chapters now download
+        # only when the reader taps Download, so progress is always visible.
 
     def _managed_chapter_directory(self):
         safe_book = re.sub(r"[^A-Za-z0-9._-]+", "_",
@@ -8603,9 +8906,13 @@ class ChapterScreen(Screen):
         delete_button.bind(on_release=delete_file)
         popup.open()
 
+    def _active_chapter_count(self):
+        return sum(1 for t in self._active_downloads if not str(t).startswith("\x00"))
+
     def _begin_chapter_download(self, chapter_title, url, destination, card, source_path=""):
-        if self._chapter_download_in_progress:
-            return
+        if (chapter_title in self._active_downloads
+                or any(q[0] == chapter_title for q in self._download_queue)):
+            return                               # already downloading or waiting
 
         if not url and not (source_path and os.path.isfile(source_path)):
             open_alert_popup(
@@ -8623,9 +8930,26 @@ class ChapterScreen(Screen):
                 )
                 return
 
-        self._chapter_download_in_progress = True
+        # The reader can queue as many chapters as they like, but only a couple
+        # download at once: ncert.nic.in serves a rate-limit page when too many
+        # connections come from one IP, so the rest wait and start automatically.
+        if self._active_chapter_count() >= self.MAX_ACTIVE_DOWNLOADS:
+            self._download_queue.append((chapter_title, url, destination, card, source_path))
+            card.set_progress("Waiting\u2026", 0)
+            self._set_chapter_download_controls()
+            return
+
+        self._run_chapter_download(chapter_title, url, destination, card, source_path)
+
+    def _run_chapter_download(self, chapter_title, url, destination, card, source_path=""):
+        self._active_downloads.add(chapter_title)
         expected_sha256 = (self.book.get("chapter_sha256") or {}).get(chapter_title, "")
-        card.set_progress("Downloading\u2026 0%", 0)
+        # Progress is routed by chapter title (not a fixed card), so it survives
+        # the chapter list being rebuilt while other downloads are running.
+        progress = _CardProgressSink(self, chapter_title)
+        # "Starting\u2026" until the first bytes land (the size-probe + connect take a
+        # moment), so it never looks frozen on "0%".
+        progress.set_progress("Starting\u2026", 0)
         self._set_chapter_download_controls()
 
         def download():
@@ -8638,8 +8962,14 @@ class ChapterScreen(Screen):
             bundled_stamp = None
             try:
                 os.makedirs(os.path.dirname(destination), exist_ok=True)
+                if os.path.isfile(destination):
+                    # The prefetch (or an earlier tap) already saved it: done.
+                    Clock.schedule_once(
+                        lambda _dt: self._finish_chapter_download(
+                            chapter_title, destination, card, None, url))
+                    return
                 if url:
-                    self._download_url_resumable(url, partial_path, card, expected_sha256)
+                    self._download_url_resumable(url, partial_path, progress, expected_sha256)
                 else:
                     # Bundled chapters are only made available for offline
                     # reading after the user explicitly downloads them online.
@@ -8706,7 +9036,10 @@ class ChapterScreen(Screen):
             if self._prefetch_token != token:
                 return
             expected_sha256 = (self.book.get("chapter_sha256") or {}).get(chapter_title, "")
-            partial_path = destination + ".part"
+            # A SEPARATE partial file from the reader-started download's ".part",
+            # so a manual download and this prefetch can never move or truncate
+            # each other's file (which showed "Download failed" at 100%).
+            partial_path = destination + ".prefetch"
             try:
                 os.makedirs(os.path.dirname(destination), exist_ok=True)
                 self._download_url_resumable(url, partial_path, silent, expected_sha256)
@@ -8743,59 +9076,112 @@ class ChapterScreen(Screen):
         streamed download if the server will not report its size / do ranges."""
         if not trusted_book_download_url(url):
             raise ValueError("The chapter link is not from a trusted HTTPS source.")
-        total = self._probe_total_size(url)
+        window = 1 << 21                         # 2 MB per request -- small, reliable
+        received = [0]                           # bytes written so far, across all windows
+        shown = [-1]
+        failures = []
+        lock = threading.Lock()
+
+        # A tiny 1-byte size probe. ncert.nic.in delays big bodies under load but
+        # answers this quickly, so we learn the size fast and then pull ALL the
+        # windows IN PARALLEL. The server throttles each connection separately, so
+        # while one connection is being starved the others keep delivering and the
+        # bar keeps moving -- a single-connection start is what made it look stuck.
+        total = 0
+        for _attempt in range(3):
+            total = self._probe_total_size(url)
+            if total:
+                break
         if not total:
             self._download_streamed(url, partial_path, card, expected_sha256)
             return
         if total > MAX_CHAPTER_DOWNLOAD_BYTES:
             raise _ChapterContentError("The chapter file is larger than allowed.")
-        window = 1 << 22                         # 4 MB per request
         with open(partial_path, "wb") as fresh:
-            fresh.truncate(total)                # pre-size so each window writes at its own offset
-        spans = [(start, min(start + window, total)) for start in range(0, total, window)]
-        pending = queue.Queue()
-        for span in spans:
-            pending.put(span)
-        done = [0]
-        shown = [-1]
-        failures = []
-        lock = threading.Lock()
+            fresh.truncate(total)                 # pre-size so each window writes at its own offset
+
+        def _note_progress(added):
+            # Count only bytes actually written to disk, as each block arrives, so
+            # the bar climbs smoothly AND never slides backwards.
+            received[0] += added
+            step = received[0] * 100 // total
+            if step != shown[0]:
+                shown[0] = step
+                Clock.schedule_once(
+                    lambda _dt, s=step, f=min(received[0] / total, 1.0):
+                    card.set_progress("Downloading\u2026 %d%%" % s, f))
 
         def fetch(start, end):
-            need = end - start
+            # Resume WITHIN the window. ncert.nic.in load-sheds large files: it
+            # sends part of a range and then drops the connection. So each retry
+            # asks only for the bytes still missing (pos..end) and writes them
+            # straight to disk, instead of restarting the whole 4 MB window. That
+            # way every attempt moves forward -- a window that keeps dropping at
+            # the same place still finishes -- and the % only ever goes up.
+            pos = start
             problem = None
-            for attempt in range(8):             # retry just this window, many times
+            stalls = 0
+            while pos < end:
+                before = pos
                 try:
                     request = urllib.request.Request(url)
-                    request.add_header("Range", "bytes=%d-%d" % (start, end - 1))
-                    chunk = bytearray()
-                    with open_url(request, timeout=20) as response:
+                    request.add_header("Range", "bytes=%d-%d" % (pos, end - 1))
+                    with _DOWNLOAD_SLOTS, \
+                            open_url(request, timeout=12) as response, \
+                            open(partial_path, "r+b") as handle:
                         if not trusted_book_download_url(response.geturl()):
                             raise ValueError("The download was redirected to an untrusted address.")
-                        while len(chunk) < need:
+                        # Only write a genuine partial (206) response that starts
+                        # at the byte we asked for. Under heavy load ncert.nic.in
+                        # sometimes answers a range request with the whole file
+                        # (200) or an error page; writing that at this offset would
+                        # corrupt the PDF. Reject it and retry this window instead.
+                        if getattr(response, "status", 0) != 206:
+                            raise ConnectionError("The server did not return the requested part.")
+                        content_type = response.headers.get("Content-Type", "").lower()
+                        if "html" in content_type or "text/" in content_type:
+                            # ncert.nic.in rate-limits by serving a small HTML page
+                            # (with a 206!) instead of the PDF. Never write that;
+                            # back off and retry this window.
+                            raise ConnectionError("The server is busy (returned a web page).")
+                        content_range = response.headers.get("Content-Range", "")
+                        served_start = ""
+                        if content_range.lower().startswith("bytes"):
+                            served_start = content_range.split(" ", 1)[-1].split("-", 1)[0].strip()
+                        if served_start.isdigit() and int(served_start) != pos:
+                            raise ConnectionError("The server returned the wrong part of the file.")
+                        handle.seek(pos)
+                        first_block = True
+                        while pos < end:
                             block = response.read(1 << 16)
                             if not block:
                                 break
-                            chunk += block
-                    if len(chunk) < need:
-                        raise ConnectionError("The chapter download was interrupted.")
-                    with open(partial_path, "r+b") as handle:
-                        handle.seek(start)
-                        handle.write(bytes(chunk[:need]))
-                    with lock:
-                        done[0] += need
-                        step = done[0] * 100 // total
-                        if step != shown[0]:
-                            shown[0] = step
-                            Clock.schedule_once(
-                                lambda _dt, s=step, f=done[0] / total:
-                                card.set_progress("Downloading\u2026 %d%%" % s, f))
-                    return
-                except Exception as exc:         # noqa: BLE001 -- retry any window failure
+                            if first_block and pos == 0 and not block.startswith(b"%PDF"):
+                                # The very start of the file is not a PDF -> this
+                                # is a rate-limit/error page, not the chapter.
+                                raise ConnectionError("The server is busy (did not return a PDF).")
+                            first_block = False
+                            handle.write(block)
+                            pos += len(block)
+                            with lock:
+                                _note_progress(len(block))
+                    if pos >= end:
+                        return
+                except Exception as exc:         # noqa: BLE001 -- drop/timeout: resume below
                     problem = exc
-                    time.sleep(1.0 * min(attempt + 1, 4))
-            with lock:
-                failures.append(problem)
+                # Give up only after many tries IN A ROW that fetched nothing new.
+                stalls = 0 if pos > before else stalls + 1
+                if stalls > 30:
+                    with lock:
+                        failures.append(problem or ConnectionError(
+                            "The chapter download was interrupted."))
+                    return
+                time.sleep(0.5 * min(stalls, 6))
+
+        # All windows, fetched in parallel from the start.
+        pending = queue.Queue()
+        for start in range(0, total, window):
+            pending.put((start, min(start + window, total)))
 
         def worker():
             while True:
@@ -8809,7 +9195,7 @@ class ChapterScreen(Screen):
                     pending.task_done()
 
         threads = [threading.Thread(target=worker, daemon=True)
-                   for _ in range(min(3, len(spans)))]
+                   for _ in range(min(4, max(pending.qsize(), 1)))]
         for thread in threads:
             thread.start()
         for thread in threads:
@@ -8835,11 +9221,14 @@ class ChapterScreen(Screen):
         try:
             request = urllib.request.Request(url)
             request.add_header("Range", "bytes=0-0")
-            with open_url(request, timeout=20) as response:
+            with _DOWNLOAD_SLOTS, open_url(request, timeout=10) as response:
                 if not trusted_book_download_url(response.geturl()):
                     return 0
                 if getattr(response, "status", 0) != 206:
                     return 0                     # no range support
+                content_type = response.headers.get("Content-Type", "").lower()
+                if "html" in content_type or "text/" in content_type:
+                    return 0                     # a rate-limit web page, not the file
                 tail = response.headers.get("Content-Range", "").rsplit("/", 1)[-1]
                 if tail.isdigit():
                     return int(tail)
@@ -8939,22 +9328,36 @@ class ChapterScreen(Screen):
                     "The downloaded chapter does not match the app's catalog. "
                     "Please update the app.")
 
+    @property
+    def _chapter_download_in_progress(self):
+        # True while ANY chapter (or a bookmark download) is in flight. Kept as a
+        # read-only view so prefetch still pauses, while several downloads can run.
+        return bool(getattr(self, "_active_downloads", ()))
+
     def _set_chapter_download_controls(self):
+        # Only a card that is mid-download (its action has no callback) is
+        # disabled; every other Download/Open button stays tappable, so the
+        # reader can start several downloads at once.
         for chapter_card in self._chapter_cards:
-            chapter_card.action_button.disabled = (
-                not callable(chapter_card._action_callback)
-                or (self._chapter_download_in_progress
-                    and chapter_card.action_button.text != "Open")
-            )
+            chapter_card.action_button.disabled = not callable(chapter_card._action_callback)
 
     def _finish_chapter_download(self, chapter_title, destination, card, error, url=""):
-        self._chapter_download_in_progress = False
+        self._active_downloads.discard(chapter_title)
+        # A slot just freed up: start the next chapter that is waiting in line.
+        if (self._download_queue
+                and self._active_chapter_count() < self.MAX_ACTIVE_DOWNLOADS):
+            nxt = self._download_queue.pop(0)
+            Clock.schedule_once(lambda _dt, it=nxt: self._run_chapter_download(*it))
+        # The chapter list may have been rebuilt since this download started, so
+        # act on the CURRENT card for this chapter, not the one we were handed.
+        card = next((c for c in self._chapter_cards
+                     if getattr(c, "chapter_title", None) == chapter_title), card)
         if error:
+            source = getattr(card, "download_source_path", "")
             card.set_action(
                 "Download",
                 lambda: self._begin_chapter_download(
-                    chapter_title, url, destination, card,
-                    getattr(card, "download_source_path", "")
+                    chapter_title, url, destination, card, source
                 )
             )
             self._set_chapter_download_controls()
@@ -8962,6 +9365,9 @@ class ChapterScreen(Screen):
             return
 
         card.chapter_source = destination
+        # Downloading only saves the chapter; the card now shows "Open" and the
+        # reader opens it when THEY tap Open. (A bookmark tap still opens to its
+        # page, because that is what the reader asked for.)
         self.render_chapters()
 
     def _read_contents(self, pdf_path):
@@ -9059,6 +9465,16 @@ class ChapterScreen(Screen):
                 )
             self._chapter_cards.append(card)
             self.list_layout.add_widget(card)
+        # Chapters mid-download or waiting in line must keep their status after a
+        # rebuild, not fall back to a plain "Download" button.
+        active = {t for t in self._active_downloads if not str(t).startswith("\x00")}
+        waiting = {item[0] for item in self._download_queue}
+        for chapter_card in self._chapter_cards:
+            title = getattr(chapter_card, "chapter_title", None)
+            if title in active:
+                chapter_card.set_progress("Downloading…", None)
+            elif title in waiting:
+                chapter_card.set_progress("Waiting…", 0)
         self._set_chapter_download_controls()
 
     def open_chapter(self, chapter_title, page_number, chapter_source=""):
