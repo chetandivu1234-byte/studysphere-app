@@ -132,8 +132,15 @@ Notes:
 ## Keeping it in sync
 
 Re-run `r2_sync.py` whenever content changes (it only uploads new/changed
-files). To automate, call it right after `tools/github_upload.py` in your
-publish pipeline, with the same env vars set.
+files).
+
+**Automatic sync:** `tools/github_upload.py` now mirrors to R2 for you at the end
+of its run — but only when the `R2_*` env vars (at least `R2_BUCKET`) are set in
+that same shell. If they aren't, it skips R2 silently and behaves exactly as
+before. The mirror is best-effort: if an R2 upload fails, the GitHub upload still
+succeeds and you just re-run `r2_sync.py` to catch up. It syncs the same library
+folder the uploader used (`--library` is passed through), so GitHub and R2 always
+serve byte-identical files.
 
 ---
 

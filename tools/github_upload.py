@@ -81,6 +81,27 @@ def _url(repo, tag, asset):
     return "https://github.com/%s/releases/download/%s/%s" % (repo, tag, asset)
 
 
+def _mirror_to_r2(library):
+    """Keep the Cloudflare R2 fallback mirror in sync with what we just put on
+    GitHub. Runs only when R2 is configured (env var R2_BUCKET set); otherwise a
+    no-op. Best-effort: a failure here warns but never fails the GitHub upload,
+    since GitHub remains the primary host.
+    """
+    if not os.environ.get("R2_BUCKET"):
+        return
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "r2_mirror", "r2_sync.py")
+    if not os.path.isfile(script):
+        print("R2 mirror: %s not found, skipping." % script, flush=True)
+        return
+    print("R2 mirror: syncing the library to Cloudflare R2 ...", flush=True)
+    result = subprocess.run([sys.executable, script, "--library", library])
+    if result.returncode == 0:
+        print("R2 mirror: done.", flush=True)
+    else:
+        print("R2 mirror: FAILED (exit %d). GitHub upload is fine; re-run "
+              "tools/r2_mirror/r2_sync.py to retry (it is resumable)." % result.returncode, flush=True)
+
+
 def main():
     library, repo = os.path.abspath(sys.argv[1]), sys.argv[2]
     releases = plan(library)
@@ -166,6 +187,8 @@ def main():
     with open(os.path.join(library, "download_links.json"), "w", encoding="utf-8") as handle:
         json.dump(links, handle, ensure_ascii=False, indent=0)
     print("DONE: %d files on GitHub" % done, flush=True)
+    if not plan_only:
+        _mirror_to_r2(library)
 
 
 if __name__ == "__main__":

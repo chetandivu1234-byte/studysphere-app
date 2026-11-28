@@ -43,9 +43,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LIB = os.path.join(REPO, "books_online")
-DL = os.path.join(LIB, "download_links.json")
-OUT = os.path.join(LIB, "r2_links.json")
+DEFAULT_LIB = os.path.join(REPO, "books_online")
 
 _ASSET_RX = re.compile(r"/releases/download/([^/]+)/([^/?#]+)")
 
@@ -59,9 +57,15 @@ def _need(name):
 
 def main():
     parser = argparse.ArgumentParser(description="Mirror the PDF library to Cloudflare R2.")
+    parser.add_argument("--library", default=DEFAULT_LIB,
+                        help="library folder holding download_links.json (default: books_online)")
     parser.add_argument("--dry-run", action="store_true", help="list what would upload; send nothing")
     parser.add_argument("--workers", type=int, default=16, help="parallel upload threads (default 16)")
     args = parser.parse_args()
+
+    lib = os.path.abspath(args.library)
+    dl_path = os.path.join(lib, "download_links.json")
+    out_path = os.path.join(lib, "r2_links.json")
 
     account = _need("R2_ACCOUNT_ID")
     bucket = _need("R2_BUCKET")
@@ -75,10 +79,10 @@ def main():
     except ImportError:
         sys.exit("boto3 not installed -- run:  pip install boto3")
 
-    if not os.path.isfile(DL):
-        sys.exit("Not found: %s (run from the repo root, after the content pipeline)" % DL)
+    if not os.path.isfile(dl_path):
+        sys.exit("Not found: %s (run after the content pipeline, or pass --library)" % dl_path)
 
-    with open(DL, encoding="utf-8") as handle:
+    with open(dl_path, encoding="utf-8") as handle:
         links = json.load(handle)
 
     # Build the work list and the deterministic mirror-URL map.
@@ -92,16 +96,16 @@ def main():
         tag, asset = match.group(1), match.group(2)
         key = "%s/%s" % (tag, asset)
         mirror_map[rel] = "%s/%s" % (public_base, key)
-        local = os.path.join(LIB, *rel.split("/"))
+        local = os.path.join(lib, *rel.split("/"))
         if not os.path.isfile(local):
             missing_local += 1
             continue
         work.append((local, key, os.path.getsize(local)))
 
     # The mirror URLs are deterministic, so write the map even before uploading.
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open(out_path, "w", encoding="utf-8") as handle:
         json.dump(mirror_map, handle, ensure_ascii=False, indent=0)
-    print("mirror map -> %s (%d urls)" % (OUT, len(mirror_map)), flush=True)
+    print("mirror map -> %s (%d urls)" % (out_path, len(mirror_map)), flush=True)
     if missing_local:
         print("WARNING: %d referenced files are missing locally and were skipped" % missing_local, flush=True)
 
