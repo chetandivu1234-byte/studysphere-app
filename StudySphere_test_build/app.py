@@ -3414,6 +3414,21 @@ def open_alert_popup(title, message, button_text="OK", size_hint=(0.82, 0.38)):
     return popup
 
 
+def show_toast(message, seconds=1.4):
+    """A brief, buttonless confirmation that fades itself out — used to make an
+    action (like removing a download) visibly register instead of looking silent."""
+    content = BoxLayout(orientation='vertical', padding=(dp(18), dp(14)))
+    label = Label(text=message, color=TEXT_PRIMARY, halign='center', valign='middle',
+                  font_size='15sp', bold=True)
+    label.bind(size=label.setter('text_size'))
+    content.add_widget(label)
+    popup = Popup(title="", content=content, size_hint=(None, None),
+                  size=(dp(264), dp(92)), separator_height=0, auto_dismiss=True)
+    popup.open()
+    Clock.schedule_once(lambda *_: popup.dismiss(), seconds)
+    return popup
+
+
 class ThemedSpinnerOption(SpinnerOption):
     """Dropdown row that follows the app theme (Kivy's default row is black)."""
 
@@ -5023,6 +5038,92 @@ RESOURCE_STORAGE = {"TextBook Solutions": "Solutions", "Quick Summary": "Quick S
                     "Question bank": "Question Bank", "Previous Year Papers": "Question Papers"}
 
 
+# --- Previous Year Papers: display-only labelling and ordering --------------
+# Paper keys ("2024 Set A", "Sample Paper 2026-27 (Basic)") double as the map
+# into *_downloads, so we never rename them in the catalog. Instead the papers
+# view relabels and reorders a COPY: a single exam year is shown as its academic
+# session (2024 -> 2023-2024); within a session the Sample Paper sits at the top,
+# then the Marking Scheme, then the sets; and the newest session comes first.
+_PAPER_YEAR_RE = re.compile(r"^\s*(\d{4})\b")
+_PAPER_RANGE_RE = re.compile(r"(\d{4})\s*-\s*(\d{2,4})")
+
+
+def _paper_category(name):
+    low = name.lower()
+    if "sample paper" in low:
+        return 0
+    if "marking scheme" in low:
+        return 1
+    return 2
+
+
+def _paper_session_end(name):
+    """The later year of the exam session a paper belongs to, used for sorting.
+    '2024 Set A' -> 2024; 'Sample Paper 2026-27' -> 2027; others sink last."""
+    match = _PAPER_YEAR_RE.match(name)
+    if match:
+        return int(match.group(1))
+    match = _PAPER_RANGE_RE.search(name)
+    if match:
+        end = match.group(2)
+        if len(end) == 2:
+            end = match.group(1)[:2] + end   # "2026-27" -> "2026" + "27" -> 2027
+        return int(end)
+    return -1
+
+
+def _relabel_paper(name):
+    """Show a single exam year as its academic session ('2024' -> '2023-2024')
+    and expand an abbreviated range ('2026-27' -> '2026-2027'). Display only."""
+    match = _PAPER_YEAR_RE.match(name)
+    if match:
+        year = int(match.group(1))
+        return f"{year - 1}-{year}{name[match.end():]}"
+
+    def _expand(mm):
+        start, end = mm.group(1), mm.group(2)
+        if len(end) == 2:
+            end = start[:2] + end
+        return f"{start}-{end}"
+
+    return _PAPER_RANGE_RE.sub(_expand, name)
+
+
+def _ordered_papers(files, downloads):
+    """Return (files, downloads) for the papers view: newest session first,
+    Sample Paper then Marking Scheme then sets within a session, each label
+    shown as an academic session. Keys stay paired with their URLs so every
+    download keeps working. Non-paper books (e.g. a lone 'Practice Paper')
+    pass through unchanged in order, just relabelled where a year is present."""
+    if not isinstance(downloads, dict):
+        downloads = {}
+    order, seen = [], set()
+    for entry in files or []:
+        try:
+            name, path = entry
+        except (TypeError, ValueError):
+            continue
+        order.append((name, path))
+        seen.add(name)
+    for name in downloads:
+        if name not in seen:
+            order.append((name, None))
+            seen.add(name)
+    indexed = list(enumerate(order))
+    indexed.sort(key=lambda item: (-_paper_session_end(item[1][0]),
+                                   _paper_category(item[1][0]), item[0]))
+    new_files, new_downloads = [], {}
+    for _index, (name, path) in indexed:
+        label = _relabel_paper(name)
+        while label in new_downloads or any(label == f[0] for f in new_files):
+            label += " "           # keep labels unique so keys never collide
+        if path is not None:
+            new_files.append((label, path))
+        if name in downloads:
+            new_downloads[label] = downloads[name]
+    return new_files, new_downloads
+
+
 def discover_solution_books():
     """Attach chapter-wise sheets from Assets/CBSE Solutions, CBSE Summaries
     and CBSE Question Bank.
@@ -5071,13 +5172,18 @@ def solution_view(book, resource_type="TextBook Solutions"):
     list is that card's own PDFs (solutions, summaries or question sets)."""
     _folder, prefix, one, many = RESOURCE_KINDS[resource_type]
     files = book.get(prefix + "_files", [])
-    count = len(files)
+    downloads = book.get(prefix + "_downloads", {})
+    if resource_type == "Previous Year Papers":
+        # Relabel to academic sessions and float sample papers to the top,
+        # newest first. A display-only copy; the catalog keys never change.
+        files, downloads = _ordered_papers(files, downloads)
+    count = len(files) or (len(downloads) if isinstance(downloads, dict) else 0)
     return dict(
         book,
         title=book.get('title', 'Book'),
         storage_title=f"{book.get('title', 'Book')} - {RESOURCE_STORAGE[resource_type]}",
         chapter_files=files,
-        chapter_downloads=book.get(prefix + "_downloads", {}),
+        chapter_downloads=downloads,
         chapter_sha256={},
         pdf=files[0][1] if files else "",
         pages=[],
@@ -7703,12 +7809,9 @@ class ResourceTypeScreen(Screen):
             "Quick Summary",
             "Question bank",
         ]
-        # Previous-year / practice papers: show the card only where we actually
-        # have papers for this subject, so it never falls through to the chapter
-        # index (the syllabus) for a subject that has none.
-        if any(book.get("paper_files")
-               for book in BOOKS_BY_CLASS.get(class_num, {}).get(subject_name, [])):
-            resource_cards.append("Previous Year Papers")
+        # Previous Year Papers card removed entirely at the user's request:
+        # the papers section is not shown for any subject or class. (The paper
+        # data stays in the catalog, just not surfaced as a card.)
 
         palette = generate_distinct_colors(len(resource_cards), offset=8)
         resource_icons = {
@@ -8888,6 +8991,10 @@ class ChapterScreen(Screen):
             size_hint=(0.88, None), height=dp(250), title_size='18sp',
             separator_color=ACCENT_CORAL,
             blur_background=True,
+            # Require an explicit Cancel/Delete tap. Without this the opening
+            # tap could bleed into a backdrop tap and instantly auto-dismiss the
+            # dialog on touch, which read as "the delete button does nothing".
+            auto_dismiss=False,
         )
         cancel_button.bind(on_release=popup.dismiss)
 
@@ -8895,7 +9002,7 @@ class ChapterScreen(Screen):
             try:
                 os.remove(path)
             except OSError as error:
-                open_alert_popup("Could not delete chapter", str(error))
+                open_alert_popup("Could not delete", str(error))
                 return
             if chapter_title not in self._source_chapter_titles:
                 self.chapters = [
@@ -8909,6 +9016,9 @@ class ChapterScreen(Screen):
                 self._chapter_paths.pop(chapter_title, None)
             popup.dismiss()
             self.render_chapters()
+            # Make the removal visibly register: the item flips back to
+            # "Download" (it stays in the catalog), so confirm it happened.
+            show_toast("Removed the downloaded copy")
 
         delete_button.bind(on_release=delete_file)
         popup.open()
