@@ -2967,6 +2967,13 @@ def https_context():
 
 WEB_USER_AGENT = "Mozilla/5.0 (Linux; Android 14) StudySphere/1.0"
 
+# The 4,999 catalog PDFs are served as GitHub *release assets*, which jsDelivr
+# cannot mirror, so the failover engine in open_url() has no second host for
+# them. Set this to a public Cloudflare R2 base (e.g. "https://pub-xxxx.r2.dev")
+# once the R2 bucket is populated to give every release download a fallback.
+# Empty = no R2 fallback (behaviour unchanged).
+R2_MIRROR_BASE = ""
+
 
 def mirror_urls(url):
     """The same book file's address on each host it is published to, in the
@@ -3010,6 +3017,13 @@ def mirror_urls(url):
     if jd:
         user, repo, branch, path = jd.groups()
         urls.append("https://raw.githubusercontent.com/%s/%s/%s/%s" % (user, repo, branch, path))
+    # GitHub release assets (the catalog's PDFs) get a Cloudflare R2 fallback,
+    # once one is configured, keyed <tag>/<file> to match the R2 upload layout.
+    if R2_MIRROR_BASE:
+        rel = re.match(r"https://github\.com/[^/]+/[^/]+/releases/download/([^/]+)/(.*)$", url)
+        if rel:
+            tag, path = rel.groups()
+            urls.append("%s/%s/%s" % (R2_MIRROR_BASE.rstrip("/"), tag, path))
     return urls
 
 
